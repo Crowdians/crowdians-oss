@@ -1,0 +1,6 @@
+@use "mixins";
+
+.chip { max-width: 100%; display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 8px; background: var(--color-inset); border-radius: 4px; }
+.code { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: inherit; @include mixins.text(12); font-weight: 400; color: var(--color-text); }
+.copy { flex: none; display: grid; place-items: center; padding: 0; background: none; border: 0; cursor: pointer; color: var(--color-subtle); &:hover { color: var(--color-text); } &:focus-visible { @include mixins.focus-ring; } }
+.status { @include mixins.text(12); font-weight: 400; color: var(--color-success); }

@@ -1,0 +1,26 @@
+@use "tokens";
+@use "mixins";
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  @include mixins.text(14);
+  color: var(--color-text);
+  background: var(--color-bg);
+  -webkit-font-smoothing: antialiased;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+a { color: inherit; text-decoration: none; }
+h1, h2, h3, p { margin: 0; }
+
+// 다크 모드: 검정 단색 아이콘·로고는 반전해 어두운 바탕에서도 보이게 한다. 색이 있는 이미지(일러스트, 구글 아이콘, Claude Code)는 그대로 둔다.
+:root[data-theme="dark"] {
+  img[src^="/assets/icons/"],
+  img[src="/assets/auth/logo-mark.svg"],
+  img[src*="icon-github"],
+  img[src*="icon-x"] { filter: invert(1); }
+}
+
+[data-page-content] { display: contents; }

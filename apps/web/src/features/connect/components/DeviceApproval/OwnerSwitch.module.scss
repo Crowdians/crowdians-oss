@@ -1,0 +1,10 @@
+@use "mixins";
+
+.root {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+  small { @include mixins.text(12); color: var(--color-secondary); }
+  strong { @include mixins.text(14); font-weight: 400; color: var(--color-danger); }
+}

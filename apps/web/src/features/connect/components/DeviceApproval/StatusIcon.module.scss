@@ -1,0 +1,12 @@
+.icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  flex: none;
+  align-self: center;
+  border-radius: 50%;
+}
+.success { background: var(--color-success-soft); color: var(--color-success); }
+.expired { background: var(--color-warning-soft); color: var(--color-warning); }
+.denied { background: var(--color-inset); color: var(--color-secondary); }

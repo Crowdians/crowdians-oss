@@ -1,0 +1,14 @@
+@use "mixins";
+.sessions {
+  padding: 22px 0 4px;
+  border-bottom: 1px solid var(--color-border);
+  p, small { display: block; color: var(--color-secondary); @include mixins.text(12); margin-top: 5px; }
+  ul { list-style: none; padding: 0; margin: 8px 0 0; }
+  li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 0; flex-wrap: wrap; }
+  li + li { border-top: 1px solid var(--color-border); }
+  strong { @include mixins.text(14); font-weight: 600; }
+  button { min-height: 36px; }
+}
+.here { display: inline-block; margin-left: 8px; padding: 2px 7px; border-radius: 6px; background: var(--color-inset); @include mixins.text(12); }
+.actions { display: flex; gap: 8px; margin-left: auto; }
+@media (pointer: coarse) { .sessions button { min-height: 44px; } }

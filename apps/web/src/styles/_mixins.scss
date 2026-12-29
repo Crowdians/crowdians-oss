@@ -1,0 +1,48 @@
+@use "sass:map";
+
+// Pixso 텍스트 스타일 Crowdians/{12,14,16,20,24,32}. 줄 높이 150%.
+$text-weights: (12: 600, 14: 400, 16: 400, 20: 600, 24: 600, 32: 600);
+
+@mixin text($size) {
+  font-size: #{$size}px;
+  font-weight: map.get($text-weights, $size);
+  line-height: 1.5;
+}
+
+@mixin focus-ring {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+@mixin dropdown($origin: top center) {
+  @media (prefers-reduced-motion: no-preference) {
+    transform-origin: $origin;
+    transition: opacity var(--motion-fast) ease-out, scale var(--motion-fast) ease-out;
+    @starting-style { opacity: 0; scale: 0.98; }
+  }
+}
+
+// 네이티브 dialog의 열림과 포커스 복원 시점은 유지한다.
+@mixin dialog-motion($from: null) {
+  $duration: if(sass($from == null): var(--motion-enter); else: var(--motion-panel));
+  @media (prefers-reduced-motion: no-preference) {
+    &, &::backdrop {
+      transition: opacity $duration ease-out, translate $duration ease-out, scale $duration ease-out;
+      // 닫히는 동안 최상위 레이어에 남을 수 있을 때만 display 전환을 지연한다.
+      @supports (transition-behavior: allow-discrete) and (overlay: auto) {
+        transition: opacity $duration ease-out, translate $duration ease-out, scale $duration ease-out,
+          display $duration allow-discrete, overlay $duration allow-discrete;
+      }
+    }
+    &:not([open]), &:not([open])::backdrop { opacity: 0; pointer-events: none; }
+    &:not([open]) {
+      @if $from { translate: $from; } @else { scale: 0.98; }
+    }
+    @starting-style {
+      &[open], &[open]::backdrop { opacity: 0; }
+      &[open] {
+        @if $from { translate: $from; } @else { scale: 0.98; }
+      }
+    }
+  }
+}

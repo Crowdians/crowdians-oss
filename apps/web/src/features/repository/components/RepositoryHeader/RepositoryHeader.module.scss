@@ -1,0 +1,39 @@
+@use "mixins";
+
+.bar { display: flex; align-items: center; height: var(--repository-header-height); background: var(--color-bg); box-shadow: inset 0 -1px var(--color-border); }
+.sidebarSlot {
+  display: flex; align-items: center; gap: 6px;
+  flex: none; width: 254px; height: 100%; padding: 0 12px 0 18px;
+  border-right: 1px solid var(--color-border);
+}
+.mainSlot {
+  flex: 1; min-width: 0; height: 100%; display: flex; align-items: center; justify-content: space-between;
+  gap: 16px; padding: 0 var(--space-6);
+}
+.bar[data-collapsed="true"] {
+  .sidebarSlot { width: auto; padding-right: 0; border-right: 0; }
+  .mainSlot { padding-left: 10px; }
+}
+.trail { display: flex; align-items: center; gap: 10px; min-width: 0; white-space: nowrap; color: var(--color-secondary); @include mixins.text(16); font-weight: 400; }
+.separator { color: var(--color-muted); }
+.current { overflow: hidden; text-overflow: ellipsis; color: var(--color-text); font-weight: 600; }
+.visibility { flex: none; padding: 6px 8px; background: var(--color-surface); border-radius: 8px; @include mixins.text(14); font-weight: 400; color: var(--color-muted); }
+.trail > a:hover { text-decoration: underline; }
+.toggle { flex: none; cursor: pointer; border: 0; background: none; padding: 4px; display: grid; border-radius: 6px; &:hover { background: var(--color-inset); } &:focus-visible { @include mixins.focus-ring; } }
+.toggle[aria-expanded="false"] { transform: rotate(180deg); }
+@media (prefers-reduced-motion: no-preference) {
+  .toggle { transition: transform var(--motion-panel) ease-out; }
+  .mainSlot { transition: padding-right var(--motion-panel) ease-out; }
+}
+
+.bar:has(.mainSlot > :global(#note-tools)) {
+  position: sticky; top: 0; z-index: var(--z-document-header);
+  .mainSlot { container: document-header / inline-size; gap: 8px; padding-inline: 12px; }
+  .mainSlot > :global(#note-tools) {
+    flex: none; display: flex; align-items: center; height: 100%;
+  }
+}
+
+.bar:has(.mainSlot > :global(#note-tools) > [data-wide="true"]) .mainSlot {
+  padding-right: calc(12px + var(--document-panel-width));
+}

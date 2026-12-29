@@ -1,0 +1,9 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.crowdians/mcp",
+  "title": "Crowdians",
+  "description": "Save decisions from AI conversations as drafts for review and search approved documents.",
+  "version": "1.0.0",
+  "websiteUrl": "https://crowdians.com/docs/mcp",
+  "remotes": [{"type":"streamable-http","url":"https://mcp.crowdians.com/mcp"}]
+}

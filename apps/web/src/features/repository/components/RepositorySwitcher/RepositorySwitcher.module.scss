@@ -1,0 +1,21 @@
+@use "mixins";
+
+.trigger {
+  display: flex; align-items: center; gap: 4px; min-width: 0; height: 44px; padding: 0 6px;
+  background: none; border: 0; color: var(--color-secondary); font-weight: 400; cursor: pointer; border-radius: 6px;
+  > svg { flex: none; }
+  &:hover, &[aria-expanded="true"] { background: var(--color-inset); }
+  &:focus-visible { @include mixins.focus-ring; }
+}
+.name { max-width: 30vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.check { flex: none; margin-left: auto; }
+.menu { width: 260px; padding: 6px; }
+.list { max-height: min(264px, 100dvh - 132px); margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+.item { display: flex; min-height: 40px; overflow-wrap: anywhere; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 6px; @include mixins.text(14); font-weight: 400; color: var(--color-text); &:hover, &:focus-visible { background: var(--color-inset); } &:focus-visible { outline: 2px solid var(--color-ink); outline-offset: -2px; } &[aria-current="page"] { background: var(--color-inset); font-weight: 600; } }
+.footer { margin-top: 4px; border-top: 1px solid var(--color-border); }
+.listIcon { display: grid; place-items: center; flex: none; width: 24px; height: 24px; }
+@media (width < 768px) {
+  .menu { width: min(224px, 100vw - 96px); }
+  .item { min-height: 44px; }
+  .name { max-width: 150px; }
+}

@@ -1,0 +1,3 @@
+.link { &:hover { text-decoration: underline; } }
+.strong { color: var(--color-text); font-weight: 600; text-decoration: underline; }
+.muted { color: var(--color-muted); }

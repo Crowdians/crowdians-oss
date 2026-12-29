@@ -1,0 +1,10 @@
+@use "mixins";
+
+.tabs { display: flex; gap: 20px; }
+.tab {
+  padding: 6px 2px; border-bottom: 2px solid transparent; color: var(--color-muted); white-space: nowrap; @include mixins.text(14);
+  &:hover { color: var(--color-text); }
+  &:focus-visible { @include mixins.focus-ring; }
+  &[aria-current="page"] { border-bottom-color: var(--color-text); color: var(--color-text); font-weight: 600; }
+  @media (width < 768px) { padding-block: 11px; }
+}

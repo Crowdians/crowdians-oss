@@ -1,0 +1,46 @@
+@use "mixins";
+
+.heading {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  padding-left: 4px; color: var(--color-text); @include mixins.text(12);
+}
+.change {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 40px; padding: 0 10px; border: 0; border-radius: var(--radius-control);
+  background: transparent; color: var(--color-secondary); cursor: pointer;
+  @include mixins.text(14); font-weight: 600;
+  svg { flex: none; }
+  &:hover:not(:disabled) { background: var(--color-inset); color: var(--color-text); }
+  &:focus-visible { @include mixins.focus-ring; }
+  &:disabled { cursor: wait; }
+}
+.card {
+  display: flex; flex-direction: column; gap: 10px; padding: 14px 16px 12px;
+  border: 1px solid var(--color-border-strong); border-radius: var(--radius-control);
+  background: var(--color-surface); color: var(--color-text); word-break: keep-all;
+  &:focus-within { border-color: var(--color-ink); }
+  label { font-size: 17px; line-height: 1.5; font-weight: 600; cursor: text; }
+  textarea {
+    width: 100%; min-height: 64px; padding: 0; resize: none; border: 0; background: transparent;
+    @include mixins.text(14); word-break: keep-all; overflow-wrap: anywhere;
+    &:focus { outline: none; }
+    &::placeholder { color: var(--color-muted); }
+  }
+  span { align-self: flex-end; color: var(--color-secondary); @include mixins.text(12); font-variant-numeric: tabular-nums; }
+}
+@media (max-width: 520px) {
+  .change { min-height: 44px; padding-inline: 6px; }
+  .card {
+    label { font-size: 16px; }
+    textarea { min-height: 96px; @include mixins.text(16); }
+  }
+}
+
+.actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  padding-block: 12px max(12px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--color-border);
+  background: var(--color-bg);
+}

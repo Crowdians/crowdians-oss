@@ -1,0 +1,18 @@
+@use "mixins";
+
+.root { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.title { display: flex; align-items: center; gap: 8px; @include mixins.text(16); font-weight: 600; }
+.step { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--color-ink); color: var(--color-on-ink); @include mixins.text(12); font-weight: 600; }
+.description { @include mixins.text(12); font-weight: 400; color: var(--color-muted); }
+.body { display: flex; flex-direction: column; gap: 16px; margin-top: 8px; }
+.root[data-numbered="false"] {
+  gap: 10px;
+  .title { font-size: 18px; }
+  .body { margin-top: 10px; }
+}
+.block { display: flex; flex-direction: column; gap: 6px; }
+.blockTitle { @include mixins.text(14); font-weight: 600; }
+.help { @include mixins.text(12); font-weight: 400; color: var(--color-muted); }
+.hint { padding: 14px 16px; background: var(--color-inset); border-radius: 8px; display: flex; flex-direction: column; gap: 8px; }
+.hintTitle { @include mixins.text(12); font-weight: 400; color: var(--color-secondary); }
+.hintLine { @include mixins.text(14); font-weight: 400; }

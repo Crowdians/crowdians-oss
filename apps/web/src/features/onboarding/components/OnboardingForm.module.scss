@@ -1,0 +1,12 @@
+@use "mixins";
+
+.header { display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px; }
+.title { @include mixins.text(24); font-weight: 700; color: var(--color-text); }
+.subtitle { @include mixins.text(16); font-weight: 400; color: var(--color-muted); }
+.fields { display: flex; flex-direction: column; gap: 16px; }
+.narrow { width: 400px; max-width: 100%; }
+.group { display: flex; flex-direction: column; gap: 8px; }
+.label { padding: 0 4px; @include mixins.text(12); font-weight: 400; color: var(--color-text); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 32px; }
+.error { margin-top: 12px; text-align: right; @include mixins.text(12); font-weight: 400; color: var(--color-danger); }

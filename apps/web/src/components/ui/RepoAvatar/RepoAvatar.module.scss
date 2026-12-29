@@ -1,0 +1,5 @@
+@use "mixins";
+
+.small, .large { display: grid; place-items: center; flex: none; background: var(--color-ink); color: var(--color-on-ink); border-radius: 4px; }
+.small { width: 24px; height: 24px; @include mixins.text(12); font-weight: 400; }
+.large { width: 32px; height: 32px; @include mixins.text(16); font-weight: 400; }

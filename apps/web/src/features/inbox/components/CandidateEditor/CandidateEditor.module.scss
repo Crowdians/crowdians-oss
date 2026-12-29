@@ -1,0 +1,49 @@
+@use "mixins";
+
+.card { display: flex; flex-direction: column; gap: 16px; padding: 20px 24px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 12px; }
+.meta { display: flex; justify-content: space-between; @include mixins.text(12); font-weight: 400; color: var(--color-muted); }
+.banner { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 16px; background: var(--color-danger-soft); border: 1px solid var(--color-danger-border); border-radius: 8px; }
+.bannerText { display: flex; flex-direction: column; gap: 2px; b { @include mixins.text(12); font-weight: 600; color: var(--color-danger); } span { @include mixins.text(12); font-weight: 400; color: var(--color-danger); } }
+.titleInput { width: 100%; padding: 4px 0; background: none; border: 0; border-bottom: 1px solid transparent; outline: none; @include mixins.text(20); font-weight: 500; color: var(--color-text); &:hover { border-bottom-color: var(--color-border); } &:focus { border-bottom-color: var(--color-ink); } }
+.body { width: 100%; min-height: 70px; padding: 14px 16px; resize: vertical; field-sizing: content; background: var(--color-inset); border: 1px solid transparent; border-radius: 8px; outline: none; @include mixins.text(14); font-weight: 400; color: var(--color-text); &:focus { border-color: var(--color-ink); } }
+.sectionTitle { @include mixins.text(14); font-weight: 600; color: var(--color-text); }
+.footer { display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding-top: 16px; border-top: 1px solid var(--color-border); }
+.discard { margin-right: auto; padding: 0; background: none; border: 0; cursor: pointer; @include mixins.text(14); font-weight: 400; color: var(--color-danger); &:hover { text-decoration: underline; } &:focus-visible { @include mixins.focus-ring; } }
+@media (prefers-reduced-motion: no-preference) {
+  // 하단에 고정된 등록 버튼과 완료 알림은 후보 내용과 함께 흐려지지 않는다.
+  .meta, .titleInput, .body { animation: candidateIn var(--motion-enter) ease-out; }
+}
+@keyframes candidateIn { from { opacity: 0.35; } to { opacity: 1; } }
+
+@media (width < 768px) {
+  .card { min-width: 0; padding: 0; background: none; border: 0; border-radius: 0; gap: 12px; }
+  .titleInput { min-width: 0; font-size: 18px; }
+  .body { order: 0; min-height: 200px; font-size: 16px; }
+  .footer { order: 3; flex-wrap: wrap; gap: 6px; }
+  .footer > button { padding-inline: 8px; }
+  .meta, .banner { flex-wrap: wrap; overflow-wrap: anywhere; }
+}
+
+.titleInput { field-sizing: content; resize: vertical; overflow-wrap: anywhere; }
+.mobileRegister, .bodyLabel { display: none; }
+@media (width < 768px) {
+  .footer .desktopRegister { display: none; }
+  .footer > button { min-height: 44px; }
+  .bodyLabel { display: block; font-weight: 600; }
+  .mobileRegister {
+    order: 4; position: sticky; bottom: 0; z-index: 2; display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
+    padding: 12px 16px max(12px, env(safe-area-inset-bottom)); margin: 0 -16px -32px;
+    background: var(--color-surface); border-top: 1px solid var(--color-border);
+    > span { grid-column: 1 / -1; text-align: center; font-size: 12px; color: var(--color-secondary); }
+    button { min-height: 44px; }
+    button:only-of-type { grid-column: 1 / -1; }
+  }
+}
+
+@media (width < 768px) {
+  .slot { grid-column: 1 / -1; }
+  .slot:empty, .slot:not(:empty) + aside, .mobileRegister[data-editing="true"] .slot { display: none; }
+  .mobileRegister[data-editing="true"] { bottom: var(--keyboard-inset, 0px); grid-template-columns: 1fr 2fr; }
+  .body, .titleInput { scroll-margin-bottom: calc(96px + var(--keyboard-inset, 0px)); }
+}

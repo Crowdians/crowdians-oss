@@ -1,0 +1,63 @@
+@use "mixins";
+
+.root { min-width: 0; }
+.heading {
+  display: flex; justify-content: space-between; gap: 8px; margin: 0 4px 6px;
+  @include mixins.text(12); color: var(--color-secondary);
+  span:last-child { color: var(--color-secondary); font-variant-numeric: tabular-nums; }
+}
+.box {
+  border: 1px solid var(--color-border); border-radius: var(--radius-control);
+  background: var(--color-surface); color: var(--color-text);
+  &:focus-within { border-color: var(--color-ink); }
+  ul { list-style: none; margin: 0; }
+}
+.box .tags {
+  display: flex; flex-wrap: wrap; gap: 6px; padding: 12px 12px 2px;
+  li { min-width: 0; max-width: 100%; }
+  button {
+    display: flex; align-items: center; gap: 6px; padding: 4px 10px;
+    max-width: 100%; min-height: 28px; border: 0; border-radius: 999px;
+    background: var(--color-inset); color: var(--color-text); cursor: pointer;
+    @include mixins.text(14); overflow-wrap: anywhere;
+    span:last-child { font-size: 16px; color: var(--color-secondary); }
+    &:hover { background: var(--color-border); }
+    &:focus-visible { @include mixins.focus-ring; }
+  }
+}
+.search {
+  display: flex; align-items: center; gap: 10px; padding: 0 0 0 14px; color: var(--color-secondary);
+  input {
+    flex: 1; min-width: 0; padding: 0 6px 0 0; height: 44px; background: transparent;
+    border: 0; outline: none; color: var(--color-text); @include mixins.text(14);
+    &::placeholder { color: var(--color-muted); }
+  }
+  button {
+    width: 44px; height: 44px; font-size: 20px; cursor: pointer;
+    background: transparent; color: inherit; border: none;
+    &:focus-visible { @include mixins.focus-ring; }
+  }
+}
+.recommendations, .results { border-top: 1px solid var(--color-border); }
+.recommendations {
+  padding: 12px; @include mixins.text(12); color: var(--color-secondary);
+  div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+}
+.results {
+  @include mixins.dropdown;
+  max-height: 228px; overflow-y: auto; padding: 6px; overscroll-behavior: contain;
+  li {
+    display: flex; align-items: center; min-height: 40px; gap: 8px; padding: 6px 10px;
+    border-radius: 6px; cursor: pointer; @include mixins.text(14); overflow-wrap: anywhere;
+    &[aria-selected="true"], &:hover { background: var(--color-inset); }
+    span:last-child[aria-hidden] { margin-left: auto; color: var(--color-secondary); }
+    &:last-child:has(span:first-child[aria-hidden]) { font-weight: 600; }
+  }
+}
+.note { padding: 12px; color: var(--color-secondary); @include mixins.text(14); }
+@media (max-width: 520px) {
+  .box .tags button { min-height: 34px; }
+  .search input { font-size: 16px; }
+  .recommendations button { min-height: 36px; }
+  .results li { min-height: 46px; }
+}

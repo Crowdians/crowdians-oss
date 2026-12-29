@@ -1,0 +1,23 @@
+@use "mixins";
+
+.root { display: flex; flex-direction: column; gap: 24px; width: 580px; max-width: 100%; margin: 0 auto; padding: 64px 24px 48px; }
+.title { @include mixins.text(24); font-weight: 700; color: var(--color-text); }
+.subtitle { margin: -12px 0 8px; @include mixins.text(16); font-weight: 400; color: var(--color-muted); }
+.write {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding-top: 24px; border-top: 1px solid var(--color-border);
+  h3 { @include mixins.text(14); font-weight: 600; color: var(--color-text); }
+  p { margin-top: 4px; @include mixins.text(12); font-weight: 400; color: var(--color-muted); }
+}
+// 펼침 메뉴 바로 아래에 올 때는 구분선이 메뉴의 아래쪽 선을 겸한다.
+.attached { margin-top: -24px; }
+.start { flex: none; }
+@media (width < 768px) {
+  .root { padding: 32px 16px; }
+  .start { min-height: 40px; }
+}
+.help {
+  @include mixins.text(14);
+  margin-bottom: calc(-1 * var(--space-3));
+  color: var(--color-secondary);
+}

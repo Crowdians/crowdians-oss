@@ -1,0 +1,14 @@
+@use "sass:math";
+
+// 히어로 데모와 연결선이 함께 쓰는 한 바퀴 길이다. 장면 시각은 모두 초로 적고 at()으로 바꾼다.
+$loop: 20s;
+
+@function at($seconds) {
+  @return math.percentage(math.div($seconds, 20));
+}
+
+// --running은 HeroStory가 정한다. 정지 버튼을 누르거나 화면에서 벗어나면 paused가 된다.
+@mixin track($name) {
+  animation: $name $loop cubic-bezier(.22, .7, .27, 1) infinite both;
+  animation-play-state: var(--running);
+}

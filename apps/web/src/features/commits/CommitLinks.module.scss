@@ -1,0 +1,19 @@
+@use "mixins";
+
+.root { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.head { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; min-height: 32px; }
+.empty { @include mixins.text(12); font-weight: 400; color: var(--color-muted); }
+// 버튼 안쪽 여백만큼 당겨 글자를 목록의 오른쪽 끝에 맞춘다.
+.manage { margin: 0 -10px 0 auto; }
+.list { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0; padding: 0; list-style: none; }
+.row {
+  display: flex; align-items: center; min-height: 32px; border-radius: 6px;
+  > code { flex: none; font: 12px/1.5 var(--font-mono); color: var(--color-secondary); }
+}
+.arrow { flex: none; width: 24px; padding-left: 4px; @include mixins.text(12); font-weight: 400; color: var(--color-muted); }
+.title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; @include mixins.text(14); color: var(--color-text); }
+a.row {
+  &:hover :is(code, .title) { text-decoration: underline; }
+  &:focus-visible { @include mixins.focus-ring; }
+}
+@media (width < 768px) { .manage, a.row { min-height: 44px; } }

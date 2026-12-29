@@ -1,0 +1,15 @@
+@use "mixins";
+
+.titles { display: flex; flex-direction: column; gap: 4px; padding: 16px 24px; margin: 11px 0 16px; }
+.greeting { @include mixins.text(24); font-weight: 700; color: var(--color-text); }
+.subtitle { @include mixins.text(16); font-weight: 400; color: var(--color-muted); }
+.start { align-self: flex-start; margin-top: 12px; }
+.columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; padding: 0 24px; margin-top: 16px; align-items: start; }
+.activity { padding: 0 24px; margin-top: 18px; padding-bottom: 48px; }
+@media (max-width: 1100px) { .columns { grid-template-columns: 1fr; } }
+@media (width < 768px) {
+  .titles { margin: 0; padding: 20px 16px 12px; overflow-wrap: anywhere; }
+  .greeting { font-size: 20px; }
+  .subtitle { display: none; }
+  .columns, .activity { padding-inline: 16px; }
+}

@@ -1,0 +1,19 @@
+@use "mixins";
+
+.root { display: flex; flex-direction: column; gap: 8px; width: 268px; flex: none; position: sticky; top: 24px; align-self: flex-start; }
+.title { @include mixins.text(14); font-weight: 600; color: var(--color-text); }
+.list { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.item { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border: 1px solid transparent; border-radius: 8px; &:hover { background: var(--color-hover); } &:focus-visible { @include mixins.focus-ring; } }
+.current { background: var(--color-surface); border-color: var(--color-border); &:hover { background: var(--color-surface); } }
+.top { display: flex; align-items: center; gap: 8px; }
+.undecided { display: inline-flex; align-items: center; height: 24px; padding: 0 8px; background: var(--color-inset); border-radius: 12px; @include mixins.text(12); font-weight: 400; color: var(--color-muted); }
+.name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; @include mixins.text(14); font-weight: 400; color: var(--color-text); }
+.current .name { font-weight: 600; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .item { transition: background-color var(--motion-fast) ease-out, border-color var(--motion-fast) ease-out; }
+  .current { animation: highlight 550ms ease-out; }
+}
+@keyframes highlight {
+  from { background-color: var(--color-border); border-color: var(--color-border-strong); }
+}

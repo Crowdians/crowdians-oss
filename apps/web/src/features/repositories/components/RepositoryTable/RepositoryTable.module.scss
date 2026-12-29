@@ -1,0 +1,19 @@
+@use "mixins";
+
+.table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.numCol { width: 156px; }
+.table th { height: 44px; padding: 0; border-bottom: 1px solid var(--color-border); font-weight: 400; }
+.nameCol { text-align: left; }
+.sort {
+  display: inline-flex; align-items: center; gap: 12px; height: 44px; padding: 0 12px; background: none; border: 0; cursor: pointer;
+  @include mixins.text(14); font-weight: 400; color: var(--color-muted);
+  &:hover { color: var(--color-text); } &:focus-visible { @include mixins.focus-ring; outline-offset: -2px; }
+}
+.nameCol .sort { padding: 0 16px; }
+.chevron { flex: none; transition: transform 0.12s; }
+.chevronActive { color: var(--color-text); }
+.chevronUp { transform: rotate(180deg); }
+.table td { height: 66px; padding: 32px 0 0; vertical-align: top; text-align: center; @include mixins.text(16); font-weight: 400; line-height: 34px; color: var(--color-text); }
+.table td.nameCell { padding-left: 16px; text-align: left; }
+.nameLink { max-width: 100%; > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } display: inline-flex; align-items: center; gap: 10px; color: var(--color-text); &:hover { text-decoration: underline; } &:focus-visible { @include mixins.focus-ring; } }
+.lock { flex: none; }

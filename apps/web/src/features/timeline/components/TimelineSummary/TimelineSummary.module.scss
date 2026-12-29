@@ -1,0 +1,7 @@
+@use "mixins";
+
+.side { display: flex; flex-direction: column; gap: 16px; width: 260px; }
+.card { padding: 16px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 12px; h2 { @include mixins.text(14); font-weight: 600; margin-bottom: 12px; } dl { display: flex; flex-direction: column; gap: 10px; margin: 0; } dl > div { display: flex; justify-content: space-between; @include mixins.text(12); font-weight: 400; } dt { color: var(--color-muted); } dd { margin: 0; font-weight: 600; } }
+.scope { margin: -6px 0 12px; @include mixins.text(12); color: var(--color-secondary); }
+.none { @include mixins.text(12); font-weight: 400; color: var(--color-muted); }
+@media (max-width: 1100px) { .side { width: 100%; } }

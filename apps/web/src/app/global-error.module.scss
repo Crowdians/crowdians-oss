@@ -1,0 +1,134 @@
+@use "recovery";
+@use "../styles/mixins";
+
+.page { @include recovery.page; }
+.shell { @include recovery.shell; }
+.brand { @include recovery.brand; }
+.heading { @include recovery.heading; }
+.actions { @include recovery.actions; }
+
+.primary { @include recovery.button-primary; }
+.secondary { @include recovery.button-base; }
+.kbd { @include recovery.kbd; }
+
+.visual {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 184px;
+  height: 76px;
+  color: var(--color-secondary);
+}
+
+.brokenLine {
+  stroke: var(--color-border-strong);
+  stroke-dasharray: 4 4;
+  transition: stroke var(--motion-enter) ease;
+}
+
+.nodeRing {
+  fill: var(--color-surface);
+  stroke: var(--color-border-strong);
+  stroke-width: 1.5;
+}
+
+.nodeCore {
+  fill: var(--color-ink);
+}
+
+.nodeMuted {
+  fill: var(--color-subtle);
+}
+
+.retrying .brokenLine {
+  stroke: var(--color-ink);
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: recovery-pulse 900ms ease-in-out infinite;
+  }
+}
+
+.spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: recovery-spin 650ms linear infinite;
+  }
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--color-inset);
+  color: var(--color-secondary);
+  @include mixins.text(12);
+}
+
+.statusOffline {
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.hint {
+  width: 100%;
+  margin-top: var(--space-2);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-muted);
+  @include mixins.text(12);
+  font-weight: 400;
+}
+
+.supportRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+
+  a {
+    color: var(--color-secondary);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    font-weight: 600;
+
+    &:hover { color: var(--color-text); }
+  }
+}
+
+.copyButton {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-secondary);
+  @include mixins.text(12);
+  cursor: pointer;
+  transition: background var(--motion-fast) ease, color var(--motion-fast) ease;
+
+  &:hover {
+    background: var(--color-hover);
+    color: var(--color-text);
+  }
+}

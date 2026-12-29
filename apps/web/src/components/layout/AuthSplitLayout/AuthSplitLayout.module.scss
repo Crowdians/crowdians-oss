@@ -1,0 +1,21 @@
+.root { display: grid; grid-template-columns: 713fr 727fr; min-height: 100vh; }
+.panel { position: relative; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: var(--space-6); background: var(--color-bg); }
+.illustration {
+  background: var(--color-inset); overflow: hidden;
+  img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: left center; }
+}
+@media (max-width: 960px) {
+  .root { grid-template-columns: 1fr; }
+  .illustration { display: none; }
+}
+
+@media (width < 768px), (max-height: 540px) {
+  .root { grid-template-columns: 1fr; min-height: 100dvh; }
+  .illustration { display: none; }
+  .panel {
+    --control-height: 46px; min-width: 0; padding: 20px;
+    input:not([inputmode="numeric"]) { font-size: 16px; }
+    a, button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; }
+    button[aria-pressed], button[aria-label] { min-width: 44px; }
+  }
+}

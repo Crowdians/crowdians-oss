@@ -1,0 +1,123 @@
+@use "recovery";
+@use "../styles/mixins";
+
+.page { @include recovery.page; }
+.shell { @include recovery.shell; }
+.brand { @include recovery.brand; }
+.heading { @include recovery.heading; }
+
+.visual {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 220px;
+  height: 80px;
+  color: var(--color-secondary);
+}
+
+.edge {
+  stroke: var(--color-border-strong);
+  stroke-width: 1.5;
+}
+
+.dashedEdge {
+  stroke: var(--color-border-strong);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+}
+
+.nodeFilled {
+  fill: var(--color-surface);
+  stroke: var(--color-border-strong);
+  stroke-width: 1.5;
+}
+
+.nodeGhost {
+  fill: var(--color-inset);
+  stroke: var(--color-ink);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+
+.nodeDot {
+  fill: var(--color-ink);
+}
+
+.nodeLabel {
+  fill: var(--color-text);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.shortcuts {
+  width: 100%;
+  margin-top: var(--space-3);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  text-align: left;
+}
+
+.shortcutsLabel {
+  color: var(--color-muted);
+  @include mixins.text(12);
+  text-align: center;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  @media (max-width: 520px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-card);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  transition: background var(--motion-fast) ease, border-color var(--motion-fast) ease, transform var(--motion-fast) ease;
+
+  &:hover {
+    background: var(--color-hover);
+    border-color: var(--color-border-strong);
+    transform: translateY(-1px);
+  }
+
+  strong {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--color-text);
+    @include mixins.text(14);
+    font-weight: 600;
+  }
+
+  span {
+    color: var(--color-secondary);
+    @include mixins.text(12);
+    font-weight: 400;
+  }
+}
+
+.arrow {
+  color: var(--color-muted);
+  transition: transform var(--motion-fast) ease, color var(--motion-fast) ease;
+
+  .card:hover & {
+    transform: translateX(2px);
+    color: var(--color-text);
+  }
+}

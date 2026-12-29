@@ -1,0 +1,34 @@
+@use "mixins";
+
+.section { display: flex; flex-direction: column; gap: 10px; }
+.title { @include mixins.text(16); font-weight: 600; color: var(--color-text); }
+.body { display: flex; align-items: flex-start; gap: 71px; }
+.heatmap { flex: none; width: 664px; max-width: 100%; }
+// 열 = 주, 행 = 요일(일요일 시작). 열 사이 1px, 행 사이 2px, 셀 높이 12px(시안과 동일).
+.grid { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 12px); gap: 2px 1px; }
+.cell, .blank { border-radius: 4px; }
+.blank { background: transparent; }
+.l0 { background: var(--color-border); }
+.l1 { background: var(--heat-1); }
+.l2 { background: var(--heat-2); }
+.l3 { background: var(--heat-3); }
+.months { position: relative; height: 17px; margin-top: 4px; }
+.month { position: absolute; top: 0; @include mixins.text(12); font-weight: 400; color: var(--color-muted); white-space: nowrap; }
+// 나란히 있을 때 구분선 길이를 옆 그래프의 격자 높이(96px)에 맞추고 글자는 그 가운데에 둔다.
+.stats { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); min-height: 96px; margin: 0; }
+.stat { display: flex; flex-direction: column; gap: 24px; align-items: center; justify-content: center; min-height: 75px; padding: 0 8px; border-left: 1px solid var(--color-border); &:first-child { border-left: 0; } }
+.statValue { white-space: nowrap; flex: none; margin: 0; @include mixins.text(24); font-weight: 700; color: var(--color-text); }
+.statLabel { white-space: normal; text-align: center; @include mixins.text(12); font-weight: 400; color: var(--color-muted); }
+@media (max-width: 1280px) { .body { flex-direction: column; gap: 24px; } .stats { width: 100%; min-height: 0; } }
+
+@media (max-width: 1380px) {
+  :global(html[lang="en"]) .body { flex-direction: column; gap: 24px; }
+  :global(html[lang="en"]) .stats { width: 100%; min-height: 0; }
+}
+@media (max-width: 660px) {
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .stats .stat { justify-content: flex-start; border: none; padding: 0; gap: 6px; }
+}
+@media (width < 768px) {
+  .month:last-child { right: 0; left: auto !important; }
+}

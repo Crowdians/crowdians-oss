@@ -1,0 +1,84 @@
+@use "mixins";
+
+.dialog {
+  @include mixins.dialog-motion;
+  margin: auto; padding: 0; border: 1px solid var(--color-border); border-radius: 14px;
+  width: min(548px, calc(100vw - 24px)); max-height: 90dvh; overflow: hidden;
+  background: var(--color-surface); color: var(--color-text);
+  &::backdrop { background: var(--color-overlay); }
+}
+// 목록이 길어도 제목과 저장 버튼은 항상 보이고 가운데만 스크롤된다.
+.form { --dialog-padding: 24px; display: flex; flex-direction: column; max-height: calc(90dvh - 2px); }
+.header {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 24px var(--dialog-padding) 12px;
+  h2 { @include mixins.text(20); }
+}
+.body {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; min-height: 0; overflow-y: auto;
+  padding: 12px var(--dialog-padding);
+  h3 { margin-bottom: 12px; @include mixins.text(14); font-weight: 600; &:focus { outline: none; } }
+}
+.entry {
+  display: grid; gap: 8px;
+  label { @include mixins.text(14); font-weight: 600; }
+  input {
+    width: 100%; min-width: 0; height: 40px; padding: 0 16px;
+    border: 1px solid var(--color-border-strong); border-radius: var(--radius-control);
+    background: var(--color-surface); color: inherit; @include mixins.text(14);
+    &::placeholder { color: var(--color-muted); }
+    &:focus-visible { border-color: var(--color-ink); outline: none; }
+    &[aria-invalid="true"] { border-color: var(--color-danger); }
+  }
+  p { @include mixins.text(12); font-weight: 400; color: var(--color-danger); }
+}
+.list {
+  margin: 0; padding: 0; list-style: none;
+  li {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    min-height: 58px; padding: 8px 0; border-top: 1px solid var(--color-border);
+  }
+  button { flex: none; }
+}
+.text {
+  display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; min-width: 0;
+  code { font-family: var(--font-mono); }
+  &[data-removed] .title { color: var(--color-muted); }
+}
+.title { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; @include mixins.text(14); }
+.meta {
+  display: flex; gap: 8px; max-width: 100%; @include mixins.text(12); font-weight: 400; color: var(--color-muted);
+  > code { flex: none; }
+  > span:not([aria-hidden]) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  > [aria-hidden] { margin-left: -4px; }
+}
+a.meta {
+  &:hover { text-decoration: underline; }
+  &:focus-visible { @include mixins.focus-ring; border-radius: 2px; }
+}
+.empty {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 0;
+  border-top: 1px solid var(--color-border); @include mixins.text(14); color: var(--color-secondary);
+}
+.connect {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px;
+  border-radius: var(--radius-control); background: var(--color-inset);
+  p { @include mixins.text(14); color: var(--color-secondary); word-break: keep-all; }
+  a { flex: none; }
+}
+.more { width: 100%; margin-top: 8px; }
+.hint { margin-top: -8px; @include mixins.text(12); font-weight: 400; color: var(--color-secondary); }
+.footer {
+  display: flex; align-items: center; justify-content: flex-end; gap: 8px;
+  margin-inline: var(--dialog-padding); padding: 16px 0 24px; border-top: 1px solid var(--color-border);
+  > p { margin-right: auto; @include mixins.text(12); font-weight: 400; color: var(--color-danger); }
+  button { flex: none; }
+}
+
+@media (width < 768px) {
+  .header button, .list button, .footer button { min-height: 44px; min-width: 44px; }
+}
+@media (width < 480px) {
+  .form { --dialog-padding: 16px; }
+  .connect { align-items: flex-start; flex-direction: column; }
+}

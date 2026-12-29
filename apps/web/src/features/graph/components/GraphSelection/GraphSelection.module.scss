@@ -1,0 +1,42 @@
+@use "mixins";
+
+.card { position: absolute; top: 64px; right: 24px; width: 260px; max-height: calc(100% - 132px); overflow-y: auto; padding: 14px 16px 16px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 12px; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06); display: flex; flex-direction: column; gap: 8px; }
+.type { display: inline-flex; align-items: center; gap: 4px; align-self: flex-start; padding: 2px 8px; background: var(--color-inset); border-radius: 999px; @include mixins.text(12); font-weight: 600; }
+.title { @include mixins.text(16); font-weight: 600; overflow-wrap: anywhere; }
+.card {
+  button { background: none; color: inherit; border: 0; border-radius: 6px; cursor: pointer; }
+  button:hover, button:focus-visible { background: var(--color-hover); }
+  :is(button, a):focus-visible { @include mixins.focus-ring; }
+  > * { flex: none; }
+}
+:global(:root[data-theme="dark"]) .card img { filter: invert(1); }
+.header {
+  display: flex; justify-content: space-between; align-items: center;
+  .type { align-self: center; }
+  button { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; color: var(--color-secondary); }
+}
+.excerpt {
+  @include mixins.text(12); font-weight: 400; color: var(--color-muted);
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; overflow-wrap: anywhere;
+}
+.relations {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin: 4px 0;
+  h3 { @include mixins.text(12); color: var(--color-secondary); margin: 0 0 4px; }
+}
+.none { @include mixins.text(12); font-weight: 400; color: var(--color-muted); }
+.row {
+  display: flex; align-items: center; width: 100%; height: 28px; padding: 0 8px; gap: 6px;
+  @include mixins.text(14);
+  span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  img, svg { flex: none; }
+  svg { margin-left: auto; visibility: hidden; color: var(--color-secondary); }
+  &:hover svg, &:focus-visible svg { visibility: visible; }
+}
+@media (width < 768px) {
+  .card { top: 56px; right: 16px; max-width: calc(100% - 32px); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .card { animation: slideIn var(--motion-enter) ease-out; }
+}
+@keyframes slideIn { from { opacity: 0; transform: translateX(12px); } }

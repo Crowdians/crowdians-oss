@@ -1,0 +1,18 @@
+@use "mixins";
+
+.dialog {
+  @include mixins.dialog-motion;
+  width: 440px; max-width: calc(100vw - 32px); padding: 0;
+  background: var(--color-surface); color: var(--color-text);
+  border: 0; border-radius: 14px; box-shadow: 0 16px 48px rgb(17 17 20 / 24%);
+  &::backdrop { background: var(--color-overlay); }
+}
+// 여백을 눌렀을 때 바깥 클릭으로 처리되지 않도록 안쪽에 여백을 둔다.
+.content { padding: 24px; }
+.head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.close { flex: none; display: grid; place-items: center; width: 32px; height: 32px; margin: -4px -8px -4px 0; padding: 0; background: none; border: 0; border-radius: 6px; cursor: pointer; font-size: 20px; line-height: 1; color: var(--color-muted); &:hover { background: var(--color-inset); color: var(--color-text); } &:focus-visible { @include mixins.focus-ring; } }
+.title { @include mixins.text(16); font-weight: 600; color: var(--color-text); }
+.description { margin-top: 8px; @include mixins.text(12); font-weight: 400; color: var(--color-muted); }
+.actions { display: flex; align-items: center; gap: 8px; margin-top: 24px; }
+.discard { margin-right: auto; padding: 0 12px; height: 32px; background: none; border: 0; border-radius: 8px; cursor: pointer; @include mixins.text(14); font-weight: 600; color: var(--color-danger); &:hover { background: var(--color-danger-soft); } &:focus-visible { @include mixins.focus-ring; } }
+@media (width < 768px) { .close { width: 44px; height: 44px; margin: -10px -14px -10px 0; } }

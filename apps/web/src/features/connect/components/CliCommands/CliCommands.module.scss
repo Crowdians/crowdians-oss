@@ -1,0 +1,15 @@
+@use "mixins";
+
+.commands, .section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.section {
+  gap: var(--space-2);
+  padding-block: var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+  &:first-child { padding-top: var(--space-1); }
+  > h4 { margin: 0; @include mixins.text(14); font-weight: 600; }
+  > p { @include mixins.text(12); font-weight: 400; color: var(--color-secondary); }
+}
+.note { @include mixins.text(12); font-weight: 400; margin-top: var(--space-4); color: var(--color-secondary); }

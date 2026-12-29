@@ -1,0 +1,75 @@
+// 시맨틱 색 토큰의 라이트·다크 값. 출력이 없는 믹스인 묶음이라 어디서든 @use 해도 CSS가 중복되지 않는다.
+// 값은 Pixso Primitive(gray·error·success·warning)에서 고른다. primary는 더 이상 쓰지 않는다.
+// 대비(WCAG): 본문 글자 4.5:1 이상, 아이콘·UI 3:1 이상. 라이트의 muted/inset(4.3)·subtle(2.6)은 Pixso 원본 값을 따른다.
+
+@mixin light {
+  color-scheme: light;
+  --color-bg: var(--gray-50);
+  --color-surface: var(--gray-0);
+  --color-inset: var(--gray-100);
+  --color-hover: var(--gray-75);
+  --color-border: var(--gray-200);
+  --color-border-strong: var(--gray-300);
+  --color-text: var(--gray-900);
+  --color-secondary: var(--gray-600);
+  --color-muted: var(--gray-500);
+  --color-subtle: var(--gray-400);
+
+  --color-ink: #18181b; // 기본 버튼 배경(Pixso div.btn)
+  --color-on-ink: var(--gray-0);
+  --color-ink-hover: var(--gray-800);
+
+  --color-danger: var(--error-700);
+  --color-danger-hover: var(--error-800);
+  --color-on-danger: var(--gray-0);
+  --color-danger-soft: var(--error-50);
+  --color-danger-border: var(--error-100);
+  --color-success: var(--success-700);
+  --color-success-solid: var(--success-500);
+  --color-success-soft: var(--success-50);
+  --color-success-on-ink: var(--success-300);
+  --color-warning: var(--warning-700);
+  --color-warning-solid: var(--warning-400);
+  --color-warning-soft: var(--warning-50);
+
+  --heat-1: var(--success-300);
+  --heat-2: var(--success-500);
+  --heat-3: var(--success-700);
+  --color-overlay: rgb(0 0 0 / 40%);
+}
+
+@mixin dark {
+  color-scheme: dark;
+  --color-bg: var(--gray-950);
+  --color-surface: var(--gray-900);
+  --color-inset: var(--gray-800);
+  --color-hover: var(--gray-800);
+  --color-border: var(--gray-700);
+  --color-border-strong: var(--gray-600);
+  --color-text: var(--gray-100);
+  --color-secondary: var(--gray-300);
+  --color-muted: var(--gray-400);
+  --color-subtle: var(--gray-500);
+
+  --color-ink: var(--gray-100);
+  --color-on-ink: var(--gray-950);
+  --color-ink-hover: var(--gray-200);
+
+  --color-danger: var(--error-300);
+  --color-danger-hover: var(--error-200);
+  --color-on-danger: var(--gray-950);
+  --color-danger-soft: var(--error-900);
+  --color-danger-border: var(--error-800);
+  --color-success: var(--success-300);
+  --color-success-solid: var(--success-400);
+  --color-success-soft: var(--success-900);
+  --color-success-on-ink: var(--success-600);
+  --color-warning: var(--warning-200);
+  --color-warning-solid: var(--warning-300);
+  --color-warning-soft: var(--warning-900);
+
+  --heat-1: var(--success-800);
+  --heat-2: var(--success-600);
+  --heat-3: var(--success-400);
+  --color-overlay: rgb(0 0 0 / 64%);
+}

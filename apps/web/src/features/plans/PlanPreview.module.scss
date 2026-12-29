@@ -1,0 +1,190 @@
+@use "mixins";
+
+.trigger {
+  display: inline-flex; align-items: center; gap: 4px; width: fit-content;
+  padding: 0; border: 0; background: none; color: var(--color-secondary); cursor: pointer;
+  @include mixins.text(12); font-weight: 500; text-decoration: underline; text-underline-offset: 3px;
+  &:hover { color: var(--color-text); }
+  &:focus-visible { @include mixins.focus-ring; }
+}
+
+.dialog {
+  @include mixins.dialog-motion;
+  width: 760px; scroll-padding-top: 80px; max-width: calc(100vw - 32px); max-height: calc(100dvh - 32px); padding: 0;
+  border: 1px solid var(--color-border); border-radius: var(--radius-card);
+  background: var(--color-surface); color: var(--color-text); overscroll-behavior: contain;
+  @include mixins.text(14); overflow-wrap: anywhere; word-break: keep-all;
+  &::backdrop { background: var(--color-overlay); }
+}
+.modal, .inline {
+  overflow-wrap: anywhere; word-break: keep-all;
+  h2 { @include mixins.text(20); font-weight: 600; margin: 0; }
+  .summary h3 { @include mixins.text(20); font-weight: 600; margin: 0; }
+  .content [role="status"] { padding: 0; }
+  .content p[role="alert"] { margin: 0; }
+  p { margin: 0; }
+}
+.header {
+  position: sticky; z-index: 1; top: 0; display: flex; align-items: center; justify-content: space-between;
+  > button { flex: none; }
+  gap: 12px; padding: 16px 24px; background: var(--color-surface); border-bottom: 1px solid var(--color-border);
+}
+.headerStart {
+  display: flex; align-items: center; gap: 8px; min-width: 0;
+  .back { flex: none; width: 32px; height: 32px; padding: 0; }
+}
+.content { display: grid; gap: 24px; grid-template-columns: minmax(0, 1fr); padding: 20px 24px 24px; }
+.intro {
+  padding: 16px; background: var(--color-bg); border-radius: var(--radius-control);
+  p { margin-top: 4px; color: var(--color-secondary); }
+}
+.group { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.note, .notes {
+  @include mixins.text(12);
+  font-weight: 400;
+  color: var(--color-secondary);
+}
+.notes { display: grid; gap: 4px; margin-top: 4px; }
+
+.plans {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.card {
+  padding: 8px;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+}
+
+.summary {
+  padding: 16px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  box-shadow: 0 2px 4px color-mix(in srgb, var(--color-overlay) 12%, transparent);
+  p { color: var(--color-secondary); margin-top: 4px; }
+  .pill {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: var(--control-height);
+    border-radius: var(--radius-pill);
+    font-weight: 600;
+  }
+  span.pill { background: var(--color-inset); color: var(--color-secondary); }
+}
+.price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px;
+  margin: 12px 0;
+  strong { @include mixins.text(32); letter-spacing: -0.03em; }
+  small { @include mixins.text(12); font-weight: 400; margin-left: 4px; color: var(--color-secondary); }
+}
+.benefits {
+  padding: 16px 16px 12px;
+  p { @include mixins.text(12); text-transform: uppercase; color: var(--color-secondary); }
+  ul { display: grid; gap: 8px; list-style: none; padding: 0; margin: 12px 0 0; }
+  li { display: flex; align-items: flex-start; gap: 8px; }
+  svg {
+    flex: none;
+    margin-top: 2px;
+    padding: 2px;
+    border-radius: var(--radius-pill);
+    background: var(--color-ink);
+    color: var(--color-on-ink);
+  }
+}
+
+.notice {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  > p:first-child { color: var(--color-secondary); }
+}
+.emailRow, .subscribed, .feedback {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 12px;
+  > button { min-height: var(--control-height); }
+}
+.subscribed, .group > [role="status"] { color: var(--color-success); }
+.subscribed {
+  align-items: center;
+  padding: 12px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+}
+.check {
+  display: flex; align-items: flex-start; gap: 8px; cursor: pointer;
+  input { width: 16px; height: 16px; margin: 2px 0 0; accent-color: var(--color-ink); flex: none; }
+}
+.feedback {
+  border-top: 1px solid var(--color-border); padding-top: 20px;
+  label { min-width: 0; }
+  [role="alert"] { grid-column: 1 / -1; color: var(--color-danger); }
+  select {
+    width: 100%; margin-top: 8px; padding: 8px; background: var(--color-surface); color: var(--color-text);
+    border: 1px solid var(--color-border); border-radius: var(--radius-control); @include mixins.text(14);
+    &:focus-visible { @include mixins.focus-ring; }
+  }
+}
+.error { color: var(--color-danger); }
+@media (width < 680px) {
+  .plans, .emailRow, .subscribed, .feedback { grid-template-columns: minmax(0, 1fr); }
+}
+@media (width < 520px) {
+  .dialog h2 { @include mixins.text(16); }
+  .header, .content { padding: 16px; }
+  .content { gap: 20px; }
+  .trigger { min-height: 24px; }
+}
+
+.inline {
+  container-type: inline-size;
+  .header { position: static; padding: 20px 16px 0; border: 0; }
+  .headerStart { flex-direction: column; align-items: flex-start; gap: 20px; }
+  .back { width: auto; color: var(--color-text); @include mixins.text(14); }
+  .content { padding: 12px 0 20px; gap: 12px; }
+  .intro { padding: 10px 14px; }
+  .intro p { @include mixins.text(12); }
+  .plans { gap: 12px; }
+  .card { padding: 12px 15px; background: var(--color-surface); }
+  .summary {
+    padding: 0; border: 0; box-shadow: none;
+    h3 { @include mixins.text(14); }
+    .pill { min-height: 34px; }
+  }
+  .price {
+    margin: 8px 0;
+    strong { @include mixins.text(24); }
+  }
+  .benefits {
+    padding: 12px 0 0;
+    ul { margin-top: 6px; gap: 3px; }
+    svg { background: none; color: var(--color-secondary); }
+  }
+  .notes { gap: 4px; }
+  .notice {
+    padding-inline: 16px; gap: 28px;
+    .group { gap: 16px; }
+    .emailRow + .note { background: var(--color-bg); padding: 14px; border-radius: var(--radius-control); line-height: 1.75; }
+  }
+  .feedback {
+    padding-top: 16px; gap: 8px; align-items: center;
+    label { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    select { width: 144px; margin: 0; flex: none; }
+  }
+  @container (width < 510px) {
+    .plans, .emailRow, .subscribed, .feedback { grid-template-columns: minmax(0, 1fr); }
+    .feedback label { display: grid; }
+    .feedback select { width: 100%; }
+    .header, .notice { padding-inline: 0; }
+  }
+}

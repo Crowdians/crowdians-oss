@@ -1,0 +1,9 @@
+@use "mixins";
+
+.chip { max-width: 100%; display: inline-flex; align-items: center; height: 22px; background: var(--color-inset); border-radius: 4px; }
+.link { min-width: 0; display: inline-flex; align-items: center; gap: 4px; padding: 0 8px; @include mixins.text(12); font-weight: 400; color: var(--color-text); &:focus-visible { @include mixins.focus-ring; } }
+a.link:hover .title { text-decoration: underline; }
+.title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.revision { flex: none; @include mixins.text(12); font-weight: 400; color: var(--color-secondary); }
+.remove { padding: 0 6px 0 0; background: none; border: 0; cursor: pointer; @include mixins.text(14); color: var(--color-muted); &:hover { color: var(--color-text); } &:focus-visible { @include mixins.focus-ring; } }
+.add { height: 22px; padding: 0 4px; background: none; border: 0; border-radius: 4px; cursor: pointer; @include mixins.text(12); font-weight: 400; color: var(--color-muted); &:hover { color: var(--color-text); } &:focus-visible { @include mixins.focus-ring; } }

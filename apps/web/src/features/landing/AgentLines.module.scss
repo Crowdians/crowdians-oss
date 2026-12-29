@@ -1,0 +1,129 @@
+@use "sass:math";
+@use "hero-timeline" as time;
+
+.root {
+  pointer-events: none;
+  &[data-away] { --lines: paused; }
+}
+.lines {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  translate: -50%;
+  > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+}
+.in { bottom: 100%; }
+.wide { width: 1200px; height: 250px; --mark: 32px; }
+.compact { width: min(100%, 354px); aspect-ratio: 354 / 88; --mark: 26px; }
+.wide.out { top: 72px; }
+.compact.out { position: relative; }
+@media (width >= 1280px) { .compact { display: none; } }
+@media (width < 1280px) { .wide { display: none; } }
+
+.line { stroke: var(--color-border-strong); stroke-width: 1.5; }
+.beam {
+  stroke: var(--color-text);
+  stroke-linecap: round;
+  stroke-dasharray: 14 200;
+  opacity: 0;
+  &[data-agent=claude], &[data-agent=claude-code] { stroke: #d97757; }
+  &[data-agent=antigravity] { stroke: #4169e1; }
+  path:first-child { stroke-width: 9; stroke-opacity: .22; }
+  path:last-child { stroke-width: 2.5; }
+}
+.agent {
+  position: absolute;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 50%;
+  background: var(--panel);
+  > span { display: grid; opacity: .7; }
+}
+.mark {
+  position: absolute;
+  left: 50%;
+  translate: -50% -50%;
+  width: var(--mark);
+  height: var(--mark);
+  .in & { top: 100%; }
+  .out & { top: 0; }
+  img { display: block; width: 100%; height: 100%; border-radius: 50%; background: white; outline: 1px solid var(--color-border-strong); }
+  :global(html[data-theme="dark"]) & img[src] { filter: none; }
+  &::before { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--color-text); opacity: 0; }
+}
+
+// 데모(HeroStory)와 같은 주기다. Claude Code는 기록을 검토함으로 보낼 때, Codex는 그 기록을 찾아 읽을 때 빛이 지나간다.
+// 나머지는 대화 장면에서 한 번에 하나씩 돌아가며 보낸다.
+$guests: 2;
+@media (prefers-reduced-motion: no-preference) {
+  // 이름 없는 animation 축약형은 빌드에서 none으로 바뀌므로 속성을 풀어 쓴다.
+  .beam, .agent > span, .mark::before {
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+    animation-fill-mode: both;
+    animation-play-state: var(--lines, running);
+  }
+  .in {
+    .beam, .agent > span { animation-duration: time.$loop * $guests; animation-delay: calc(var(--turn) * #{time.$loop}); }
+    .beam { animation-name: guest-beam; }
+    .agent > span { animation-name: guest-logo; }
+    [data-agent=claude-code], [data-agent=codex] {
+      &.beam, &.agent > span { animation-duration: time.$loop; animation-delay: 0s; }
+    }
+    [data-agent=claude-code] {
+      &.beam { animation-name: save-beam; }
+      &.agent > span { animation-name: save-logo; }
+    }
+    [data-agent=codex] {
+      &.beam { animation-name: read-beam; }
+      &.agent > span { animation-name: read-logo; }
+    }
+    .mark::before { animation-name: pulse; animation-duration: time.$loop; animation-timing-function: ease-out; }
+  }
+  .out {
+    .beam, .agent > span, .mark::before { animation-duration: 7.5s; }
+    .beam { animation-name: send-beam; }
+    .agent > span { animation-name: receive-logo; }
+    .mark::before { animation-name: send; animation-timing-function: ease-out; }
+  }
+}
+@keyframes save-beam {
+  0%, #{time.at(8.7)} { stroke-dashoffset: 16; opacity: 1; }
+  #{time.at(9.7)} { stroke-dashoffset: -100; opacity: 1; }
+  #{time.at(9.72)}, 100% { stroke-dashoffset: -100; opacity: 0; }
+}
+@keyframes save-logo { 0%, #{time.at(8.2)}, #{time.at(10.6)}, 100% { opacity: .7; } #{time.at(8.6)}, #{time.at(9.7)} { opacity: 1; } }
+@keyframes read-beam {
+  0%, #{time.at(15)} { stroke-dashoffset: -100; opacity: 1; }
+  #{time.at(16)} { stroke-dashoffset: 16; opacity: 1; }
+  #{time.at(16.02)}, 100% { stroke-dashoffset: 16; opacity: 0; }
+}
+@keyframes read-logo { 0%, #{time.at(15.8)}, 100% { opacity: .7; } #{time.at(16.1)}, #{time.at(19.4)} { opacity: 1; } }
+@keyframes guest-beam {
+  0%, #{math.div(time.at(1), $guests)} { stroke-dashoffset: 16; opacity: 1; }
+  #{math.div(time.at(2), $guests)} { stroke-dashoffset: -100; opacity: 1; }
+  #{math.div(time.at(2.05), $guests)}, 100% { stroke-dashoffset: -100; opacity: 0; }
+}
+@keyframes guest-logo {
+  0%, #{math.div(time.at(.4), $guests)}, #{math.div(time.at(2.9), $guests)}, 100% { opacity: .7; }
+  #{math.div(time.at(.9), $guests)}, #{math.div(time.at(2), $guests)} { opacity: 1; }
+}
+// 기록이 도착하는 2초·9.7초와 Codex가 찾아 읽는 14.9초에 로고 둘레로 퍼진다.
+@keyframes pulse {
+  0%, 100% { opacity: 0; transform: none; }
+  @each $at in 2 9.7 14.9 {
+    #{time.at($at - .1)} { opacity: 0; transform: none; }
+    #{time.at($at)} { opacity: .6; transform: none; }
+    #{time.at($at + 1)} { opacity: 0; transform: scale(2.2); }
+    #{time.at($at + 1.02)} { opacity: 0; transform: none; }
+  }
+}
+@keyframes send-beam {
+  0%, 10% { stroke-dashoffset: -100; opacity: 1; }
+  28% { stroke-dashoffset: 16; opacity: 1; }
+  28.1%, 100% { stroke-dashoffset: 16; opacity: 0; }
+}
+@keyframes receive-logo { 0%, 24%, 100% { opacity: .7; } 29%, 80% { opacity: 1; } }
+@keyframes send { 0%, 5% { opacity: 0; transform: none; } 9% { opacity: .6; transform: none; } 24%, 100% { opacity: 0; transform: scale(2.2); } }

@@ -1,0 +1,14 @@
+@use "mixins";
+
+.account { display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 12px; }
+.accountText { flex: 1; display: flex; flex-direction: column; gap: 2px; b { @include mixins.text(14); font-weight: 600; } span { @include mixins.text(12); font-weight: 400; color: var(--color-muted); } }
+.accountButton { display: inline-flex; align-items: center; padding: 5px 10px; background: var(--color-surface); box-shadow: inset 0 0 0 1px var(--color-border); border-radius: 6px; font-size: 12px; line-height: 1.4; font-weight: 600; &:hover { background: var(--color-bg); } }
+.addRow { display: flex; gap: 8px; }
+.card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 12px; overflow: hidden; }
+.head { display: flex; justify-content: space-between; padding: 14px 16px; @include mixins.text(14); font-weight: 600; span { @include mixins.text(12); font-weight: 400; color: var(--color-muted); } }
+.row, .commit { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-top: 1px solid var(--color-border); }
+.rowText { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; overflow-wrap: anywhere; b { @include mixins.text(14); font-weight: 600; } span { @include mixins.text(12); font-weight: 400; color: var(--color-muted); } }
+.synced { display: inline-flex; align-items: center; gap: 6px; @include mixins.text(12); color: var(--color-muted); i { width: 6px; height: 6px; border-radius: 50%; background: var(--color-success-solid); } }
+.commit { code { width: 64px; flex: none; font-family: inherit; @include mixins.text(12); color: var(--color-muted); } time { flex: none; @include mixins.text(12); color: var(--color-muted); } }
+.empty { padding: 14px 16px; border-top: 1px solid var(--color-border); @include mixins.text(12); color: var(--color-muted); }
+.error { @include mixins.text(12); font-weight: 400; color: var(--color-danger); }

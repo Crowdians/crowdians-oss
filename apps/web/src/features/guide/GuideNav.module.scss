@@ -1,0 +1,70 @@
+@use "../../styles/mixins";
+
+.side,.contents {position:sticky;top:76px; max-height:calc(100dvh - 92px);overflow:auto}
+.side,.mobile nav,.contents {
+  a,b {display:block; padding:12px 14px; font-size:14px}
+  a {color:var(--color-secondary);border-radius:8px}
+  a:hover {background:var(--color-hover)}
+  a[aria-current=page] {background:var(--color-inset);color:var(--color-text);font-weight:600}
+}
+.side, .mobile {
+  a:focus-visible, summary:focus-visible {
+    @include mixins.focus-ring;
+    outline-offset: -2px;
+  }
+  summary {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    list-style: none;
+    font-size: 14px;
+    &::-webkit-details-marker { display: none; }
+    svg { flex: none; margin-left: auto; }
+  }
+  > a, > b, > nav > a, .group > summary {
+    line-height: 20px;
+    padding: 11px 14px;
+  }
+  .group > summary {
+    border-radius: 8px;
+    color: var(--color-secondary);
+    &:hover { background: var(--color-hover); }
+  }
+  .group[data-active] > summary { color: var(--color-text); font-weight: 600; }
+  .group > div {
+    display: grid;
+    gap: 2px;
+    margin: 2px 0 8px 14px;
+    padding-left: 10px;
+    border-left: 1px solid var(--color-border);
+    a { padding: 8px 12px; line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
+  }
+}
+.group[open] > summary svg, .mobile[open] > summary svg { transform: rotate(180deg); }
+.legal {border-top:1px solid var(--color-border);margin-top:20px}
+.contents {
+  a {border-left:1px solid var(--color-border);border-radius:0;padding-block:9px}
+  a[aria-current] {border-color:currentColor;color:var(--color-text);font-weight:600}
+  b {padding-left:0}
+}
+.mobile {display:none;position:relative}
+.mobile > summary,.mobile > nav {border:1px solid var(--color-border);background:var(--color-surface);border-radius:10px}
+.mobile > summary {
+  padding: 14px;
+  gap: 12px;
+  line-height: 21px;
+  font-weight: 600;
+  span:first-child { flex: none; }
+  span:last-of-type { word-break: keep-all; overflow-wrap: anywhere; }
+}
+.mobile > nav {
+  position: absolute;
+  top: calc(100% + 6px);
+  width: 100%;
+  z-index: 2;
+  padding: 8px;
+  max-height: 65dvh;
+  overflow-y: auto;
+}
+@media(width<1100px){.contents{display:none}}
+@media(width<800px){.mobile{display:block}.side{display:none}}

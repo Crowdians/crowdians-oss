@@ -1,0 +1,13 @@
+@use "theme";
+// Pixso 편지지 프레임(570×707, 위치 64,151) 좌표를 그대로 옮긴다.
+// 편지지는 종이 질감이라 다크 모드에서도 밝은 바탕을 유지하고, 안의 글자 색도 라이트 값으로 고정한다.
+.root { @include theme.light; position: absolute; left: 64px; top: 151px; width: 570px; height: 707px; background: #fdfbf7; border: 1px solid var(--color-border); color: var(--color-text); }
+.paper { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.lines { position: absolute; inset: 0; }
+.line { position: absolute; left: 50px; width: 470px; height: 1px; background: var(--color-border); }
+.to, .intro, .body, .from { position: absolute; margin: 0; font-size: 21px; line-height: 26px; white-space: nowrap; }
+.to { left: 54px; top: 42px; display: flex; gap: 12px; }
+.intro { left: 54px; top: 91px; }
+.body { left: 54px; }
+.from { right: 50px; top: 622px; display: flex; gap: 14px; }
+@media (max-width: 1280px) { .root { display: none; } }

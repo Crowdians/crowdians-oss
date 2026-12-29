@@ -1,0 +1,7 @@
+.loading {
+  width: min(688px, 100% - 32px);
+  margin: 56px auto;
+  animation: reveal 120ms ease-out 150ms backwards;
+}
+
+@keyframes reveal { from { opacity: 0; } to { opacity: 1; } }

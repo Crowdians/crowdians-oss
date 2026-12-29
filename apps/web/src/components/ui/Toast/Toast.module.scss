@@ -1,0 +1,48 @@
+@use "mixins";
+
+.root {
+  position: fixed; z-index: 80; left: 50%; bottom: 32px; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 8px; width: max-content; min-width: min(336px, calc(100% - 32px));
+  max-width: calc(100% - 32px); min-height: 56px; padding: 6px 0 6px 16px;
+  background: var(--color-ink); border-radius: 12px; color: var(--color-on-ink);
+  box-shadow: 0 8px 24px rgb(17 17 20 / 24%); @include mixins.text(12);
+  a, button {
+    display: inline-flex; align-items: center; justify-content: center; flex: none;
+    min-height: 44px; color: inherit; border-radius: 6px;
+    &:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+  }
+  // 이동 링크만 버튼 모양으로 강조한다. 누르는 영역은 위아래로 넓힌다.
+  a {
+    position: relative; min-height: 32px; padding: 0 12px; border-radius: 8px;
+    background: var(--color-on-ink); color: var(--color-ink); font-weight: 600;
+    &::after { content: ""; position: absolute; inset: -6px 0; }
+    &:hover { opacity: 0.9; }
+  }
+  button { background: none; border: 0; cursor: pointer; font: inherit; &:disabled { opacity: 0.6; cursor: default; } }
+  button:not(.close) { padding: 0 8px; font-weight: 400; &:hover:enabled { text-decoration: underline; } }
+}
+// 본문 전체를 덮는 층 안에서 화면 아래쪽에 붙는다. 메뉴를 접어도 본문의 가운데를 따라간다.
+.content {
+  position: absolute; inset: 0; z-index: 80; pointer-events: none;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+  .root {
+    position: sticky; left: auto; transform: none; pointer-events: auto;
+    min-width: min(420px, calc(100% - 32px));
+  }
+}
+.text { flex: 1; word-break: keep-all; }
+// 보이는 X의 양옆 간격을 토스트 왼쪽 여백과 같게 맞춘다.
+.close { width: 44px; margin: 0 -1px 0 -9px; padding: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .root {
+    transition: opacity var(--motion-enter) ease-out, translate var(--motion-enter) ease-out;
+    &[inert] { opacity: 0; translate: 0 6px; transition-duration: var(--motion-fast); transition-timing-function: ease-in; }
+  }
+  @starting-style {
+    .root { opacity: 0; translate: 0 6px; }
+  }
+}
+@media (width < 768px) {
+  .root { bottom: calc(16px + env(safe-area-inset-bottom)); }
+  :global([data-registration-slot]) .root { position: static; transform: none; width: 100%; min-width: 0; max-width: none; }
+}

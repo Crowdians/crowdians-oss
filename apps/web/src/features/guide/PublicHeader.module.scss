@@ -1,0 +1,116 @@
+@use "mixins";
+
+// Reserve the expanded height so changing the sticky bar never shifts the page.
+.slot {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  height: 76px;
+  pointer-events: none;
+  @media (width < 768px) { height: 64px; }
+}
+.header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 16px max(36px, 50% - 600px);
+  color: var(--color-text);
+  pointer-events: auto;
+  &[data-compact] {
+    padding-block: 6px;
+    background: var(--color-bg);
+    box-shadow: inset 0 -1px var(--color-border);
+    .brand { transform: scale(.9); }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    transition: padding-block 200ms ease-out, box-shadow 200ms ease-out;
+    .brand { transition: transform 200ms ease-out; }
+  }
+  nav, > div, dialog > div > div { display:flex;align-items:center;gap:12px; }
+  nav {gap:32px}
+  nav a {display:flex; align-items:center; height:100%; color:var(--color-secondary); font-weight:600;font-size:15px}
+  nav a:hover, nav a[aria-current] {color:var(--color-text)}
+  > nav {height:44px}
+  > nav a[aria-current] {box-shadow:inset 0 -2px currentColor}
+  > div { margin-left:auto; }
+  > div a, dialog a { min-width:92px; min-height:44px; }
+  .localeToggle {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px;
+    border-radius: 999px;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    gap: 2px;
+    button {
+      float: none;
+      width: auto;
+      height: 30px;
+      min-width: 34px;
+      padding: 0 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--color-secondary);
+      &:hover { color: var(--color-text); }
+      &[aria-pressed="true"] {
+        background: var(--color-ink);
+        color: var(--color-on-ink);
+      }
+    }
+  }
+  .mobileLocale {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 0 16px;
+    span { font-size: 14px; font-weight: 600; color: var(--color-secondary); }
+    .localeToggle button { height: 36px; min-width: 44px; font-size: 14px; }
+  }
+  > div .getStarted {
+    position: relative;
+    min-height: 36px;
+    // 버튼 위아래로 4px씩 클릭 영역을 넓혀 44px을 유지한다.
+    &::before { content: ""; position: absolute; inset: -4px 0; }
+  }
+  .getStarted {
+    padding-inline: 16px;
+    white-space: nowrap;
+    svg { flex: none; }
+    @media (prefers-reduced-motion: no-preference) {
+      svg { transition: transform 200ms ease-out; }
+      &:hover svg { transform: translateX(2px); }
+    }
+  }
+  button {background:none;border:none;cursor:pointer;display:grid;place-items:center;width:44px;height:44px;font-size:24px}
+  > button {display:none}
+  dialog {
+    width:100%;max-width:none; inset:auto 0 0; margin:0; padding:0; border:0; border-radius:20px 20px 0 0;
+    background:var(--color-surface); color:inherit;
+    &::backdrop { background:var(--color-overlay); }
+    @include mixins.dialog-motion(0 100%);
+    >div { padding:28px 24px max(30px,env(safe-area-inset-bottom)); }
+    >div::before {content:"";position:absolute;left:calc(50% - 21px);top:12px;width:42px;height:4px;border-radius:5px;background:var(--color-border-strong)}
+    strong {font-size:19px;line-height:44px}
+    button {float:right}
+    nav {display:block; margin:12px 0;border-bottom:1px solid var(--color-border);padding-bottom:12px;}
+    nav a {justify-content:space-between;min-height:54px;font-size:16px}
+    nav a::after {content:"→"}
+    >div>div a {flex:1;min-height:48px;}
+    >div>div a.getStarted { font-size: 16px; gap: 8px; }
+    >div>div a:last-child {background:var(--color-ink);color:var(--color-on-ink)}
+  }
+  @media(width<768px){
+    display:flex; padding:10px 18px; justify-content:space-between;
+    &[data-compact] { padding-block:4px; }
+    > nav, > div {display:none}
+    > button {display:grid; margin-right:-10px}
+  }
+}
+.brand {
+  justify-self:start; transform-origin:left center; display:inline-flex;gap:7px;align-items:center;font-size:20px;letter-spacing:-.035em;font-weight:700;
+  img {background:white;border-radius:50%}
+  @media(width<768px){font-size:16px;img{width:24px;height:24px}}
+}
+:global(body):has(.header dialog[open]) {overflow:hidden}

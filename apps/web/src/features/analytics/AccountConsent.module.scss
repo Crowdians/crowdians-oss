@@ -1,0 +1,6 @@
+@use "mixins";
+
+.fields {
+  min-width: 0; margin: 20px 0; padding: 0; border: 0;
+  legend { padding: 0; @include mixins.text(14); font-weight: 600; color: var(--color-text); }
+}

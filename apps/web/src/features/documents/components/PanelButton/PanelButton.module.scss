@@ -1,0 +1,13 @@
+@use "mixins";
+
+.button { position: relative; }
+.tooltip {
+  position: absolute; top: calc(100% + 6px); left: 0; z-index: 1;
+  width: max-content; padding: 7px 10px; border-radius: 6px;
+  background: var(--color-ink); color: var(--color-on-ink);
+  @include mixins.text(12); font-weight: 400; white-space: nowrap;
+  pointer-events: none; visibility: hidden;
+  &[data-align="end"] { left: auto; right: 0; }
+}
+.button:focus-visible .tooltip { visibility: visible; }
+@media (hover: hover) { .button:hover .tooltip { visibility: visible; } }

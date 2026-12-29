@@ -1,0 +1,25 @@
+@use "mixins";
+
+.target {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 12px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-bg);
+}
+.name {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  small { @include mixins.text(12); font-weight: 400; color: var(--color-secondary); }
+  strong { @include mixins.text(14); font-weight: 600; }
+}
+.target .state {
+  @include mixins.text(12);
+  flex: none;
+  &[data-included="true"] { color: var(--color-success); }
+  &[data-included="false"] { color: var(--color-danger); }
+}

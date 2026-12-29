@@ -1,0 +1,6 @@
+{
+  "name": "crowdians-quiet",
+  "version": "0.1.0",
+  "author": { "name": "Crowdians" },
+  "description": "Compact local Crowdians recording activity in Claude Code's normal view."
+}

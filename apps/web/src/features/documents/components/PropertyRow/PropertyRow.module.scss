@@ -1,0 +1,8 @@
+@use "mixins";
+
+.row { display: flex; align-items: flex-start; min-height: 32px; padding: 6px 0; }
+.row:first-child { align-items: center; }
+.key { flex: none; display: flex; align-items: center; gap: 4px; width: 120px; height: 21px; @include mixins.text(14); font-weight: 400; color: var(--color-muted); }
+.value { overflow-wrap: anywhere; flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; @include mixins.text(14); font-weight: 400; color: var(--color-text); }
+
+@media (max-width: 767px) { .key { width: 96px; } }

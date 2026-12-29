@@ -1,0 +1,64 @@
+@use "mixins";
+
+.dialog {
+  @include mixins.dialog-motion;
+  width: 540px; max-width: calc(100vw - 32px); padding: 24px; max-height: calc(100dvh - 32px); overflow: auto;
+  background: var(--color-surface); color: var(--color-text); border: 0; border-radius: 14px; box-shadow: 0 16px 48px rgb(17 17 20 / 24%);
+  &::backdrop { background: var(--color-overlay); }
+  &[open] { display: flex; flex-direction: column; gap: 18px; > * { flex: none; } }
+}
+.head { display: flex; flex-direction: column; gap: 4px; }
+.title { @include mixins.text(18); font-weight: 600; color: var(--color-text); }
+.description { @include mixins.text(12); font-weight: 400; color: var(--color-muted); text-wrap: balance; overflow-wrap: anywhere; }
+.field { display: flex; flex-direction: column; gap: 8px; > :global(div) { max-width: 100%; } }
+.label { @include mixins.text(12); font-weight: 400; color: var(--color-muted); }
+.fixed, .result {
+  display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px;
+  img { flex: none; }
+}
+.fixed { background: var(--color-inset); border: 1px solid var(--color-border); }
+.inputRow { position: relative; }
+.search { width: 100%; height: 40px; padding-right: 40px; }
+.change, .clear {
+  flex: none; color: var(--color-text); background: none; border: 0; cursor: pointer; @include mixins.text(14);
+  &:focus-visible { @include mixins.focus-ring; outline-offset: -2px; }
+}
+.clear { position: absolute; right: 0; top: 0; width: 40px; height: 100%; font-size: 18px; color: var(--color-muted); }
+.popup {
+  @include mixins.dropdown;
+  padding: 4px; background: var(--color-surface); border: 1px solid var(--color-border);
+  border-radius: 8px; box-shadow: 0 4px 16px rgb(17 17 20 / 8%);
+}
+.results { margin: 0; padding: 0; max-height: 196px; overflow-y: auto; list-style: none; }
+.none { padding: 18px 10px; text-align: center; @include mixins.text(14); color: var(--color-muted); }
+.result {
+  cursor: pointer;
+  &:hover, &[aria-selected="true"] { background: var(--color-inset); }
+}
+.resultText {
+  flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px;
+  b, span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  b { @include mixins.text(14); font-weight: 500; color: var(--color-text); }
+  span { @include mixins.text(12); color: var(--color-muted); }
+}
+.select {
+  display: block; width: 100%;
+  > button { width: 100%; height: 40px; border-radius: 8px; @include mixins.text(14); }
+  > ul { position: static; margin-top: 4px; }
+  > button span, li { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+}
+.help { @include mixins.text(12); font-weight: 400; color: var(--color-muted); }
+.foot { display: flex; justify-content: flex-end; gap: 8px; }
+.searchError, .revisionError {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px;
+  color: var(--color-secondary); @include mixins.text(14); text-align: center;
+}
+.revisionError { border: 1px solid var(--color-border); border-radius: 8px; background: var(--color-inset); }
+
+@media (max-width: 600px) {
+  .dialog { padding: 20px 18px; }
+  .search, .select > button, .change, .foot button { min-height: 44px; }
+  .search input { font-size: 16px; }
+  .select li { height: 44px; }
+  .clear { width: 44px; }
+}

@@ -1,0 +1,17 @@
+Crowdians
+Copyright (c) 2026 Crowdians contributors
+
+Licensing by path
+
+* apps/web and apps/api, and first-party files outside the exceptions below,
+  are licensed under the GNU Affero General Public License, version 3 only
+  (SPDX-License-Identifier: AGPL-3.0-only). See LICENSES/AGPL-3.0-only.txt.
+* apps/cli, apps/mcp, plugins, antigravity and .agents are licensed under
+  the Apache License, Version 2.0 (SPDX-License-Identifier: Apache-2.0).
+  See LICENSES/Apache-2.0.txt.
+* Third-party materials retain their own licenses. See THIRD_PARTY.md and
+  accompanying notices. Where a third-party license applies, it controls.
+* The Crowdians name, logos and other trademarks are reserved. No right
+  to use them as your own brand or imply endorsement is granted.
+
+The software is provided without warranty, subject to the applicable license.

@@ -1,0 +1,47 @@
+@use "mixins";
+
+.banner {
+  position: fixed; z-index: var(--z-consent); left: 24px; bottom: 24px; width: 440px;
+  padding: 20px; background: var(--color-surface); color: var(--color-text);
+  border: 1px solid var(--color-border); border-radius: var(--radius-card); box-shadow: 0 8px 28px rgb(0 0 0 / 16%);
+  strong { @include mixins.text(16); font-weight: 600; }
+  p { margin: 6px 0 0; @include mixins.text(14); color: var(--color-secondary); word-break: keep-all; }
+}
+// 왼쪽 메뉴를 가리지 않게 본문 시작선에 맞춘다.
+.workspace { left: 84px; }
+.covered { visibility: hidden; }
+.actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; button { min-width: 72px; min-height: 36px; } }
+
+.dialog {
+  @include mixins.dialog-motion;
+  width: 480px; max-width: calc(100vw - 32px); max-height: calc(100dvh - 32px); padding: 0; overflow: hidden;
+  border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); color: var(--color-text);
+  &::backdrop { background: var(--color-overlay); }
+}
+// 내용을 펼쳐도 제목과 버튼은 항상 보이고 가운데만 스크롤된다.
+.content { --dialog-padding: 24px; display: flex; flex-direction: column; max-height: calc(100dvh - 34px); padding: var(--dialog-padding) 0; }
+.content .actions { margin-top: 20px; padding: 0 var(--dialog-padding); button { min-width: 92px; } }
+.header {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 var(--dialog-padding);
+  h2 { @include mixins.text(20); }
+}
+.close {
+  flex: none; display: grid; place-items: center; width: 32px; height: 32px; margin-right: -8px; padding: 0;
+  border: 0; border-radius: 6px; background: none; color: var(--color-secondary); cursor: pointer;
+  &:hover { background: var(--color-inset); color: var(--color-text); }
+  &:focus-visible { @include mixins.focus-ring; }
+}
+.body { min-height: 0; overflow-y: auto; margin-top: 16px; padding: 0 var(--dialog-padding); }
+.all {
+  display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 16px; border-radius: 10px;
+  background: var(--color-inset); cursor: pointer; @include mixins.text(14); font-weight: 600;
+  input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--color-ink); }
+}
+.items { padding: 8px 2px 8px 16px; }
+.note { padding-top: 14px; border-top: 1px solid var(--color-border); }
+
+@media (width < 768px) {
+  .banner { left: 16px; right: 16px; bottom: max(16px, env(safe-area-inset-bottom)); width: auto; max-height: 50dvh; overflow: auto; padding: 16px; }
+  .content { --dialog-padding: 20px; }
+  .actions button { flex: 1; min-height: 44px; }
+}

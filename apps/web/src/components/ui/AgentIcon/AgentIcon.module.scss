@@ -1,0 +1,12 @@
+.mark { display: inline-flex; flex: none; object-fit: contain; vertical-align: middle; }
+.mark img { object-fit: contain; }
+.dark { display: none; }
+:global(html[data-theme="dark"]) .mark {
+  .light { display: none; }
+  .dark { display: block; }
+}
+:global(html[data-theme="dark"]) .monochrome { filter: invert(1); }
+.mark[src="/assets/agents/antigravity.svg"] {
+  border-radius: 50%;
+  background: var(--color-surface);
+}

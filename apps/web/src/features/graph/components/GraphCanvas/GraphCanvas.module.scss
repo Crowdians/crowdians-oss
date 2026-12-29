@@ -1,0 +1,25 @@
+@use "mixins";
+
+.svg { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; &:active { cursor: grabbing; } }
+.edge { stroke: var(--color-border-strong); stroke-width: 1.5; }
+.edgeActive { stroke: var(--color-text); stroke-width: 2; }
+.edge.dimmed { opacity: 0.4; }
+.node.dimmed { opacity: 0.68; }
+.node.dimmed:is(:hover, :focus-visible) { opacity: 1; }
+.node { cursor: pointer; outline: none; &:focus-visible .circle { stroke: var(--color-ink); stroke-width: 2; } }
+.circle { fill: var(--color-surface); stroke: var(--color-border); stroke-width: 1.5; }
+.selected .circle { fill: var(--color-ink); stroke: var(--color-ink); }
+.icon { pointer-events: none; }
+.iconSelected { filter: invert(1) brightness(2); }
+// 다크: 일반 노드는 흰 아이콘, 선택 노드는 밝은 바탕이라 원래 검정 아이콘을 쓴다.
+:global(:root[data-theme="dark"]) .icon { filter: invert(1); }
+:global(:root[data-theme="dark"]) .iconSelected { filter: none; }
+.label { font-size: 12px; font-weight: 600; fill: var(--color-text); pointer-events: none; font-family: inherit; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .edge {
+    transition: stroke var(--motion-enter) ease-out, stroke-width var(--motion-enter) ease-out, opacity var(--motion-enter) ease-out;
+  }
+  .node { transition: opacity var(--motion-enter) ease-out; }
+  .circle { transition: fill var(--motion-fast) ease-out, stroke var(--motion-fast) ease-out; }
+}

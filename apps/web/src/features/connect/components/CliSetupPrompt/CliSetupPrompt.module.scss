@@ -1,0 +1,15 @@
+@use "mixins";
+
+.root {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+  color: var(--color-text);
+}
+.prompt {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  h3 { @include mixins.text(14); font-weight: 600; }
+  > p { @include mixins.text(12); font-weight: 400; color: var(--color-muted); }
+}

@@ -1,0 +1,37 @@
+@use "mixins";
+
+.dialog {
+  @include mixins.dialog-motion;
+  margin: auto; padding: 0; width: min(580px, 100vw - 24px); height: min(608px, 100dvh - 24px);
+  max-height: none; max-width: none; overflow: hidden; border: 1px solid var(--color-border); border-radius: 16px;
+  background: var(--color-surface); color: var(--color-text); box-shadow: 0 16px 64px rgb(0 0 0 / 18%);
+  &::backdrop { background: var(--color-overlay); }
+  &:has(.panel:not([hidden]) .form) { height: min(320px, 100dvh - 24px); }
+  button:focus-visible { @include mixins.focus-ring; }
+  p[role="alert"] { color: var(--color-danger); }
+}
+.content {
+  display: flex; flex-direction: column; height: 100%; padding: 22px clamp(16px, 4vw, 28px) 24px;
+  header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  header > h2 { @include mixins.text(20); font-weight: 600; margin: 0; }
+  header button { width: 32px; height: 32px; cursor: pointer; border: none; background: none; color: var(--color-muted); font-size: 24px; }
+}
+.tabs { display: flex; background: var(--color-inset); padding: 4px; border-radius: 10px; gap: 4px; margin-bottom: 22px;
+  button { flex: 1; border: none; border-radius: var(--radius-control); background: none; height: 34px; color: var(--color-muted); cursor: pointer; @include mixins.text(14); }
+  [aria-pressed="true"] { background: var(--color-surface); color: var(--color-text); font-weight: 600; box-shadow: 0 1px 3px rgb(0 0 0 / 8%); }
+}
+.panel { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 3px; margin: -3px; }
+.form { display: flex; flex-direction: column; gap: 22px; min-height: 100%;
+  footer { display: flex; justify-content: flex-end; gap: 8px; border-top: 1px solid var(--color-border); padding-top: 20px; margin-top: auto; }
+}
+.field { display: flex; flex-direction: column; gap: 8px; @include mixins.text(12); }
+.select { --select-width: 100%; min-width: 0;
+  button { height: 40px; }
+  button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+.empty { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100%; gap: 16px; color: var(--color-muted); text-align: center; @include mixins.text(14); }
+@media (width < 768px) {
+  .dialog { height: min(638px, 100dvh - 24px); }
+  .dialog:has(.panel:not([hidden]) .form) { height: min(344px, 100dvh - 24px); }
+  .content header button, .tabs button, .form footer button { min-height: 44px; }
+}

@@ -1,0 +1,37 @@
+@use "mixins";
+
+.bar {
+  display: flex; align-items: center; gap: 10px; padding: 0 10px; min-height: 58px;
+  border-bottom: 1px solid var(--color-border); background: var(--color-surface);
+  @include mixins.text(14); font-weight: 600;
+  > button + button { margin-left: auto; }
+}
+.trail {
+  display: flex; align-items: center; flex: 1; min-width: 0; gap: 8px;
+  > div { flex: none; max-width: 50%; }
+}
+.separator { color: var(--color-muted); font-weight: 400; }
+.current { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--color-text); }
+.bar > button, .heading > button {
+  display: grid; place-items: center; flex: none; width: 40px; height: 40px; font-size: 24px;
+  padding: 0; border: 0; color: var(--color-text); background: none; cursor: pointer;
+}
+.drawer {
+  margin: 0; padding: 0; width: min(318px, 100vw - 12px); max-width: none;
+  height: 100dvh; max-height: none; border: 0; color: var(--color-text); background: var(--color-bg);
+  &::backdrop { background: var(--color-overlay); }
+  @include mixins.dialog-motion(-100% 0);
+}
+.layout { display: flex; height: 100%; }
+.panel { min-width: 0; flex: 1; > aside { width: 100%; position: static; } }
+.heading { display: flex; align-items: center; justify-content: space-between; height: 65px; padding: 0 8px 0 12px; }
+.global { display: grid; padding: 12px; gap: 4px; a { padding: 12px; border-radius: 8px; } a[aria-current] { background: var(--color-border); } }
+
+.bar > div { margin-left: auto; flex: none; }
+.bar:has(> div) { position: sticky; top: 0; z-index: 4; gap: 4px; }
+// Give the open document its own row so that its title is not squeezed by the tools.
+.bar[data-document-bar] {
+  flex-wrap: wrap; row-gap: 0;
+  > nav { min-height: 57px; }
+  > div { flex: 0 0 100%; min-height: 44px; }
+}

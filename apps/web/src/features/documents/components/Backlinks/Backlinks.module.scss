@@ -1,0 +1,7 @@
+@use "mixins";
+
+.list { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.item { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; background: transparent; border-radius: 6px; &:hover { background: var(--color-inset); } &:focus-visible { @include mixins.focus-ring; } }
+.head { display: flex; align-items: center; gap: 8px; @include mixins.text(12); font-weight: 600; color: var(--color-text); }
+.snippet { @include mixins.text(12); font-weight: 400; color: var(--color-secondary); }
+.mark { background: none; color: var(--color-text); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }

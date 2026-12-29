@@ -1,0 +1,62 @@
+@use "mixins";
+
+.root {
+  &:has(.menu) { z-index: var(--z-rail-menu); }
+  position: sticky; top: 0; align-self: flex-start; width: 60px; height: 100vh; flex: none;
+  display: flex; flex-direction: column; gap: 24px; padding: 12px;
+  background: var(--color-bg); box-shadow: inset -1px 0 var(--color-border);
+}
+.logo { display: block; width: 36px; height: 36px; flex: none; &:focus-visible { @include mixins.focus-ring; } }
+.items { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.item {
+  padding: 0; background: none; border: none; cursor: pointer;
+  color: var(--color-text);
+  svg { stroke-width: 1; }
+  &.active svg { stroke-width: 2; }
+  display: grid; place-items: center; width: 36px; height: 36px; border-radius: 8px;
+  &:hover { background: var(--color-inset); }
+  &:focus-visible { @include mixins.focus-ring; }
+}
+.active { background: var(--color-border); &:hover { background: var(--color-border); } }
+.avatar {
+  margin-top: auto; align-self: center; display: grid; place-items: center; width: 31px; height: 31px; border-radius: 50%;
+  background: var(--color-border); @include mixins.text(12); color: var(--color-text); padding: 0; border: 0; cursor: pointer;
+  &:hover { background: var(--color-border-strong); } &:focus-visible { @include mixins.focus-ring; }
+}
+.profile { margin-top: auto; align-self: center; position: relative; }
+.avatar[aria-expanded="true"] { outline: 1.5px solid var(--color-subtle); outline-offset: 4px; }
+.menu {
+  @include mixins.dropdown(bottom left);
+  position: absolute; bottom: 0; left: 52px;
+  width: min(212px, 100vw - 88px); padding: 6px; background: var(--color-surface); color: var(--color-text);
+  border: 1px solid var(--color-border); border-radius: var(--radius-card); box-shadow: 0 6px 24px rgb(0 0 0 / 20%);
+  button { display: flex; width: 100%; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; background: none; border: none; border-radius: var(--radius-control); cursor: pointer; @include mixins.text(14); }
+  button:hover, button:focus-visible { background: var(--color-hover); }
+  hr { border: 0; border-top: 1px solid var(--color-border); margin: 3px 6px; }
+  p { @include mixins.text(12); color: var(--color-danger); }
+}
+.item { position: relative; }
+.badge { position: absolute; right: -4px; top: -4px; display: grid; place-items: center; min-width: 17px; padding-inline: 4px; height: 17px; background: var(--color-ink); color: var(--color-on-ink); border-radius: 12px; font-size: 12px; font-weight: 600; }
+@media (max-width: 767px) { .root { height: 100dvh; } }
+
+.tooltip {
+  position: absolute;
+  left: calc(100% + 12px);
+  top: 50%;
+  transform: translateY(-50%);
+  width: max-content;
+  max-width: min(320px, 100vw - 80px);
+  padding: 7px 10px;
+  border-radius: 6px;
+  background: var(--color-ink);
+  color: var(--color-on-ink);
+  @include mixins.text(12);
+  font-weight: 400;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+  visibility: hidden;
+}
+.item:is(:hover, :focus-visible) .tooltip { visibility: visible; }
+.root:has(.item:is(:hover, :focus-visible) .tooltip) { z-index: var(--z-rail-menu); }

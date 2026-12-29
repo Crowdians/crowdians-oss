@@ -1,0 +1,50 @@
+@use "mixins";
+
+.root { position: relative; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 8px; }
+.code { margin: 0; padding: 14px 54px 14px 14px; white-space: pre-wrap; overflow-wrap: anywhere; font: 400 14px/20px ui-monospace, monospace; }
+.comment, .command { display: block; }
+.command { font: var(--copy-command-font, inherit); }
+.comment { color: var(--color-muted); }
+.copy {
+  position: absolute; top: 3px; right: 3px; display: grid; place-items: center; width: 44px; height: 44px;
+  padding: 0; background: none; border: 0; border-radius: 6px; cursor: pointer; color: var(--color-muted);
+  &:hover { color: var(--color-text); background: var(--color-surface); }
+  &:focus-visible { @include mixins.focus-ring; }
+}
+.tooltip, .status:not(:empty) {
+  position: absolute; right: 0; bottom: calc(100% + 4px); padding: 5px 10px; pointer-events: none;
+  color: var(--color-on-ink); background: var(--color-ink); border-radius: 6px; @include mixins.text(12);
+}
+.tooltip { visibility: hidden; }
+.copy:is(:hover, :focus-visible) + .tooltip { visibility: visible; }
+
+.prompt {
+  height: 48px;
+  background: var(--install-bg, var(--color-surface));
+  border: 1px solid var(--install-border, var(--color-border));
+  .code { padding: 0 46px 0 20px; }
+  .command {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 46px;
+    font: 600 18px/1 var(--font-sans);
+    white-space: nowrap;
+    &::before { content: "$"; color: var(--accent); }
+  }
+  .copy {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    justify-content: end;
+    padding-right: 18px;
+    color: var(--accent);
+    &:hover { background: transparent; box-shadow: 0 0 0 1px currentColor; }
+    svg { width: 20px; height: 20px; }
+  }
+  @media (width < 620px) {
+    .code { padding-inline: 10px 32px; }
+    .command { font-size: clamp(14px, 3.6vw, 16px); gap: 6px; }
+    .copy { padding-right: 10px; svg { width: 17px; height: 17px; } }
+  }
+}

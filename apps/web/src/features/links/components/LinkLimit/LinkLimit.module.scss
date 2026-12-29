@@ -1,0 +1,11 @@
+@use "mixins";
+
+.notice {
+  padding: var(--space-3);
+  border-radius: 6px;
+  background: var(--color-inset);
+  color: var(--color-secondary);
+  @include mixins.text(14);
+  font-weight: 400;
+  word-break: keep-all;
+}

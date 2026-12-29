@@ -1,0 +1,11 @@
+.root { display: flex; min-height: 100vh; background: var(--color-bg); }
+.main { position: relative; flex: 1; min-width: 0; }
+.meta { width: 320px; flex: none; overflow-y: auto; padding: var(--space-4); background: var(--color-surface); border-left: 1px solid var(--color-border); }
+
+@media (max-width: 767px) {
+  .root { --mobile-header-height: 58px; flex-direction: column; }
+  .root:has([data-document-bar]) { --mobile-header-height: 102px; }
+  .root > nav { display: none; }
+  .main { width: 100%; }
+  .root:has(dialog[open]) { overflow: hidden; }
+}

@@ -1,0 +1,52 @@
+@use "mixins";
+
+.page { padding: 30px 36px 64px; background: var(--color-surface); min-height: 100%; }
+// 저장소 목록의 탭과 같은 위치에 둔다.
+.tabs { margin: -6px 0 24px -20px; }
+.header {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 24px;
+  h1 { display: flex; align-items: center; gap: 10px; margin-right: auto; @include mixins.text(24); }
+  h1 span { color: var(--color-muted); @include mixins.text(16); }
+}
+.type button { width: auto; min-width: 120px; height: 32px; border-radius: 8px; @include mixins.text(12); font-weight: 400; }
+.typeOption { display: inline-flex; align-items: center; gap: 6px; min-width: 0; white-space: nowrap; img { flex: none; } }
+.scroll {
+  overflow-x: auto;
+  table { width: 100%; min-width: 750px; table-layout: fixed; border-spacing: 0; border-collapse: separate; }
+  table:has(.repository) { min-width: 920px; }
+  th, td { padding: 0 16px; text-align: left; }
+  th {
+    height: 42px; background: var(--color-inset); color: var(--color-muted); @include mixins.text(12); font-weight: 600;
+    &:first-child { border-radius: 6px 0 0 6px; }
+    &:last-child { border-radius: 0 6px 6px 0; }
+    &[aria-sort] { color: var(--color-text); }
+    button { padding: 6px 0; cursor: pointer; background: none; border: 0; font: inherit; color: inherit; }
+    button:focus-visible { @include mixins.focus-ring; }
+  }
+  td {
+    height: 61px; border-bottom: 1px solid var(--color-border); color: var(--color-secondary);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; @include mixins.text(14);
+  }
+  tr { position: relative; }
+  tbody tr:hover, tr:focus-within { background: var(--color-inset); }
+  a {
+    color: var(--color-text); font-weight: 600;
+    &::after { content: ""; position: absolute; inset: 0; }
+    &:focus-visible::after { outline: 2px solid var(--color-ink); outline-offset: -2px; }
+  }
+  th:last-child, td:last-child { text-align: center; }
+}
+// 고정 표의 열은 max()처럼 계산이 섞인 너비를 무시하므로 px나 %만 쓴다. 제목이 남는 너비를 갖는다.
+.kind { width: 124px; }
+.repository { width: 18%; }
+.author { width: 178px; }
+.date { width: 160px; }
+.links { width: 10%; }
+.empty { padding-top: 10vh; }
+.more { display: flex; margin: 24px auto; }
+
+@media (max-width: 900px) {
+  .page { padding: 32px 16px; }
+  .tabs { margin: -12px 0 16px; }
+  .header h1 { width: 100%; }
+}

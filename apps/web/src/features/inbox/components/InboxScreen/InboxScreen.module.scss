@@ -1,0 +1,18 @@
+@use "mixins";
+
+.page { display: flex; flex-direction: column; gap: 24px; padding: 40px 64px 64px; }
+.heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.headingText { display: flex; flex-direction: column; gap: 4px; }
+.title { @include mixins.text(24); font-weight: 700; color: var(--color-text); }
+.description { @include mixins.text(14); font-weight: 400; color: var(--color-muted); }
+.bulk { flex: none; }
+.hint { @include mixins.text(12); font-weight: 400; color: var(--color-muted); }
+.error { margin: -8px 0 0; @include mixins.text(12); font-weight: 400; color: var(--color-danger); }
+.cards { display: flex; flex-direction: column; gap: 24px; }
+@media (max-width: 1100px) { .page { padding-inline: 24px; } }
+@media (width < 768px) {
+  .page { padding: 16px; gap: 16px; }
+  .heading { position: relative; }
+  .title { padding-right: 140px; }
+  .bulk { position: absolute; top: 0; right: 0; }
+}

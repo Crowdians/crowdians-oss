@@ -1,0 +1,42 @@
+@use "mixins";
+
+.button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  border: 0; border-radius: var(--radius-control); cursor: pointer;
+  font-weight: 600; line-height: 1.4;
+  &:focus-visible { @include mixins.focus-ring; }
+  &:disabled { opacity: 0.5; cursor: not-allowed; }
+  @media (prefers-reduced-motion: no-preference) {
+    transition: background-color var(--motion-fast) ease-out, scale var(--motion-fast) ease-out;
+    &:active:not(:disabled) { scale: 0.98; }
+  }
+}
+
+// 짧은 요청은 기존 문구를 유지하고, 긴 요청도 버튼의 크기와 접근 가능한 이름은 그대로 둔다.
+.button[aria-busy="true"] {
+  --loading-delay: 200ms;
+  position: relative; cursor: progress; opacity: 0.8;
+  .loadingLabel {
+    display: inline-flex; align-items: center; gap: inherit;
+    animation: reveal 0s var(--loading-delay) reverse both;
+  }
+  &::after {
+    content: ""; position: absolute; inset: 0; margin: auto;
+    width: 1em; height: 1em; border: 2px solid currentColor;
+    border-right-color: transparent; border-radius: 50%;
+    animation: reveal 0s var(--loading-delay) both;
+    @media (prefers-reduced-motion: no-preference) {
+      animation: reveal 0s var(--loading-delay) both, spin 850ms linear var(--loading-delay) infinite;
+    }
+  }
+}
+@keyframes reveal { from { opacity: 0; } to { opacity: 1; } }
+@keyframes spin { to { transform: rotate(1turn); } }
+
+.sm { font-size: 12px; padding: 5px 10px; border-radius: 6px; }
+.md { font-size: 14px; padding: 6px 12px; }
+.lg { font-size: 16px; padding: 9px 16px; }
+.primary { background: var(--color-ink); color: var(--color-on-ink); &:hover:not(:disabled) { background: var(--color-ink-hover); } }
+.secondary { background: var(--color-surface); color: var(--color-text); box-shadow: inset 0 0 0 1px var(--color-border); &:hover:not(:disabled) { background: var(--color-inset); } }
+.ghost { background: transparent; color: var(--color-secondary); &:hover:not(:disabled) { background: var(--color-inset); } }
+.danger { background: var(--color-danger); color: var(--color-on-danger); &:hover:not(:disabled) { background: var(--color-danger-hover); } }

@@ -1,0 +1,36 @@
+@use "mixins";
+
+.root {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+
+  p { @include mixins.text(12); font-weight: 400; color: var(--color-secondary); }
+  .blocked { @include mixins.text(14); }
+  code {
+    @include mixins.text(14);
+    overflow-wrap: anywhere;
+    padding: var(--space-3);
+    background: var(--color-inset);
+    border-radius: var(--radius-control);
+    white-space: pre-wrap;
+    user-select: all;
+  }
+}
+
+.root .copy {
+  @include mixins.text(14);
+  min-height: 46px;
+  padding-inline: 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-muted);
+  font-weight: 400;
+
+  svg { flex: none; }
+  &[data-copied] svg { color: var(--color-success); }
+  &:active:not(:disabled) { scale: none; }
+}
+
+.feedback { margin-inline-start: auto; color: var(--color-success); }

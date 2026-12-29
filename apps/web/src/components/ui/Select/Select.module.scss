@@ -1,0 +1,39 @@
+@use "mixins";
+
+.root { position: relative; display: inline-block; }
+.button {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  width: var(--select-width, 88px); height: 36px; padding: 0 12px; cursor: pointer; text-align: left;
+  background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 6px;
+  @include mixins.text(14); font-weight: 400; color: var(--color-text);
+  &:focus-visible { border-color: var(--color-ink); outline: none; }
+  &:disabled { cursor: not-allowed; background: var(--color-inset); color: var(--color-muted); }
+}
+.value {
+  display: flex; align-items: center; gap: 6px; min-width: 0;
+  > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+.invalid { border-color: var(--color-danger); &:focus-visible { border-color: var(--color-danger); } }
+.placeholder { color: var(--color-muted); }
+.arrow {
+  flex: none; color: var(--color-muted);
+  @media (prefers-reduced-motion: no-preference) { transition: transform var(--motion-fast) ease-out; }
+}
+.arrowOpen { transform: rotate(180deg); }
+.list {
+  @include mixins.dropdown;
+  position: absolute; z-index: var(--z-dropdown, 50); top: calc(100% + 4px); left: 0;
+  width: max-content; min-width: min(max(100%, var(--select-width, 88px)), calc(100vw - 32px)); max-width: min(320px, calc(100vw - 32px));
+  max-height: 156px; margin: 0; padding: 4px; overflow-y: auto; list-style: none;
+  background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 8px;
+  box-shadow: 0 4px 16px rgb(17 17 20 / 12%);
+}
+.floating { position: fixed; min-width: 0; max-width: none; overscroll-behavior: contain; }
+.option { padding: 0 8px; height: 28px; display: flex; align-items: center; gap: 6px; border-radius: 4px; cursor: pointer; @include mixins.text(12); font-weight: 400; color: var(--color-text); }
+.optionLabel { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.active { background: var(--color-inset); }
+.selected { background: var(--color-border); }
+
+@media (width < 768px) {
+  .option { height: 36px; @include mixins.text(14); }
+}

@@ -1,0 +1,11 @@
+@use "mixins";
+
+.help {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+  section { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-1); }
+  h4 { margin: 0; @include mixins.text(14); font-weight: 600; }
+  section > p { @include mixins.text(12); font-weight: 400; color: var(--color-secondary); white-space: pre-line; }
+  section > div { margin-top: var(--space-1); }
+}

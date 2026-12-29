@@ -1,0 +1,17 @@
+.app {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  max-width: 100%;
+  vertical-align: middle;
+  bdi { font-size: 14px; font-weight: 600; color: var(--color-text); overflow-wrap: anywhere; }
+  .status {
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: var(--color-warning-soft);
+    color: var(--color-warning);
+    font: 600 12px/18px var(--font-sans);
+    &[data-verified="true"] { background: var(--color-inset); color: var(--color-secondary); }
+  }
+}

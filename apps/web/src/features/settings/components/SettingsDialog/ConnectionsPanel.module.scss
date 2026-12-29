@@ -1,0 +1,9 @@
+.heading { display: flex; align-items: center; justify-content: space-between; margin: 24px 0 12px; }
+.confirm { padding-block: 32px; p { margin: 20px 0; } button + button { margin-left: 8px; } }
+
+.help { font-size: 12px; color: var(--color-secondary); }
+.details {
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+}

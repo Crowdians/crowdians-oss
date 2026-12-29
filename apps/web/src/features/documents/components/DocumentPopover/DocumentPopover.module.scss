@@ -1,0 +1,24 @@
+@use "mixins";
+
+.panel {
+  position: fixed; inset: auto; margin: 0; width: min(240px, 100vw - 16px);
+  max-height: min(60dvh, 420px); overflow: auto; padding: 6px;
+  background: var(--color-surface); color: var(--color-text);
+  border: 1px solid var(--color-border); border-radius: var(--radius-card);
+  box-shadow: 0 6px 24px color-mix(in srgb, var(--color-ink) 12%, transparent);
+  @include mixins.text(12); font-weight: 400;
+  > button, > p { display: block; width: 100%; padding: 9px 10px; text-align: left; }
+  > button {
+    display: flex; align-items: center; gap: 8px;
+    background: none; color: inherit; border: 0; border-radius: 6px; cursor: pointer;
+    &:hover:enabled { background: var(--color-inset); }
+    &:disabled { color: var(--color-muted); cursor: default; }
+    &:focus-visible { @include mixins.focus-ring; }
+  }
+  > [role="status"]:not(:empty) { padding: 6px 10px; @include mixins.text(12); }
+  > p { margin: 0; color: var(--color-secondary); @include mixins.text(12); }
+}
+
+@media (width < 768px) {
+  .panel { @include mixins.text(14); }
+}

@@ -1,0 +1,6 @@
+@use "mixins";
+
+.badge {
+  flex: none; display: inline-flex; align-items: center; height: 22px; padding: 0 7px; border-radius: 6px;
+  background: var(--color-warning-soft); color: var(--color-warning); white-space: nowrap; @include mixins.text(12); font-weight: 600;
+}

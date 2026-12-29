@@ -1,0 +1,142 @@
+@use "mixins";
+
+.access {
+  min-width: 0;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  legend { margin-bottom: 8px; padding: 0; }
+}
+.box {
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  padding: 0 14px;
+  label {
+    display: flex;
+    gap: 12px;
+    padding: 13px 0;
+    font-weight: 600;
+    cursor: pointer;
+    input { width: 16px; height: 16px; margin: 2px 0; accent-color: var(--color-ink); flex: none; }
+    &:has(:disabled) { color: var(--color-secondary); cursor: not-allowed; }
+    & + label { border-top: 1px solid var(--color-border); }
+  }
+  small { display: block; margin-top: 4px; font-weight: 400; }
+  > small { margin: 0 0 14px 28px; }
+}
+.picker { margin-bottom: 14px; }
+// 목록은 입력칸에 붙인다. 아래 안내가 바뀌어도 고르는 동안 움직이지 않는다.
+.field { position: relative; }
+.help {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-1);
+  small[id] { min-width: 0; margin: 0; color: var(--color-secondary); }
+  &[data-invalid="true"] small[id] { color: var(--color-danger); }
+  button {
+    flex: none;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-text);
+    @include mixins.text(12);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+}
+.search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 8px;
+  button {
+    display: grid;
+    place-items: center;
+    min-width: 44px;
+    height: 44px;
+    background: none;
+    color: inherit;
+    border: 0;
+    cursor: pointer;
+  }
+  input[data-selected=true][aria-expanded=false]::placeholder { color: var(--color-text); }
+  &:has([aria-invalid=true]) { border-color: var(--color-danger); }
+  &:focus-within { outline: 2px solid var(--color-text); outline-offset: 1px; }
+  input[role=combobox] {
+    flex: 1;
+    min-width: 0;
+    height: 44px;
+    background: none;
+    padding-left: 12px;
+    color: inherit;
+    border: 0;
+    font-size: 14px;
+    text-overflow: ellipsis;
+    @media (pointer: coarse) { font-size: 16px; }
+    &:focus-visible { outline: none; box-shadow: none; }
+  }
+  span, svg { pointer-events: none; font-size: 12px; }
+  &:has([aria-expanded=true]) svg { transform: rotate(180deg); }
+  @media (prefers-reduced-motion: no-preference) {
+    svg { transition: transform var(--motion-fast) ease-out; }
+  }
+}
+.popup {
+  @include mixins.dropdown;
+  z-index: 3;
+  position: absolute;
+  inset: calc(100% + 5px) 0 auto;
+  padding: 5px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  max-height: min(35dvh, 240px);
+  overflow-y: auto;
+  box-shadow: 0 4px 16px rgb(17 17 20 / 12%);
+  ul { margin: 0; padding: 0; }
+  li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 10px;
+    min-height: 44px;
+    cursor: pointer;
+    border-radius: 6px;
+    span {
+      display: grid;
+      place-items: center;
+      flex: none;
+      width: 16px;
+      height: 16px;
+      border: 1px solid var(--color-secondary);
+      border-radius: 4px;
+      font-size: 12px;
+      line-height: 1;
+    }
+    &[aria-selected=true] span { background: var(--color-ink); color: var(--color-on-ink); }
+    &:hover, &[data-active=true] { background: var(--color-inset); }
+    &[data-active=true] { outline: 1px solid var(--color-secondary); outline-offset: -1px; }
+  }
+}
+
+.access[data-editing="true"] {
+  legend { float: left; width: 140px; padding-right: 16px; font-weight: 600; }
+  .box {
+    display: grid;
+    grid-template-columns: 42% 1fr;
+    gap: 10px;
+    padding: 0;
+    border: 0;
+    label { padding: 0; border: 0; font-weight: 400; gap: 8px; }
+  }
+  .picker { grid-column: 1 / -1; margin: 0; }
+  .search input[role=combobox], .search button { height: 36px; }
+  @media (width < 768px) {
+    legend { float: none; width: auto; padding-right: 0; }
+    .box { grid-template-columns: 1fr; }
+  }
+}

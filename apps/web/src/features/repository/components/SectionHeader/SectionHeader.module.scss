@@ -1,0 +1,5 @@
+@use "mixins";
+
+.root { display: flex; align-items: center; justify-content: space-between; min-height: 22px; padding: 0 4px; }
+.title { @include mixins.text(16); font-weight: 600; color: var(--color-text); }
+.more { display: inline-flex; align-items: center; gap: 4px; @include mixins.text(12); font-weight: 400; color: var(--color-muted); &:hover { color: var(--color-text); } &:focus-visible { @include mixins.focus-ring; } }

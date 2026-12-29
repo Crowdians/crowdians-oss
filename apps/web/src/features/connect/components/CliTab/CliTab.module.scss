@@ -1,0 +1,13 @@
+@use "mixins";
+
+.guide {
+  align-self: flex-start;
+  padding-block: 6px;
+  @include mixins.text(14);
+  font-weight: 600;
+  &:hover { text-decoration: underline; }
+  &:focus-visible { @include mixins.focus-ring; }
+}
+@media (width < 600px) {
+  .guide { padding-block: 12px; }
+}

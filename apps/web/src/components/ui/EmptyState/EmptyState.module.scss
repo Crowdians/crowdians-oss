@@ -1,0 +1,5 @@
+@use "mixins";
+
+.root { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); padding: 40px 12px; overflow-wrap: anywhere; text-align: center; }
+.title { @include mixins.text(16); font-weight: 600; }
+.description { @include mixins.text(14); color: var(--color-muted); }

@@ -1,0 +1,76 @@
+@use "sass:list";
+@use "hero-timeline" as time;
+
+.scene { display: grid; place-items: center; > * { grid-area: 1 / 1; } }
+.later {
+  padding-inline: 24px;
+  text-align: center;
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: -.035em;
+  color: var(--color-muted);
+  b { color: var(--color-text); }
+}
+.terminal {
+  width: min(100% - 72px, 800px);
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  background: var(--panel);
+}
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--rule);
+  font: 600 14px/1.5 var(--font-mono);
+  i { width: 9px; height: 9px; border-radius: 50%; background: var(--color-border-strong); }
+  i:nth-child(3) { margin-right: 6px; }
+  span { margin-left: auto; font-size: 12px; font-weight: 400; color: var(--caption); }
+}
+.output {
+  display: grid;
+  gap: 14px;
+  padding: 22px 24px 26px;
+  font: 15px/1.6 var(--font-mono), var(--font-pretendard);
+  > div { position: relative; padding-left: 22px; }
+  > div::before { position: absolute; left: 0; }
+}
+.output .input { padding: 9px 14px 9px 36px; border-radius: 8px; background: var(--color-inset); &::before { content: "›"; left: 16px; } }
+.tool::before { content: "●"; color: var(--color-success); }
+.result { color: var(--caption); b { color: var(--color-text); } &::before { content: "└"; } }
+.answer::before { content: "●"; }
+
+@media (width < 768px) {
+  .later { font-size: 24px; }
+  .terminal { width: calc(100% - 28px); }
+  .bar { padding: 12px 14px; }
+  .output { gap: 12px; padding: 16px 14px 20px; font-size: 14px; }
+  .result { font-size: 12px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .later { @include time.track(later); }
+  .terminal { @include time.track(terminal); }
+  // 줄마다 나타나는 시각(초)이다.
+  $lines: 14.2 14.8 15.4 15.9 16.5;
+  @each $start in $lines {
+    $i: list.index($lines, $start);
+    .output > :nth-child(#{$i}) { @include time.track(line-#{$i}); }
+    @keyframes line-#{$i} {
+      0%, #{time.at($start)} { opacity: 0; transform: translateY(8px); }
+      #{time.at($start + .35)}, 100% { opacity: 1; transform: none; }
+    }
+  }
+}
+@keyframes later {
+  0%, #{time.at(13)} { opacity: 0; transform: translateY(8px); }
+  #{time.at(13.2)}, #{time.at(13.9)} { opacity: 1; transform: none; }
+  #{time.at(14.1)}, 100% { opacity: 0; transform: none; }
+}
+@keyframes terminal {
+  0%, #{time.at(14)} { opacity: 0; transform: translateY(18px); }
+  #{time.at(14.4)}, #{time.at(19.6)} { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: none; }
+}

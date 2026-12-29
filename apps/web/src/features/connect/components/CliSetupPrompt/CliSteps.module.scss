@@ -1,0 +1,27 @@
+@use "mixins";
+
+.root {
+  h3 { @include mixins.text(14); font-weight: 600; }
+  ol { display: grid; gap: var(--space-4); margin: var(--space-3) 0 0; padding: 0; list-style: none; }
+  li { display: flex; gap: var(--space-3); }
+}
+.mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--color-inset);
+  color: var(--color-secondary);
+  @include mixins.text(12);
+}
+.root [data-state="done"] .mark { color: var(--color-success); }
+.root [data-state="current"] .mark { background: none; color: var(--color-text); box-shadow: inset 0 0 0 1px var(--color-text); }
+.text {
+  display: grid;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  strong { @include mixins.text(14); font-weight: 600; }
+  small { @include mixins.text(12); font-weight: 400; color: var(--color-secondary); }
+}

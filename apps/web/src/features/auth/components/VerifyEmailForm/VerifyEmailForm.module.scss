@@ -1,0 +1,26 @@
+@use "mixins";
+
+.back {
+  position: absolute; top: 48px; left: 48px; display: inline-flex; align-items: center; gap: 12px;
+  @include mixins.text(16); font-weight: 400; color: var(--color-text);
+  &:focus-visible { @include mixins.focus-ring; }
+}
+// 이메일 인증은 상단 기준(Pixso y=183)으로 배치한다.
+.column { position: absolute; top: 183px; left: 50%; transform: translateX(-50%); width: calc(100% - 48px); max-width: 400px; display: flex; flex-direction: column; gap: 24px; }
+.form { display: flex; flex-direction: column; gap: 24px; }
+.codeArea { display: flex; flex-direction: column; gap: 12px; }
+.error { @include mixins.text(12); font-weight: 400; color: var(--color-danger); }
+.timer { text-align: right; @include mixins.text(16); font-weight: 400; color: var(--color-text); }
+.resend { display: flex; justify-content: center; gap: 12px; @include mixins.text(14); font-weight: 400; color: var(--color-muted); }
+.resendButton {
+  padding: 0; background: none; border: 0; cursor: pointer; text-decoration: underline;
+  font: inherit; font-weight: 600; color: var(--color-text);
+  &:disabled { cursor: default; color: var(--color-muted); text-decoration: none; }
+  &:focus-visible { @include mixins.focus-ring; }
+}
+
+@media (width < 768px), (max-height: 540px) {
+  .back { left: 20px; top: 12px; }
+  .column { top: 76px; }
+  .resend { align-items: center; }
+}

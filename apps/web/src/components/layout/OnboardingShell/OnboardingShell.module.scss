@@ -1,0 +1,32 @@
+@use "mixins";
+
+// 1440×900 기준: 브랜치(48,48), 일러스트(48,120 / 586×780), 스테퍼(789,72), 콘텐츠 열(742, 폭 590).
+.root { position: relative; min-height: 900px; height: 100vh; overflow: hidden; background: var(--color-bg); }
+.brand { position: absolute; top: 48px; left: 48px; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.brandButton {
+  display: inline-flex; align-items: center; height: 48px; padding: 0; border: 0; background: none; cursor: pointer;
+  &:focus-visible { @include mixins.focus-ring; }
+  &:disabled { cursor: wait; opacity: 0.7; }
+}
+.brandName { @include mixins.text(24); font-weight: 700; color: var(--color-text); }
+.brandError { margin: 0; @include mixins.text(12); color: var(--color-danger); }
+.stepper {
+  position: absolute; top: 72px; left: 789px; display: flex; gap: 24px; margin: 0; padding: 0; list-style: none;
+}
+.segment { width: 80px; height: 8px; border-radius: 99px; background: var(--color-border); }
+.done { background: var(--color-success); }
+.current { background: var(--color-text); }
+.content { position: absolute; top: 226px; left: 742px; width: 590px; display: flex; flex-direction: column; }
+.withNav { top: 143px; }
+@media (min-width: 1281px) {
+  .root.scrollable { height: auto; overflow: visible; padding: 143px 0 36px 742px; }
+  .root.scrollable .content { position: static; max-width: calc(100% - 24px); }
+}
+.nav { display: flex; justify-content: space-between; align-items: center; height: 24px; margin-bottom: 30px; @include mixins.text(16); font-weight: 400; }
+.back { display: inline-flex; align-items: center; gap: 12px; color: var(--color-text); &:focus-visible { @include mixins.focus-ring; } }
+.skip { color: var(--color-muted); &:hover { color: var(--color-text); } }
+@media (max-width: 1280px) {
+  .root { min-height: 100dvh; height: auto; overflow: visible; display: flex; flex-direction: column; gap: 32px; padding: 48px 24px; }
+  .brand, .stepper, .content { position: static; width: 100%; max-width: 590px; margin-inline: auto; }
+  .stepper { gap: 8px; .segment { flex: 1; width: auto; } }
+}

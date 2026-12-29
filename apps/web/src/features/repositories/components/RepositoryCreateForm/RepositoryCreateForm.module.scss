@@ -1,0 +1,15 @@
+@use "mixins";
+
+.fields { display: flex; flex-direction: column; gap: 16px; }
+.narrow { width: 400px; max-width: 100%; }
+.heading { @include mixins.text(16); font-weight: 600; color: var(--color-text); }
+.visibility { margin: 0; padding: 0 4px; @include mixins.text(12); font-weight: 400; color: var(--color-muted); }
+.error { margin-top: 16px; @include mixins.text(12); font-weight: 400; color: var(--color-danger); }
+.actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 32px; }
+.modal { display: flex; flex-direction: column; min-height: 100%;
+  .actions { margin-top: auto; padding-top: 20px; border-top: 1px solid var(--color-border); }
+  .fields { padding-bottom: 16px; }
+}
+@media (width < 768px) {
+  .actions button { min-height: 44px; }
+}

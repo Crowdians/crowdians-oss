@@ -1,0 +1,11 @@
+node_modules/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+
+# Generated only for published CLI builds
+/public/setup.md
+/public/setup.ko.md

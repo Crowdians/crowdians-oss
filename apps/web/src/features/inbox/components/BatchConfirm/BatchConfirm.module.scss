@@ -1,0 +1,10 @@
+@use "mixins";
+
+.description { margin-top: var(--space-2); @include mixins.text(14); color: var(--color-secondary); p { margin: 0; } .uncertain { margin-top: var(--space-2); color: var(--color-warning); font-weight: 500; } }
+.repositories {
+  display: grid; gap: 8px; max-height: min(220px, 40dvh); margin: 16px 0 0; padding: 12px 14px; overflow-y: auto; list-style: none;
+  border-radius: 8px; background: var(--color-inset); @include mixins.text(14);
+  li { display: flex; justify-content: space-between; gap: 12px; }
+  span:first-child { min-width: 0; overflow-wrap: anywhere; }
+  span:last-child { flex: none; color: var(--color-secondary); }
+}

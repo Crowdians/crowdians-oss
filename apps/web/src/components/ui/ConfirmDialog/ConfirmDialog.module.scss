@@ -1,0 +1,11 @@
+@use "mixins";
+
+.dialog {
+  @include mixins.dialog-motion;
+  width: 400px; max-width: calc(100vw - 32px); padding: var(--space-6);
+  border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); color: var(--color-text);
+  &::backdrop { background: var(--color-overlay); }
+}
+.title { @include mixins.text(20); }
+.description { margin-top: var(--space-2); @include mixins.text(14); color: var(--color-secondary); }
+.actions { display: flex; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-6); }

@@ -1,0 +1,40 @@
+.window {
+  display:flex;flex-direction:column; margin:0; overflow:hidden; height:564px;
+  background:var(--canvas);border:1px solid var(--rule);border-radius:16px;
+  font:15px/1.5 var(--font-jetbrains-mono),var(--font-pretendard),monospace;
+  word-break:normal;overflow-wrap:anywhere;
+  &[data-search=true]{height:466px}
+  figcaption {display:grid;grid-template-columns:50px 1fr 50px;align-items:center;text-align:center;min-height:54px;border-bottom:1px solid var(--rule)}
+  figcaption::before {content:"";margin-left:16px;width:8px;height:8px;background:var(--caption);border-radius:50%;box-shadow:14px 0 var(--install-border),28px 0 var(--rule)}
+  &[data-playing=false] .busy::before {animation-play-state:paused}
+}
+.chapters {padding:4px 20px 0}
+.log {
+  flex:1; overflow:hidden; margin:18px 20px; white-space:pre-wrap;
+  >div {display:grid; gap:10px}
+  >div>div:not(.intro){position:relative;padding-left:22px}
+  >div>div::before {position:absolute;left:0}
+}
+.intro {margin-bottom:18px;span{float:right;color:var(--caption)}}
+.answer::before,.tool::before {content:"●";font-size:14px}
+.input::before {content:">"}
+.result {color:var(--caption);font-size:14px;&::before{content:"└"}}
+.done::before {content:"✓";color:var(--color-success)}
+.prompt {
+  position:relative;margin:0 20px 20px; padding:13px 12px 13px 32px; border-radius:8px;background:var(--color-inset);
+  &::before{content:">";position:absolute;left:12px}
+  i {display:inline-block;vertical-align:middle;width:2px;height:1em;background:currentColor}
+}
+.busy::before {content:"";top:4px;width:12px;height:12px;border-radius:50%;border:2px dotted var(--caption)}
+@media(prefers-reduced-motion:no-preference){
+  .busy::before{animation:spin 1s linear infinite}
+  .window[data-playing=true] .log{scroll-behavior:smooth}
+}
+@keyframes spin {to{transform:rotate(1turn)}}
+@media(width<600px){
+  .window {font-size:14px;height:682px;&[data-search=true]{height:515px}}
+  .chapters{padding-inline:16px}
+  .log{margin:16px}
+  .prompt{margin:0 16px 16px}
+  .result{font-size:12px}
+}

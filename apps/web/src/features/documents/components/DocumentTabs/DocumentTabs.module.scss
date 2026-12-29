@@ -1,0 +1,42 @@
+@use "mixins";
+
+.tabs, .strip, .tab { display: flex; align-items: center; min-width: 0; }
+.tabs { flex: 1; height: 100%; }
+.tabs > button:last-of-type { margin-left: auto; }
+.tabs {
+  gap: 2px; color: var(--color-secondary);
+  > button, .tab button {
+    background: none; border: 0; color: inherit; padding: 0; cursor: pointer;
+    &:focus-visible { @include mixins.focus-ring; outline-offset: -2px; }
+  }
+}
+.strip { flex: 0 1 auto; height: 100%; overflow-x: auto; scrollbar-width: none; }
+.tab {
+  position: relative; padding: 3px 5px 3px 10px; border: 1px solid transparent;
+  border-radius: var(--radius-control); @include mixins.text(12); font-weight: 400;
+  &:hover { background: var(--color-inset); }
+  &[data-active] { background: var(--color-surface); color: var(--color-text); border-color: var(--color-border); font-weight: 600; }
+}
+.strip .tab {
+  flex: 0 0 auto; height: 34px; width: clamp(112px, 21cqw, 190px);
+  border-radius: 8px;
+  // 보고 있는 문서의 제목은 더 넓게 보여 주되, 좁은 화면에서 탭 줄을 넘지 않는다.
+  &[data-active] { width: clamp(160px, 32cqw, 260px); max-width: 100%; }
+  &:not([data-active]) + .tab:not([data-active])::before {
+    content: ""; position: absolute; left: -1px; height: 14px; border-left: 1px solid var(--color-border);
+  }
+  @media (hover: hover) { &:not([data-active], :hover, :focus-within) .close { opacity: 0; } }
+}
+.title { flex: 1; min-width: 0; height: 30px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
+.action, .close {
+  display: grid; place-items: center; flex: none; width: 24px; height: 24px;
+  border-radius: 6px; font-size: 19px; font-weight: 400;
+  &:hover { background: var(--color-border); color: var(--color-text); }
+}
+.menuTitle { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.divider { margin: 4px 0; border: 0; border-top: 1px solid var(--color-border); }
+@media (width < 768px) {
+  .strip { min-height: 44px; }
+  .action, .close { width: 44px; height: 44px; }
+  .strip .tab[data-active] { width: 260px; }
+}

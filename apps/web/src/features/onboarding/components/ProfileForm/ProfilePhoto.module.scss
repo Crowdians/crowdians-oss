@@ -1,0 +1,21 @@
+@use "mixins";
+
+.root { width: 400px; max-width: 100%; }
+.row { display: flex; align-items: center; gap: 16px; min-height: 80px; }
+.preview, .placeholder {
+  width: 72px; height: 72px; border-radius: 50%; flex: none;
+  background: var(--color-inset);
+}
+.placeholder { display: grid; place-items: center; color: var(--color-muted); }
+.controls {
+  display: flex; flex-direction: column; align-items: flex-start; min-width: 0;
+  @include mixins.text(12); color: var(--color-secondary);
+  button { min-height: 32px; }
+  span { display: flex; align-items: center; min-height: 32px; }
+}
+.controls .upload, .controls .remove { width: 112px; padding-inline: 6px; }
+.controls .remove { color: var(--error-500); }
+.error { @include mixins.text(12); padding: 7px 0; color: var(--error-500); overflow-wrap: anywhere; }
+@media (max-width: 480px) {
+  .controls button, .controls span { min-height: 40px; }
+}

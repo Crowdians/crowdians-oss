@@ -1,0 +1,60 @@
+@use "mixins";
+
+.page { display: flex; min-height: calc(100dvh - var(--repository-header-height)); }
+@media (width > 767px) and (prefers-reduced-motion: no-preference) {
+  @supports selector(:has(*)) {
+    .page {
+      display: grid; grid-template-columns: minmax(0, 1fr) 0px;
+      transition: grid-template-columns var(--motion-panel) ease-out;
+      &:has(> aside) { grid-template-columns: minmax(0, 1fr) var(--document-panel-width); }
+    }
+  }
+}
+.canvas { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.tools { height: var(--document-row-height, auto); display: flex; align-items: center; gap: 8px; }
+.state {
+  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  @include mixins.text(12); color: var(--color-secondary);
+  &[data-dirty] { color: var(--color-danger); }
+}
+.announcement { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.article { flex: 1; width: min(688px, 100% - 64px); min-width: 0; margin: 0 auto; padding: 56px 0 96px; }
+.title {
+  display: block; field-sizing: content; width: 100%; margin: 0 0 24px; padding: 0; resize: none;
+  background: none; border: 0; outline: 0; color: var(--color-text); overflow-wrap: anywhere;
+  @include mixins.text(24); line-height: 1.4; font-weight: 700;
+}
+.body { min-height: 120px; }
+.article [tabindex="0"] { cursor: text; &:focus-visible { @include mixins.focus-ring; } }
+.tool {
+  display: grid; place-items: center; width: 24px; height: 24px; padding: 0;
+  border: 0; background: none; border-radius: 6px; color: var(--color-text); cursor: pointer;
+  &:hover:not(:disabled) { background: var(--color-inset); }
+  &:focus-visible { @include mixins.focus-ring; }
+  &:disabled { opacity: 0.5; cursor: not-allowed; }
+}
+.status {
+  position: fixed; right: 0; bottom: 0; z-index: var(--z-document-footer);
+  display: flex; align-items: center; padding: 6px 4px;
+  background: var(--color-surface); color: var(--color-secondary);
+  border: 1px solid var(--color-border); border-width: 1px 0 0 1px; border-top-left-radius: 8px;
+  @include mixins.text(12);
+  > * { display: flex; align-items: center; padding: 0 8px; }
+  button {
+    border: 0; background: none; color: inherit; cursor: pointer; font: inherit;
+    &:hover { background: var(--color-inset); color: var(--color-text); }
+    &:focus-visible { @include mixins.focus-ring; }
+  }
+  > * + * { border-left: 1px solid var(--color-border); }
+  [data-dirty] { color: var(--color-danger); }
+}
+.error { position: sticky; top: calc(var(--repository-header-height) + 3px); z-index: var(--z-document-error); padding: 8px; color: var(--color-danger); background: var(--color-danger-soft); }
+@media (width < 768px) {
+  .page { min-height: calc(100dvh - var(--mobile-header-height)); }
+  .error { top: var(--mobile-header-height); }
+  .article { width: calc(100% - 32px); padding: 36px 0 60px; }
+  .tools { width: 100%; gap: 4px; justify-content: flex-end; button, a { min-height: 44px; min-width: 44px; } }
+  .state { margin-right: auto; padding-left: 8px; }
+  .status { display: none; }
+
+}

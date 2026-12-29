@@ -1,0 +1,48 @@
+@use "mixins";
+
+.root {
+  min-width: 0; @include mixins.text(16); line-height: 1.875;
+  color: var(--color-text); word-break: keep-all; overflow-wrap: anywhere;
+  :where(p, h2, h3, h4, h5, h6, blockquote, ul, ol, pre, hr) { margin: 0; }
+  > * + * { margin-top: 16px; }
+  :is(h2, h3, h4, h5, h6) { font-weight: 650; line-height: 1.4; }
+  h2 { font-size: 20px; }
+  h3 { font-size: 19px; }
+  h4 { font-size: 18px; }
+  h5, h6 { font-size: 16px; }
+  p { white-space: pre-line; }
+  ul, ol { padding-left: 26px; }
+  li + li, li > :is(ol, ul, p + p) { margin-top: 4px; }
+  li:has(> input[type="checkbox"]) { list-style: none; }
+  input[type="checkbox"] { margin: 0 6px 0 -25px; width: 16px; height: 16px; vertical-align: middle; }
+  blockquote { padding: 12px 16px; background: var(--color-bg); border-left: 3px solid var(--color-muted); color: var(--color-secondary); }
+  hr { border: 0; border-top: 1px solid var(--color-border); }
+  code, pre { background: var(--color-inset); border-radius: 5px; font-family: var(--font-mono); }
+  code { padding: 2px 5px; font-size: 0.88em; }
+  pre { padding: 14px 16px; overflow-x: auto; border-radius: 10px; line-height: 1.5; }
+  pre code { padding: 0; font-size: 12px; }
+  a {
+    font-weight: 600; color: var(--color-text); text-decoration: underline; text-underline-offset: 3px;
+    &[target="_blank"]::after { content: " ↗"; font-size: .85em; }
+    &:focus-visible { @include mixins.focus-ring; }
+    &.documentLink {
+      display: inline-flex; align-items: center; vertical-align: middle; gap: 4px;
+      max-width: 100%; padding: 1px 8px; font-size: .9em; line-height: 1.4; text-decoration: none;
+      background: var(--color-inset); border: 1px solid var(--color-border); border-radius: var(--radius-pill);
+      > svg { flex: none; color: var(--color-secondary); }
+      > span { min-width: 0; white-space: normal; }
+      &:is(:hover, :focus-visible) {
+        background: var(--color-hover); border-color: var(--color-secondary);
+        > svg { color: var(--color-text); }
+      }
+    }
+  }
+}
+.table {
+  overflow-x: auto; border-radius: 8px; border: 1px solid var(--color-border);
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { background: var(--color-bg); text-align: left; }
+  th, td { padding: 8px 14px; min-width: 96px; }
+  :is(th, td) + :is(th, td) { border-left: 1px solid var(--color-border); }
+  td { border-top: 1px solid var(--color-border); }
+}

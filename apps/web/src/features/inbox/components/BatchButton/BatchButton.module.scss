@@ -1,0 +1,14 @@
+@use "mixins";
+
+.wrapper {
+  position: relative; display: inline-flex; cursor: not-allowed;
+  button { pointer-events: none; }
+  &:focus-visible { @include mixins.focus-ring; }
+  &:hover .tooltip, &:focus .tooltip { display: block; }
+}
+.tooltip {
+  display: none; position: absolute; z-index: 3; top: calc(100% + 8px); right: 0;
+  width: max-content; max-width: min(275px, 76vw); padding: 8px 12px;
+  border-radius: 8px; background: var(--color-ink); color: var(--color-on-ink);
+  font-size: 12px; line-height: 1.5; text-align: center; white-space: normal;
+}

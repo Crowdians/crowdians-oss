@@ -1,0 +1,41 @@
+@use "mixins";
+
+.field input { padding-right: 72px; }
+
+.count {
+  @include mixins.text(12);
+  color: var(--color-secondary);
+  font-variant-numeric: tabular-nums;
+  padding-right: 4px;
+  user-select: none;
+}
+
+.multiline {
+  display: grid; gap: 4px; min-width: 0;
+  label { padding: 0 4px; @include mixins.text(12); font-weight: 400; }
+  [role="alert"] { color: var(--color-danger); @include mixins.text(12); }
+}
+.box {
+  display: grid; min-width: 0; gap: 2px; padding: 6px 0 4px;
+  background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-control);
+  &:focus-within { border-color: var(--color-ink); }
+  &:has([aria-invalid="true"]) { border-color: var(--color-danger); }
+  .count { justify-self: end; padding-right: 12px; }
+}
+
+// 같은 폭으로 줄바꿈을 측정하고 카운터는 스크롤 영역 밖에 둔다.
+.sizer {
+  display: grid; min-width: 0; min-height: 64px; max-height: 128px;
+  grid-template-rows: minmax(0, 1fr);
+  @include mixins.text(14);
+  &::after, textarea {
+    grid-area: 1 / 1; padding: 0 14px; min-width: 0; min-height: 0;
+    white-space: pre-wrap; overflow-wrap: anywhere;
+  }
+  &::after { content: attr(data-value) " "; visibility: hidden; overflow: hidden; }
+  textarea {
+    width: 100%; border: none; outline: none; background: transparent; resize: none; overflow-y: auto;
+    &::placeholder { color: var(--color-muted); }
+  }
+  @media (width < 768px) { font-size: 16px; }
+}

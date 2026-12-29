@@ -1,0 +1,17 @@
+@use "mixins";
+
+.field { display: flex; flex-direction: column; gap: 4px; }
+.label { padding: 0 4px; @include mixins.text(12); font-weight: 400; color: var(--color-text); }
+.control { position: relative; }
+.input {
+  height: var(--control-height); padding: 0 14px; width: 100%;
+  background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-control);
+  @include mixins.text(14);
+  &::placeholder { color: var(--color-muted); }
+  &:focus { border-color: var(--color-ink); outline: none; }
+  &:disabled { background: var(--color-inset); color: var(--color-muted); }
+}
+.withEnd { padding-right: 44px; }
+.end { position: absolute; top: 0; right: 0; height: 100%; display: flex; align-items: center; padding-right: 8px; }
+.invalid { border-color: var(--color-danger); &:focus { border-color: var(--color-danger); } }
+.error { @include mixins.text(12); font-weight: 400; color: var(--color-danger); }

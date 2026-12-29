@@ -1,0 +1,14 @@
+.usage { padding: 32px 0; border-bottom: 1px solid var(--color-border);
+  p { margin: 12px 0 0; font-size: 12px; font-weight: 400; line-height: 1.4; color: var(--color-muted); }
+  h3 { display: flex; flex-wrap: wrap; justify-content: space-between; margin: 0 0 18px; gap: 8px; }
+}
+.usageHelp {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+}
+.usageReset { margin-left: auto; white-space: nowrap; }
+.usageHelp button { margin-left: 8px; }
+.confirm { padding-block: 32px;
+  p { margin: 20px 0; color: var(--color-secondary); }
+  .amount { color: var(--color-text); font-weight: 600; }
+}
+.actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px; }

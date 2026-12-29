@@ -1,0 +1,9 @@
+.root {
+  --skullet-base: var(--color-border);
+  --skullet-highlight: var(--color-surface);
+  width: 100%; padding: 12px; min-width: 0;
+}
+.row {
+  display: flex; gap: 16px; align-items: center; height: 66px;
+  > div:last-child { flex: 1; min-width: 0; display: grid; gap: 10px; }
+}

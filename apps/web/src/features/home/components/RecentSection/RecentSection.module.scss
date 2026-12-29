@@ -1,0 +1,6 @@
+@use "mixins";
+
+.section { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.header { display: flex; align-items: center; justify-content: space-between; min-height: 28px; padding: 0 4px; @media (width < 768px) { min-height: 22px; } }
+.title { @include mixins.text(16); font-weight: 600; color: var(--color-text); }
+.more { @include mixins.text(12); font-weight: 400; color: var(--color-muted); &:hover { color: var(--color-text); } }

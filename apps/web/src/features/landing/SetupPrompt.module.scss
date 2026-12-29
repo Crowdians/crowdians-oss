@@ -1,0 +1,54 @@
+.action, .inline {
+  position: relative;
+  > button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    width: 100%;
+    height: 48px;
+    font-weight: 600;
+    color: inherit;
+    cursor: pointer;
+    background: none;
+    padding: 0;
+    border: 0;
+  }
+}
+.action {
+  display: grid;
+  flex: none;
+  font-size: 14px;
+  line-height: 21px;
+  white-space: nowrap;
+  // 복사 결과가 표시되는 동안에도 시작하기 버튼 위치를 유지한다.
+  &::before {
+    content: attr(data-label);
+    visibility: hidden;
+    grid-area: 1 / 1;
+    padding-inline-start: 21px;
+  }
+  > button {
+    grid-area: 1 / 1;
+    height: 44px;
+    gap: 5px;
+    font-weight: 400;
+    color: var(--caption);
+    &:hover:not([aria-disabled=true]) { color: var(--color-text); }
+    &[aria-disabled=true] { cursor: not-allowed; }
+  }
+  [role=tooltip] {
+    visibility: hidden;
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    z-index: 4;
+    padding: 10px 14px;
+    font-size: 12px;
+    width: min(290px, 80vw);
+    color: var(--canvas);
+    background: var(--color-text);
+    border-radius: 8px;
+  }
+  &:hover, &:focus-within { [role=tooltip] { visibility: visible; } }
+}

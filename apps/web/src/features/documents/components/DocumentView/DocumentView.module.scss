@@ -1,0 +1,62 @@
+@use "mixins";
+
+.panel {
+  position: sticky; top: 0; z-index: var(--z-document-panel); align-self: flex-start; flex: none;
+  width: var(--document-panel-width); height: 100dvh; margin: calc(-1 * var(--repository-header-height)) 0 0; padding: 0;
+  background: var(--color-bg); color: var(--color-text); border: 0; border-left: 1px solid var(--color-border);
+  @include mixins.text(12);
+  button:focus-visible, a:focus-visible { @include mixins.focus-ring; }
+}
+aside.panel {
+  .tabs { height: var(--repository-header-height); box-shadow: inset 0 -1px var(--color-border); }
+  .content { padding-bottom: 48px; height: calc(100% - var(--repository-header-height)); }
+}
+dialog.panel {
+  position: fixed; max-width: calc(100% - 16px); max-height: 100dvh; margin: 0 0 0 auto;
+  background: var(--color-surface);
+  &::backdrop { background: var(--color-overlay); }
+  @include mixins.dialog-motion(100% 0);
+}
+@media (width > 767px) and (prefers-reduced-motion: no-preference) {
+  aside.panel {
+    justify-self: end;
+    animation: revealPanel var(--motion-panel) ease-out;
+  }
+}
+@keyframes revealPanel { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0); } }
+.tabs {
+  display: flex; align-items: center; height: 50px; gap: 2px; padding: 0 8px;
+  button {
+    display: grid; place-items: center; width: 28px; height: 28px; padding: 0;
+    border: 0; border-radius: 6px; background: none; color: var(--color-secondary); cursor: pointer;
+    &:hover, &[aria-pressed="true"] { background: var(--color-inset); color: var(--color-text); }
+    &:last-child { margin-left: auto; }
+  }
+}
+.content {
+  padding: 4px 14px 24px; height: calc(100% - 50px); overflow-y: auto; overflow-wrap: anywhere;
+  display: flex; flex-direction: column; gap: 12px;
+  > * { flex-shrink: 0; }
+  // 패널 안에서 여는 대화상자의 제목에는 적용하지 않는다.
+  h2:not(.content dialog h2) { font-size: 12px; font-weight: 600; color: var(--color-secondary); }
+}
+.details {
+  display: grid; grid-template-columns: 34% 1fr; gap: 14px 8px;
+  padding-bottom: 24px; border-bottom: 1px solid var(--color-border);
+  dt { color: var(--color-secondary); }
+  dd { margin: 0; min-width: 0; }
+}
+.graph { padding: 16px 0; border-top: 1px solid var(--color-border); }
+.dangerZone { margin-top: 12px; padding-top: 16px; border-top: 1px solid var(--color-border); }
+.deleteButton {
+  width: 100%; color: var(--color-danger); border-color: var(--color-border);
+  &:hover:not(:disabled) { border-color: var(--color-danger); }
+}
+.revision {
+  display: grid; gap: 6px; padding: 10px; border-radius: 6px;
+  &:hover, &[aria-current] { background: var(--color-inset); }
+  span { color: var(--color-secondary); }
+}
+@media (width < 768px) {
+  .tabs { gap: 0; button { width: 44px; height: 44px; } }
+}

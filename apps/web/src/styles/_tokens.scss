@@ -1,0 +1,51 @@
+@use "theme";
+
+// Pixso(CrowdiansV3/mvp) Primitive 변수(gray·error·success·warning)와 V3/Light 시맨틱 스타일에서 옮긴 토큰.
+// 컴포넌트는 시맨틱 토큰(--color-*)만 참조하고, 원시 색(--gray-* 등)은 이 파일과 _theme.scss에서만 쓴다.
+:root {
+  --gray-0: #ffffff; --gray-50: #f9f9fb; --gray-75: #f5f5f8; --gray-100: #f1f1f4; --gray-200: #e2e2e7;
+  --gray-300: #c7c7ce; --gray-400: #a1a1aa; --gray-500: #71717a; --gray-600: #52525b; --gray-700: #3f3f46;
+  --gray-800: #27272a; --gray-900: #1d1d1e; --gray-950: #111114;
+  --error-50: #fff1f2; --error-100: #ffe3e3; --error-200: #ffc9c9; --error-300: #ffa3a3; --error-400: #f06565;
+  --error-500: #dc3545; --error-600: #c22534; --error-700: #a31926; --error-800: #82101b; --error-900: #5c0b12;
+  --success-50: #edf9f1; --success-100: #d5f2de; --success-200: #aee4be; --success-300: #7dce96; --success-400: #4eb46e;
+  --success-500: #2b9a4f; --success-600: #20803f; --success-700: #176632; --success-800: #104d25; --success-900: #0a3319;
+  --warning-50: #fff7ed; --warning-100: #ffedd5; --warning-200: #fdba74; --warning-300: #f97316; --warning-400: #ea580c;
+  --warning-500: #ca4b05; --warning-600: #a83d02; --warning-700: #872f01; --warning-800: #662200; --warning-900: #451600;
+
+  // 컨트롤(Pixso Button/Input: 높이 40, 반경 8)
+  --control-height: 40px;
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --repository-header-height: 55px;
+  --z-document-error: 1;
+  --z-document-header: 4;
+  --z-document-panel: 5;
+  --z-document-footer: 6;
+  --document-panel-width: 300px;
+
+  // 간격 4px 스케일
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+  --space-5: 20px; --space-6: 24px; --space-8: 32px; --space-10: 40px;
+
+  --radius-pill: 999px;
+
+  --motion-fast: 120ms;
+  --motion-enter: 160ms;
+  --motion-panel: 220ms;
+  --motion-layout: 280ms;
+
+  --z-consent: 100;
+  --z-rail-menu: 110;
+  --font-sans: system-ui, sans-serif;
+  --font-mono: ui-monospace, monospace;
+
+  @include theme.light;
+}
+
+// 사용자가 고른(또는 시스템을 따른) 테마는 <html data-theme>로 표시한다. 스크립트가 없을 때만 시스템 설정을 직접 따른다.
+:root[data-theme="light"] { @include theme.light; }
+:root[data-theme="dark"] { @include theme.dark; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) { @include theme.dark; }
+}

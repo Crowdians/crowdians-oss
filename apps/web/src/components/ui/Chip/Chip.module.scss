@@ -1,0 +1,11 @@
+@use "mixins";
+
+.chip {
+  display: inline-flex; align-items: center; gap: 12px; height: 32px; padding: 4px 12px; cursor: pointer;
+  background: transparent; border: 1px solid var(--color-border-strong); border-radius: 999px;
+  @include mixins.text(14); font-weight: 400; color: var(--color-secondary);
+  &:hover:where(:not(:disabled)) { background: var(--color-inset); }
+  &:disabled { color: var(--color-muted); border-color: var(--color-border); cursor: not-allowed; }
+  &:focus-visible { @include mixins.focus-ring; }
+}
+.selected { background: var(--color-text); border-color: var(--color-text); color: var(--color-on-ink); &:hover { background: var(--color-ink-hover); } }
