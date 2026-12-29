@@ -1,0 +1,14 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "crowdians",
+  "version": "1.0.0",
+  "displayName": "Crowdians",
+  "description": "Search project decisions and save new decisions as drafts for human review in Crowdians.",
+  "logo": "assets/logo.png",
+  "author": {"name": "Crowdians", "url": "https://crowdians.com"},
+  "suggestedPrompts": [
+    "Find the most recent decision on our release schedule in Crowdians.",
+    "What were the reasons behind that decision?",
+    "Save the decision we just made to my Crowdians review inbox."
+  ]
+}
