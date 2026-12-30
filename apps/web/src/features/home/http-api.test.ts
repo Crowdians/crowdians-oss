@@ -28,5 +28,5 @@ it("구 API 응답에 documents가 없어도 기본값으로 안전하게 처리
     recent_documents: [],
     activity: { daily: {}, today_created: 0, daily_max: 0, longest_streak: 0, current_streak: 0 },
   });
-  expect(home.documents).toEqual({ count: 0, limit: 100 });
+  expect(home.documents).toEqual({ count: 0, limit: 300 });
 });

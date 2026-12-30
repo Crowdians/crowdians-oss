@@ -12,7 +12,7 @@
   --color-border-strong: var(--gray-300);
   --color-text: var(--gray-900);
   --color-secondary: var(--gray-600);
-  --color-muted: var(--gray-500);
+  --color-muted: color-mix(in srgb, var(--gray-500) 45%, var(--gray-600));
   --color-subtle: var(--gray-400);
 
   --color-ink: #18181b; // 기본 버튼 배경(Pixso div.btn)
@@ -48,7 +48,7 @@
   --color-border-strong: var(--gray-600);
   --color-text: var(--gray-100);
   --color-secondary: var(--gray-300);
-  --color-muted: var(--gray-400);
+  --color-muted: color-mix(in srgb, var(--gray-400) 55%, var(--gray-300));
   --color-subtle: var(--gray-500);
 
   --color-ink: var(--gray-100);

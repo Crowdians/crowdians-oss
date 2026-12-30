@@ -35,7 +35,7 @@ export function RecentSection({ documents }: { documents: RecentDocument[] }) {
                 <span className={list.text}>
                   <span className={list.title}>{d.title}</span>
                   <span className={list.meta}>
-                    <Author agent={d.agent} source={d.source} mcpClient={d.mcpClient} /><i className={list.dot} />
+                    <Author {...d} /><i className={list.dot} />
                     <span className={list.repo}>{d.repositoryName}</span>
                     <i className={list.dot} />
                     <span>{msg("링크")} {msg("{0}개", d.linkCount)}</span>

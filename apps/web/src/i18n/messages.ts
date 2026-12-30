@@ -11,6 +11,7 @@ const ENGLISH_SINGULAR: Partial<Record<MessageKey, string>> = {
   "{0}일": "1 day",
   "{0}일 연속": "1 day",
   "{0}개 백링크": "1 backlink",
+  "제출 묶음 · 후보 {0}개": "Submission · 1 draft",
   "후보 {0}개 모두 등록": "Add 1 draft",
   "약 {0}개 더 저장 가능": "Space for about 1 more record",
   "검토함 · 대기 후보 {0}개": "Inbox · 1 pending candidate",

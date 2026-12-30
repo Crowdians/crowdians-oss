@@ -140,7 +140,7 @@ test("hook setup guidance covers only the selected agents in human output", () =
   for (const message of [combined, format("agent", add, terminal), format("agent", { agents: ["codex"] }, terminal)])
     assert.match(message, /\/hooks.*crowdians hook codex.*UserPromptSubmit.*Stop.*doctor --check-codex/);
   assert.doesNotMatch(format("agent", { agent: "claude", enabled: true }, terminal), /check-codex/);
-  assert.equal(combined.split("\n").length, 5);
+  assert.equal(combined.split("\n").length, 7);
   assert.match(combined, /\nExisting project\? Ask your agent to save past decisions in Crowdians, or start fresh today\.$/);
   assert.doesNotMatch(format("init", { root: "/project" }, terminal), /Existing project/);
   assert.doesNotMatch(format("init", { root: "/project", agents: [] }, { ...terminal, activeAgents: [] }), /Existing project/);
@@ -189,4 +189,11 @@ test("terminal lists repository IDs and appends draft hints to empty searches", 
   assert.equal(format("link", { items: [{ id, name: "project" }] }, terminal), "project · " + id);
   assert.match(format("link", { items: [] }, terminal), /Create one on the web/);
   assert.equal(format("search", { items: [] }, { ...terminal, hint: "Check drafts" }), "No results found.\nCheck drafts");
+});
+
+test("setup and local save explain privacy and the pending count", () => {
+  const init = format("init", { root: "project" }, { tty: true });
+  assert.match(init, /Auto mode.*local drafts.*never uploads full conversations/);
+  assert.match(init, /mode off.*manual saves/);
+  assert.match(format("save", { id: "a", head_id: "b", unsent: 3 }, { tty: true }), /3 unsent.*crowdians submit/);
 });

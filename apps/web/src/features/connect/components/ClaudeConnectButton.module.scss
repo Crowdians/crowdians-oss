@@ -3,7 +3,4 @@ a.connect[target="_blank"] {
   min-height: 44px;
   gap: 8px;
   text-decoration: none;
-
-  &::after { content: none; }
-  span { color: var(--color-secondary); }
 }

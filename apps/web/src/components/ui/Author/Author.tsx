@@ -5,21 +5,30 @@ import type { Authorship } from "@/lib/authorship";
 import { McpIcon } from "../McpApp/McpApp";
 import { AgentIcon } from "../AgentIcon/AgentIcon";
 import { Select } from "../Select/Select";
-import { authorFilter, authorKey, authorKeys, authorLabel, authorName, type AuthorFilterValue } from "./model";
+import { authorFilter, displayedAuthor, authorKeys, authorLabel, authorName, type AuthorFilterValue } from "./model";
 import styles from "./Author.module.scss";
 
 export { authorFilter, authorLabel, type AuthorFilterValue, type AuthorKey } from "./model";
 
-export function AuthorIcon({ agent, mcpClient }: Authorship) {
-  return mcpClient ? <McpIcon app={mcpClient} /> : <AgentIcon agent={authorKey(agent)} />;
+export function AuthorIcon({ decorative = false, ...props }: Authorship & { size?: number; decorative?: boolean }) {
+  return props.mcpClient && !props.originProvider
+    ? <McpIcon app={props.mcpClient} size={props.size} />
+    : <AgentIcon agent={displayedAuthor(props)} size={props.size} decorative={decorative} />;
 }
 
-export function Author({ agent, mcpClient, source, hideIcon }: Authorship & { hideIcon?: boolean }) {
+export function RecordingTool({ agent, originProvider, source, mcpClient }: Authorship) {
   const { t } = useLocale();
-  const name = mcpClient?.name || authorName(agent, t, source);
+  if (!originProvider || originProvider === agent || agent === "human") return null;
+  return <span className={styles.tool}>{t("기록 도구: {0}", mcpClient?.name || authorName(agent, t, source))}</span>;
+}
+
+export function Author(props: Authorship & { hideIcon?: boolean }) {
+  const { t } = useLocale();
+  const { agent, originProvider, mcpClient, source, hideIcon } = props;
+  const name = originProvider ? authorName(originProvider, t, source) : mcpClient?.name || authorName(agent, t, source);
   return (
     <span className={styles.author}>
-      {!hideIcon && (mcpClient ? <McpIcon app={mcpClient} size={16} /> : <AgentIcon agent={authorKey(agent)} size={14} decorative />)}
+      {!hideIcon && <AuthorIcon {...props} size={mcpClient ? 16 : 14} decorative />}
       <span className={styles.name} title={name} dir="auto">{name}</span>
       {mcpClient && !mcpClient.key && <span className={styles.warning}>{t("미확인 앱")}</span>}
     </span>

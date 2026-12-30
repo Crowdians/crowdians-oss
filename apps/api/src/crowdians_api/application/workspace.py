@@ -208,6 +208,11 @@ async def submit_bundle(db, grant, repository_id, bundle, entries):
     )
 
     data = bundle.model_dump(mode="json")
+    # Keep receipts issued before the optional field was introduced replayable.
+    for candidate in data["candidates"]:
+        for revision in candidate.get("revisions", ()):
+            if revision["origin_provider"] is None:
+                del revision["origin_provider"]
 
     def bundle_digest(source):
         payload = {"grant": str(source.id), "bundle": data}
@@ -284,6 +289,8 @@ async def _stage_submission(
     payload = body.model_dump(mode="json")
     payload["probabilities"] = None  # Legacy submission digests included this default.
     for item in payload["revisions"]:
+        if item["origin_provider"] is None:
+            del item["origin_provider"]
         if item["agent"] is None:
             del item["agent"]
     representative = (
@@ -339,6 +346,12 @@ async def _stage_submission(
     if body.head_id != body.revisions[-1].id:
         raise Conflict
     parent = body.base_head_id
+    parent_origin = None
+    if parent is not None:
+        base_revision = await db.get(Revision, parent)
+        if not base_revision or base_revision.document_id != document.id:
+            raise Conflict
+        parent_origin = base_revision.origin_provider
     created = False
     for entry, item in zip(body.revisions, payload["revisions"], strict=True):
         if entry.parent_id != parent:
@@ -353,10 +366,14 @@ async def _stage_submission(
                 or Agent.stored(existing.agent) != author
             ):
                 raise Conflict
+            parent_origin = existing.origin_provider
         else:
             if parent != head:
                 raise Conflict
             created = True
+            fields = entry.model_dump(exclude={"links", "commits", "agent"})
+            if "origin_provider" not in entry.model_fields_set and parent_origin is not None:
+                fields["origin_provider"] = parent_origin
             db.add(
                 Revision(
                     agent=author,
@@ -369,11 +386,12 @@ async def _stage_submission(
                     commits=entry.model_dump(mode="json")["commits"],
                     document_id=document.id,
                     digest=revision_digest,
-                    **entry.model_dump(exclude={"links", "commits", "agent"}),
+                    **fields,
                 )
             )
             await db.flush()
             head = entry.id
+            parent_origin = fields.get("origin_provider")
         parent = entry.id
     if not created and candidate:
         return {

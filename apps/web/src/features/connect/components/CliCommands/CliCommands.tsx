@@ -24,10 +24,9 @@ export function CliCommands({ repositoryId, initOnly = false }: Props) {
   const withTarget = (command: string) =>
     repositoryId && (command === "crowdians init" || command === "crowdians login")
       ? command + " --repo " + repositoryId : command;
-  if (initOnly) return <CopyBlock label={t("AI 연결 명령")} lines={[{ text: withTarget("crowdians init"), kind: "command" }]} />;
   return (
     <div className={styles.commands}>
-      {steps.map(([title, help, command]) => (
+      {steps.slice(initOnly ? 2 : 0).map(([title, help, command]) => (
         <section key={command} className={styles.section}>
           <h4>{t(title)}</h4>
           <p>{t(repositoryId && command === "crowdians init"
@@ -36,6 +35,7 @@ export function CliCommands({ repositoryId, initOnly = false }: Props) {
           <CopyBlock label={t("{0} 명령", t(title))} lines={[{
             text: withTarget(command), kind: "command",
           }]} />
+          {command.startsWith("npm install") && <p>{t("이미 설치했다면 crowdians --version으로 확인하세요.")}</p>}
         </section>
       ))}
       <p className={styles.note}>{t("Codex와 Claude Code에서 프로젝트 신뢰 여부를 확인하세요. Codex 훅을 선택했다면 Hooks를 켜고 /hooks에서 이 프로젝트의 crowdians hook codex 항목(UserPromptSubmit, Stop)을 검토하세요. 신뢰하는 명령만 승인하고 새 세션에서 다시 확인하세요.")}</p>

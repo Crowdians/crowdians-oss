@@ -12,8 +12,6 @@
   p { color: var(--color-secondary); @include mixins.text(14); }
   a { color: var(--color-text); text-decoration: underline; }
 }
-.startSelect { --select-width: min(320px, 100%); width: var(--select-width); }
-.startSelect .startSelectList { max-width: var(--select-width); }
 .deletedList {
   margin: 0; padding: 0;
   > li {
@@ -34,10 +32,5 @@
   padding: 4px 8px; border-radius: var(--radius-control);
   background: var(--color-surface); color: var(--color-text);
   @include mixins.text(12);
-}
-.option {
-  display: flex; align-items: center; gap: var(--space-2); min-width: 0;
-  img { flex: none; }
-  span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 }
 .danger { color: var(--color-danger); }

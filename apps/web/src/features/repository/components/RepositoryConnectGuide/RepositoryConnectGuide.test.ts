@@ -23,7 +23,7 @@ it.each([
   const html = renderToStaticMarkup(createElement(RepositoryConnectGuide, { repositoryId: "repo" }));
   expect(html).toContain('href="/repositories/repo/documents/new"');
   expect(html).not.toContain("aria-haspopup");
-  expect(html.includes("이 저장소에 연결하기")).toBe(true);
+  expect(html.includes("프롬프트 복사하기")).toBe(true);
   const [collapsed, extra] = html.slice(html.indexOf("<details")).split("</details>");
   expect(collapsed).toContain("crowdians login");
   expect(extra).toContain("이미 진행하던 프로젝트 옮겨오기");
@@ -35,5 +35,5 @@ it("keeps direct document creation available while grants are loading", () => {
   connections.mockReturnValue({ isPending: true });
   const html = renderToStaticMarkup(createElement(RepositoryConnectGuide, { repositoryId: "repo" }));
   expect(html).toContain("/repositories/repo/documents/new");
-  expect(html).not.toMatch(/이 저장소에 연결하기|crowdians init/);
+  expect(html).not.toMatch(/프롬프트 복사하기|crowdians init/);
 });

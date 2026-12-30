@@ -267,6 +267,22 @@ def activity_router(sessions, account):
         page = events[:limit]
         ids = {item["registration_id"] for item in page if item["event"] == "batch"}
         summaries = await batch_summaries(db, user.id, ids)
+        # The undo counts cover the entire batch. Only expose accessible
+        # documents from this repository, once each at the batch's final head.
+        documents = {key: {} for key in summaries}
+        for entry in entries.values():
+            key = entry["registration_id"]
+            if key not in documents or entry["repository_id"] != repository_id:
+                continue
+            doc_id = entry["document_id"]
+            doc = documents[key].setdefault(
+                doc_id, dict(document_id=doc_id, is_new=entry["revision_number"] == 1)
+            )
+            doc.update(
+                revision_id=entry["revision_id"], title=entry["title"], type=entry["type"]
+            )
+        for key, docs in documents.items():
+            summaries[key]["documents"] = list(docs.values())
         for item in page:
             item["date"] = timeline_time(item).astimezone(UTC).date()
             if item["event"] == "batch":

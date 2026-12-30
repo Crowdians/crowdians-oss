@@ -48,7 +48,7 @@ To start without signing in, run `crowdians init --no-agent`. To install hooks a
 
 After `crowdians init` with an agent enabled (or `crowdians agent add <name>` to refresh an existing setup), you can skip the history and start recording with your next task. To capture earlier decisions once, ask your coding agent:
 
-> Review this existing project and save up to 6 confirmed key decisions as local Crowdians drafts. Ask about missing context in one message. Don’t guess why we made a choice or submit anything.
+> Review project files and Git history. List the items to import and the target repository. Ask about missing context and permission to submit in one message. Wait for my reply. Save confirmed items locally, submit only the items I approve with `crowdians submit`, and share the web inbox link. Leave unknown reasons and sources out.
 
 If a past ChatGPT or Claude web chat has useful context, ask it the following first. Paste only the summary alongside your request, without exporting the chat.
 
@@ -101,6 +101,8 @@ For recent local work, start with `crowdians list --unsent --json` and interpret
 Use `crowdians find` and `crowdians show` only for unsent local drafts. For a `pending` or `registered` item, run `crowdians sync` if needed to check its status, then use `crowdians read <document_id>` once registered. If the server is unavailable or registration is pending, do not treat local history as the latest registered text.
 
 ## Local drafts
+
+Use `crowdians save --provider chatgpt "Title" < decision.md` only when the user identifies the origin. The supported values are `claude`, `codex`, `chatgpt`, `gemini`, `cursor`, `antigravity`, `human` and `unknown`. The recording agent is stored separately. Omit the flag when the origin is unspecified.
 
 The following commands work offline. Set `ID` to the UUID printed by `save` or its unique first eight characters. Set `HEAD_ID` to the full `head_id` from `list --json` before updating a draft. Agents must supply `--expected-head` when editing.
 
@@ -187,7 +189,7 @@ Use `crowdians mode` to inspect the project mode. You can ask for a local save i
 
 Agents may show commands, request permission or make further model calls after running a tool. Crowdians does not start a separate model. If you want fewer permission prompts, allow only the specific local commands you trust (`find`, `show`, `list --unsent`, `save`) in your agent. Keep submission and deletion approvals separate. If a write is blocked, the agent should flag it once and avoid further automated attempts until resolved.
 
-When `CROWDIANS_AGENT` is unset or empty, `save` checks the Claude Code, Codex and Antigravity runtime environment. `CODEX_HOME` alone does not identify a session. To record the source manually, use a command such as `CROWDIANS_AGENT=antigravity crowdians save "Shipping costs" < decision.md`. In Claude Code, leave it out. Claude Code is detected automatically and asks for approval whenever a variable precedes the command.
+When `CROWDIANS_AGENT` is unset or empty, `save` checks the Claude Code, Codex and Antigravity runtime environment. `CODEX_HOME` alone does not identify a session. To identify the recording agent manually, use a command such as `CROWDIANS_AGENT=antigravity crowdians save "Shipping costs" < decision.md`. In Claude Code, leave it out. Claude Code is detected automatically and asks for approval whenever a variable precedes the command.
 
 ### Experimental session rules and revisions
 

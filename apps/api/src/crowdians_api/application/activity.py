@@ -3,7 +3,7 @@ from datetime import UTC, datetime, timedelta
 from uuid import uuid5
 from zoneinfo import ZoneInfo
 
-from sqlalchemy import case, func, select
+from sqlalchemy import String, case, cast, func, select, true
 
 from crowdians_api.domain.mcp_clients import APP_KEYS
 from crowdians_api.domain.plans import (
@@ -59,7 +59,84 @@ def _max_pending_links():
     return select(func.coalesce(func.max(pending.c.link_count), 0)).scalar_subquery()
 
 
+def submitted_head(owner_id):
+    # A group can have multiple receipts for a document. Pick its first slot
+    # exactly once, even after the pending head changes during review.
+    return (
+        select(
+            Submission.created_at,
+            Submission.receipt["position"].as_integer().label("position"),
+        )
+        .select_from(Submission)
+        .where(
+            Submission.user_id == owner_id,
+            Submission.candidate_id == Candidate.document_id,
+            Submission.receipt["submission_id"].astext == cast(Candidate.group_id, String),
+            Submission.receipt["head_id"].astext.is_not(None),
+        )
+        .order_by(Submission.created_at, "position", Submission.id)
+        .limit(1)
+        .correlate(Candidate)
+        .lateral()
+    )
+
+
+def original_pending_author():
+    # Walk the active pending branch back to the first revision after base_head_id
+    # so resubmitting into a new group or editing in review preserves creation source.
+    revisions = (
+        select(
+            Revision.id,
+            Revision.parent_id,
+            Revision.agent,
+            Revision.mcp_app_key,
+            Revision.mcp_client_name,
+            Revision.submission_source,
+        )
+        .where(
+            Revision.document_id == Candidate.document_id,
+            Revision.id.is_distinct_from(Candidate.base_head_id),
+        )
+        .correlate(Candidate)
+    )
+    chain = revisions.where(Revision.id == Candidate.pending_head_id).cte(
+        "pending_origin", recursive=True, nesting=True
+    )
+    chain = chain.union_all(
+        revisions.join(chain, Revision.id == chain.c.parent_id)
+    )
+    return (
+        select(
+            chain.c.agent,
+            chain.c.mcp_app_key,
+            chain.c.mcp_client_name,
+            chain.c.submission_source,
+        )
+        .where(chain.c.parent_id.is_not_distinct_from(Candidate.base_head_id))
+        .limit(1)
+        .correlate(Candidate)
+        .lateral()
+    )
+
+
+def candidate_authors(revision, agent, app_key, client_name, source=None):
+    return dict(
+        agent=Agent.stored(revision.agent),
+        origin_provider=revision.origin_provider,
+        mcp_app_key=revision.mcp_app_key,
+        mcp_client_name=revision.mcp_client_name,
+        original_author=dict(
+            agent=Agent.stored(agent),
+            mcp_app_key=app_key,
+            mcp_client_name=client_name,
+            source=source,
+        ) if agent is not None else None,
+    )
+
+
 async def inbox_groups(db, owner_id, repository_id=None):
+    slot = submitted_head(owner_id)
+    origin = original_pending_author()
     query = (
         select(
             Repository,
@@ -70,6 +147,10 @@ async def inbox_groups(db, owner_id, repository_id=None):
             Grant.client_kind,
             Grant.client_id,
             _max_pending_links(),
+            origin.c.agent,
+            origin.c.mcp_app_key,
+            origin.c.mcp_client_name,
+            origin.c.submission_source,
         )
         .select_from(Repository)
         .join(SubmissionGroup, SubmissionGroup.repository_id == Repository.id)
@@ -77,13 +158,18 @@ async def inbox_groups(db, owner_id, repository_id=None):
         .join(Candidate, Candidate.group_id == SubmissionGroup.id)
         .join(Document, Document.id == Candidate.document_id)
         .join(Revision, Revision.id == Candidate.pending_head_id)
+        .outerjoin(slot, true())
+        .outerjoin(origin, true())
         .where(
             Repository.owner_id == owner_id,
             Repository.deleted_at.is_(None),
             Document.deleted_at.is_(None),
             Candidate.state == "pending",
         )
-        .order_by(SubmissionGroup.created_at.desc(), Revision.created_at)
+        .order_by(
+            SubmissionGroup.created_at.desc(), SubmissionGroup.id,
+            slot.c.created_at, slot.c.position, Document.id,
+        )
     )
     if repository_id:
         query = query.where(Repository.id == repository_id)
@@ -97,6 +183,10 @@ async def inbox_groups(db, owner_id, repository_id=None):
         client_kind,
         client_id,
         link_count,
+        agent,
+        app_key,
+        original_client,
+        original_source,
     ) in await db.execute(query):
         summary = groups.setdefault(
             group.id,
@@ -121,14 +211,16 @@ async def inbox_groups(db, owner_id, repository_id=None):
             for item in commit_views(revision.commits)
             if item["commit_id"] not in known
         )
+        if not summary["candidate_count"]:
+            summary["origin_provider"] = revision.origin_provider
+        elif summary["origin_provider"] != revision.origin_provider:
+            summary["origin_provider"] = None
         summary["candidate_count"] += 1
         summary["candidates"].append(
             dict(
                 candidate_id=candidate.document_id,
-                agent=Agent.stored(revision.agent),
+                **candidate_authors(revision, agent, app_key, original_client, original_source),
                 source=candidate.source,
-                mcp_app_key=revision.mcp_app_key,
-                mcp_client_name=revision.mcp_client_name,
                 title=revision.title,
                 status=candidate.review_state,
                 version=candidate.version,
@@ -174,6 +266,7 @@ async def catalog(db, owner_id):
             title=rev.title,
             type=rev.final_type,
             agent=Agent.stored(rev.agent),
+            origin_provider=rev.origin_provider,
             source=rev.submission_source,
             mcp_app_key=rev.mcp_app_key,
             mcp_client_name=rev.mcp_client_name,

@@ -33,7 +33,7 @@ const detail = (candidateId: string, title: string) => ({
 let next: ReturnType<typeof Promise.withResolvers<ReturnType<typeof detail>>>;
 vi.mock("../../api", () => ({
   inboxApi: {
-    saveCandidate, registerCandidate,
+    saveCandidate, registerCandidate, setReviewState: vi.fn(),
     getSubmission: async () => ({
       submissionId: "group", repositoryId: "repo", submittedAt: "2026-01-01", candidateCount: 3,
       candidates: ["a", "b", "c"].map(candidateId => ({ candidateId, title: candidateId })),
@@ -264,6 +264,55 @@ it.each([false, true])("후보 저장 성공 후 등록만 실패하면 저장�
     if (editAgain) expect(saveCandidate).toHaveBeenLastCalledWith("a", 2, { title: "revised title", type: "decision" });
     expect(registerCandidate).toHaveBeenCalledTimes(2);
     expect(registerCandidate).toHaveBeenLastCalledWith("a", editAgain ? 3 : 2);
+  } finally {
+    close();
+  }
+});
+
+it("lets reviewers cancel or save in place, then confirms skipping the last draft", async () => {
+  const { container, title, show, close } = await mountReview();
+  const button = (label: string) => Array.from(container.querySelectorAll("button")).find(b => b.textContent === label);
+  try {
+    expect(container.querySelector("aside")?.textContent).toContain("이 제출의 후보 3개 모두 등록");
+    editTitle(title()!);
+    await vi.waitFor(() => expect(button("변경 취소")).toBeTruthy());
+    button("변경 취소")!.click();
+    await vi.waitFor(() => expect(title()?.value).toBe("first"));
+    expect(saveCandidate).not.toHaveBeenCalled();
+    editTitle(title()!);
+    saveCandidate.mockResolvedValueOnce({ ...detail("a", "local title"), version: 2 });
+    await vi.waitFor(() => expect(button("후보 저장")).toBeTruthy());
+    button("후보 저장")!.click();
+    await vi.waitFor(() => expect(button("후보 저장")).toBeUndefined());
+    expect(saveCandidate).toHaveBeenCalledOnce();
+    expect(registerCandidate).not.toHaveBeenCalled();
+    expect(replace).not.toHaveBeenCalled();
+    show("c");
+    await vi.waitFor(() => expect(title()?.value).toBe("third"));
+    editTitle(title()!);
+    await vi.waitFor(() => expect(button("변경 취소")).toBeTruthy());
+    button("건너뛰기")!.click();
+    await vi.waitFor(() => expect(container.querySelector("dialog[open]")).toBeTruthy());
+    expect(replace).not.toHaveBeenCalled();
+    button("변경 버리기")!.click();
+    expect(replace).toHaveBeenCalledWith("/repositories/repo/inbox");
+  } finally {
+    close();
+  }
+});
+
+it("updates just the origin from the candidate editor", async () => {
+  const { container, close } = await mountReview();
+  try {
+    saveCandidate.mockResolvedValueOnce({ ...detail("a", "first"), agent: "codex", originProvider: "chatgpt", version: 2 });
+    container.querySelector<HTMLButtonElement>('button[aria-label="출처 변경"]')!.click();
+    await vi.waitFor(() => {
+      const option = [...document.querySelectorAll<HTMLElement>('[role="option"]')].find(el => el.textContent === "ChatGPT");
+      expect(option).toBeTruthy();
+      option!.click();
+    });
+    await vi.waitFor(() => expect(saveCandidate).toHaveBeenCalledWith("a", 1, { originProvider: "chatgpt" }));
+    await vi.waitFor(() => expect(container.textContent).toContain("기록 도구: Codex"));
   } finally {
     close();
   }

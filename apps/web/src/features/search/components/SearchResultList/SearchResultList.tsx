@@ -31,6 +31,6 @@ export function SearchResultContent({ hit: h, includeRevisions }: { hit: SearchH
   return (<>
     <span className={styles.head}><DocTypeBadge type={h.type} /><span className={styles.title}><Highlighted text={h.title} term={h.highlight} /></span></span>
     <span className={styles.snippet}><Highlighted text={cleanSnippet(h.snippet)} term={h.highlight} /></span>
-    <span className={styles.meta}><Author agent={h.agent} source={h.source} mcpClient={h.mcpClient} /> · {[h.repositoryName, h.shortId, includeRevisions ? msg("수정본 {0}", h.revisionNumber) : null, formatMonthDay(h.registeredAt, lang)].filter(Boolean).join(" · ")}</span>
+    <span className={styles.meta}><Author {...h} /> · {[h.repositoryName, h.shortId, includeRevisions ? msg("수정본 {0}", h.revisionNumber) : null, formatMonthDay(h.registeredAt, lang)].filter(Boolean).join(" · ")}</span>
   </>);
 }

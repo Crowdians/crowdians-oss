@@ -42,7 +42,7 @@ it("터미널 안내를 열면 인증 확인을 시작하고, 이미 확인했�
   expect(disclosure.mock.calls[0]![0].onOpen).toBeUndefined();
 });
 
-it("직접 승인 후에는 같은 저장소에 연결하는 명령 한 개를 복사할 수 있다", () => {
+it("offers only init and verification after approval", () => {
   const html = renderToStaticMarkup(createElement(CliCommands, { repositoryId, initOnly: true }));
-  expect(commands(html)).toEqual(["crowdians init --repo " + repositoryId]);
+  expect(commands(html)).toEqual(["crowdians init --repo " + repositoryId, "crowdians link --show"]);
 });

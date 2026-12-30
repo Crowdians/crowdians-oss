@@ -235,6 +235,20 @@ test("identical saves deduplicate within a session and keep separate checkpoint 
   assert.deepEqual(pending(), [first.id]);
 });
 
+test("inherited provider stays visible and participates in duplicate detection", t => {
+  const { run } = setup(t);
+  const { id, draft_path } = run(["save", "--provider", "chatgpt", "A"], "first");
+  const edit = run(["save", "A", id], "second");
+  assert.equal(run(["save", "A", id], "second").unchanged, true);
+  writeFileSync(draft_path, "third");
+  const revisions = run(["show", id]).revisions;
+  assert.deepEqual(revisions.map(item => item.origin_provider), ["chatgpt", "chatgpt", "chatgpt"]);
+  assert.equal(revisions[1].id, edit.head_id);
+  assert.ok(revisions.every(item => !("inheritedOrigin" in item)));
+  run(["save", "--provider", "gemini", "A", id], "third");
+  assert.equal(run(["list"])[0].origin_provider, "gemini");
+});
+
 test("local revisions, validation, failure retention and discard", (t) => {
   const { run } = setup(t);
   const { id, head_id } = run(["save", "one"], "first");

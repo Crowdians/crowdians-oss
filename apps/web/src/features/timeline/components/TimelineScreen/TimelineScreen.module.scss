@@ -10,7 +10,9 @@
 .scope { flex-basis: 100%; @include mixins.text(12); color: var(--color-muted); }
 .tabs { display: inline-flex; padding: 3px; background: var(--color-inset); border-radius: var(--radius-pill); }
 .tab { height: 28px; padding: 0 12px; background: none; border: 0; border-radius: var(--radius-pill); cursor: pointer; @include mixins.text(12); font-weight: 400; color: var(--color-secondary); &[aria-selected="true"] { background: var(--color-surface); color: var(--color-text); font-weight: 600; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08); } }
-.typeFilter { margin-left: auto; button { width: auto; min-width: 128px; height: 34px; @include mixins.text(12); font-weight: 600; } }
+.filterLabel { margin-left: auto; color: var(--color-secondary); @include mixins.text(12); }
+.typeFilter .typeOptions { max-height: none; }
+.typeFilter { button { width: auto; min-width: 128px; height: 34px; @include mixins.text(12); font-weight: 600; } }
 .list { min-width: 0; display: flex; flex-direction: column; gap: 16px; }
 .day { padding: 12px 0 8px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 12px; }
 .dayHeading { width: fit-content; padding: 3px 10px; margin: 0 0 8px 18px; border-radius: var(--radius-pill); background: var(--color-inset); @include mixins.text(12); font-weight: 600; color: var(--color-muted); }

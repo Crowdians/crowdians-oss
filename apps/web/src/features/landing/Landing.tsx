@@ -1,7 +1,7 @@
 import { setupPrompt } from "./setup/prompt";
 import Image from "next/image";
 import Link from "next/link";
-import { ClaudeConnectButton } from "@/features/connect/components/ClaudeConnectButton";
+import { ConnectionLinks } from "./ConnectionLinks";
 import { ArrowRight } from "@/components/ui/ArrowRight";
 import { LinkButton } from "@/components/ui/Button/LinkButton";
 import type { Locale } from "@/i18n/locale";
@@ -61,7 +61,7 @@ export function Landing({ locale }: { locale: Locale }) {
           <div className={styles.actions}>{getStarted}<SetupPrompt prompt={origin ? prompt : ""} /></div>
           <HeroStory />
           <Integrations />
-          <div className={styles.claude}><ClaudeConnectButton locale={locale} /></div>
+          <ConnectionLinks locale={locale} />
         </section>
         <section data-reveal="">
           <span className={styles.eyebrow}>{t("왜 필요할까요")}</span>

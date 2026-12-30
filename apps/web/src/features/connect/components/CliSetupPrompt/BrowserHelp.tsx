@@ -19,7 +19,7 @@ export function BrowserHelp({ repositoryId }: { repositoryId?: string }) {
         <section>
           <h4>{t("링크가 없거나 같은 컴퓨터에서 열 수 없나요?")}</h4>
           <p>{t("아래 프롬프트를 AI에 붙여넣으면 확인 코드로 다시 연결해요.")}</p>
-          <PromptCopyButton label={t("코드로 연결해줘")} actionLabel={t("‘코드로 연결해줘’ 프롬프트 복사")}
+          <PromptCopyButton label={t("프롬프트 복사하기")} actionLabel={t("프롬프트 복사하기 — 코드로 연결")}
             prompt={deviceCodePrompt(locale, repositoryId)} onCopy={() => setCopied(true)}
             hint={t(copied ? "AI가 알려 준 링크를 열고 8자리 확인 코드를 입력하세요." : "기존 인증 대기는 종료하고 새로 시작해요.")} />
         </section>

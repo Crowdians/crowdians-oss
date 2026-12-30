@@ -97,7 +97,7 @@ export function DocumentList({ repositoryId }: { repositoryId?: string }) {
                   <td><Link href={`/documents/${doc.documentId}`}>{doc.title}</Link></td>
                   <td><DocTypeBadge type={doc.type} /></td>
                   {!repositoryId && <td title={doc.repositoryName}>{doc.repositoryName}</td>}
-                  <td><Author agent={doc.agent} source={doc.source} mcpClient={doc.mcpClient} /></td>
+                  <td><Author {...doc} /></td>
                   <td><time dateTime={doc.registeredAt}>{formatRelativeTime(doc.registeredAt, undefined, locale)}</time></td>
                   <td>{doc.linkCount}</td>
                 </tr>

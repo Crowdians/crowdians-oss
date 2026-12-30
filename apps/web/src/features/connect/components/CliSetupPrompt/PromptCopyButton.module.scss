@@ -34,3 +34,10 @@
 }
 
 .feedback { margin-inline-start: auto; color: var(--color-success); }
+
+.toggle {
+  justify-self: start; padding: 4px 0; border: 0; background: none; color: var(--color-secondary);
+  @include mixins.text(12); cursor: pointer;
+  &:hover { color: var(--color-text); }
+}
+.root code { font-family: var(--font-sans); line-height: 1.6; }

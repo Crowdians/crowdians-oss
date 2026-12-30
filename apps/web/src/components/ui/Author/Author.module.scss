@@ -26,3 +26,5 @@ div.wide { display: block; margin: 4px -4px 10px; button { width: 100%; } }
   .filter button { min-width: 148px; }
   .filter ul { min-width: 162px; }
 }
+
+.tool { display: inline-block; margin-inline-start: 6px; font-size: 12px; color: var(--color-muted); }

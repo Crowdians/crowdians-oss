@@ -42,12 +42,13 @@ it.each(["ko", "en"] as const)("copies the localized public setup prompt in one 
   const onStart = vi.fn();
   const html = renderToStaticMarkup(createElement(CliSetupPrompt, { onStart }));
   expect(html).toContain(language === "ko" ? "AI에게 프롬프트 붙여넣기" : "Paste a prompt into your AI agent");
-  expect(html).toContain(language === "ko" ? ">설치 프롬프트 복사하기<" : ">Copy setup prompt<");
+  expect(html).toContain(language === "ko" ? ">프롬프트 복사하기<" : ">Copy prompt<");
+  expect(html).toContain(language === "ko" ? "전체 프롬프트 보기" : "View full prompt");
   expect(html).not.toContain("#existing-project");
   expect(html).toContain('aria-live="polite"');
   expect(html).not.toContain("추천");
   expect(button.mock.calls[0]![0]).toMatchObject({
-    "aria-label": language === "ko" ? "설치 프롬프트 복사하기" : "Copy setup prompt",
+    "aria-label": language === "ko" ? "프롬프트 복사하기" : "Copy prompt",
   });
   await button.mock.calls[0]![0].onClick();
   expect(onStart).toHaveBeenCalledExactlyOnceWith("ai");
@@ -107,7 +108,7 @@ it.each(["ko", "en"] as const)("offers browser help only after copying and drops
   locale.current = language;
   const text = (props: object) => renderToStaticMarkup(createElement(CliSetupPrompt, props));
   const help = language === "ko" ? "브라우저가 열리지 않았어요" : "My browser didn’t open";
-  const steps = language === "ko" ? "붙여넣은 뒤에는" : "After you paste";
+  const steps = language === "ko" ? "연결 순서" : "Connection steps";
   expect(text({ repositoryId })).toContain(steps);
   expect(text({ repositoryId })).not.toContain(help);
   expect(text({ repositoryId, authenticated: true })).not.toContain(steps);
@@ -120,7 +121,8 @@ it.each([undefined, repositoryId])("points to the existing link first and copies
   const writeText = vi.fn();
   vi.stubGlobal("navigator", { clipboard: { writeText } });
   const html = renderToStaticMarkup(createElement(BrowserHelp, { repositoryId: target }));
-  expect(html.indexOf("AI 대화창이나 터미널에 나온 링크를 여세요")).toBeLessThan(html.indexOf("코드로 연결해줘"));
+  expect(html).toContain("AI 대화창이나 터미널에 나온 링크를 여세요");
+  expect(html.indexOf("AI 대화창이나 터미널에 나온 링크를 여세요")).toBeLessThan(html.indexOf("프롬프트 복사하기"));
   expect(html).not.toMatch(/<a |href=/);
   expect(writeText).not.toHaveBeenCalled();
   await button.mock.calls[0]![0].onClick();
@@ -132,7 +134,7 @@ it("never marks the project connection as finished after CLI sign-in", () => {
   const client = { repositoryScope: "account", repositoryIds: [], scopes: ["documents:read", "candidates:submit"] } as never;
   const html = renderToStaticMarkup(createElement(CliSteps, { repository: true, client }));
   expect(html.match(/data-state="done"/g)).toHaveLength(2);
-  expect(html).toMatch(/data-state="current".*AI가 이어서 프로젝트를 연결해요.*연결을 마쳤는지는 AI 대화에서 확인하세요\./);
+  expect(html).toMatch(/data-state="current".*프로젝트 폴더 연결 확인.*AI 대화에서 연결된 저장소 이름을 확인하세요\./);
   expect(html).toContain("모든 저장소 · 권한 2개");
 });
 
@@ -140,7 +142,7 @@ it.each(["ko", "en"] as const)("shows the next terminal command after direct sig
   locale.current = language;
   const client = { repositoryScope: "account", repositoryIds: [], scopes: ["documents:read"] } as never;
   const html = renderToStaticMarkup(createElement(CliSteps, { repository: true, client, terminal: true }));
-  expect(html).toMatch(/data-state="current".*crowdians init/);
+  expect(html).toMatch(/data-state="current".*init.*crowdians link --show/);
   expect(html).not.toContain("AI");
   if (language === "en") expect(html).not.toMatch(/[가-힣]/);
 });

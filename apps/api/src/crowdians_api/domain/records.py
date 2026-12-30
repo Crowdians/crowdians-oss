@@ -17,6 +17,17 @@ class Agent(StrEnum):
         return cls(value) if value in cls else cls.UNKNOWN
 
 
+class OriginProvider(StrEnum):
+    CLAUDE = "claude"
+    CODEX = "codex"
+    CHATGPT = "chatgpt"
+    GEMINI = "gemini"
+    CURSOR = "cursor"
+    ANTIGRAVITY = "antigravity"
+    HUMAN = "human"
+    UNKNOWN = "unknown"
+
+
 class DocumentType(StrEnum):
     PROBLEM = "problem"
     QUESTION = "question"

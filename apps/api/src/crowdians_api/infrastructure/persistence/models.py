@@ -178,6 +178,7 @@ class Document(Record):
 
 
 class Revision(Record):
+    origin_provider: Mapped[str | None]
     submission_source: Mapped[str | None]
     mcp_app_key: Mapped[str | None]
     mcp_client_name: Mapped[str | None]

@@ -13,13 +13,16 @@ from fastapi import (
     Request,
     Response,
 )
-from sqlalchemy import func, or_, select, update
+from sqlalchemy import func, or_, select, true, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from crowdians_api.application.activity import (
+    candidate_authors,
     catalog,
+    original_pending_author,
     record_agent_read,
     repository_stats,
+    submitted_head,
 )
 from crowdians_api.application.classification import (
     classify,
@@ -144,6 +147,7 @@ def revision_view(revision):
     return {
         "document_id": revision.document_id,
         "agent": Agent.stored(revision.agent),
+        "origin_provider": revision.origin_provider,
         "source": revision.submission_source,
         "mcp_app_key": revision.mcp_app_key,
         "mcp_client_name": revision.mcp_client_name,
@@ -636,15 +640,27 @@ def workspace_router(sessions, account, decisions):
         db: AsyncSession = Depends(sessions),
     ):
         await owned_repository(db, user.id, repository_id)
+        slot = submitted_head(user.id)
+        origin = original_pending_author()
         rows = await db.execute(
-            select(Candidate, Revision)
+            select(
+                Candidate,
+                Revision,
+                origin.c.agent,
+                origin.c.mcp_app_key,
+                origin.c.mcp_client_name,
+                origin.c.submission_source,
+            )
             .join(Revision, Candidate.pending_head_id == Revision.id)
+            .outerjoin(slot, true())
+            .outerjoin(origin, true())
             .join(Document, Document.id == Candidate.document_id)
             .where(
                 Document.repository_id == repository_id,
                 Document.deleted_at.is_(None),
                 Candidate.state == "pending",
             )
+            .order_by(slot.c.created_at, slot.c.position, Document.id)
         )
         return {
             "items": [
@@ -655,12 +671,10 @@ def workspace_router(sessions, account, decisions):
                     "decision_truncated": c.decision_truncated,
                     "title": r.title,
                     "version": c.version,
-                    "agent": Agent.stored(r.agent),
+                    **candidate_authors(r, agent, app_key, client, source),
                     "source": c.source,
-                    "mcp_app_key": r.mcp_app_key,
-                    "mcp_client_name": r.mcp_client_name,
                 }
-                for c, r in rows
+                for c, r, agent, app_key, client, source in rows
             ],
             "next_cursor": None,
         }
@@ -703,8 +717,21 @@ def workspace_router(sessions, account, decisions):
         document, candidate = pair
         response.headers["ETag"] = f'"{candidate.version}"'
         revision = await db.get(Revision, candidate.pending_head_id)
+        origin = original_pending_author()
+        author = (await db.execute(
+            select(
+                origin.c.agent,
+                origin.c.mcp_app_key,
+                origin.c.mcp_client_name,
+                origin.c.submission_source,
+            )
+            .select_from(Candidate)
+            .outerjoin(origin, true())
+            .where(Candidate.document_id == document.id)
+        )).one()
         return {
             **revision_view(revision),
+            **candidate_authors(revision, *author),
             "candidate_id": document.id,
             "type": candidate.selected_type,
             "source": candidate.source,
@@ -745,12 +772,17 @@ def workspace_router(sessions, account, decisions):
             previous.commits,
         ):
             revision = await append_revision(db, document, previous.id, title, markdown)
+            revision.origin_provider = previous.origin_provider
             revision.submission_source = candidate.source
             revision.links = await limit_inherited_links(
                 db, user.id, document, links, candidate
             )
             revision.commits = commits
             candidate.pending_head_id = revision.id
+        else:
+            revision = previous
+        if "origin_provider" in body.model_fields_set:
+            revision.origin_provider = body.origin_provider
         changed = (title, markdown) != (previous.title, previous.markdown)
         suggestion = suggestion_fields(candidate)["decision_choice"]
         overridden = (
@@ -1032,22 +1064,30 @@ def workspace_router(sessions, account, decisions):
         )
         if missing and body.links is not None:
             raise Missing
+        origin_provider = (
+            body.origin_provider
+            if "origin_provider" in body.model_fields_set
+            else revision.origin_provider
+        )
         if (
             revision.title,
             revision.markdown,
             revision.final_type,
             revision.links,
             revision.commits,
+            revision.origin_provider,
         ) != (
             title,
             markdown,
             kind,
             resolved,
             commits,
+            origin_provider,
         ):
             revision = await append_revision(
                 db, document, revision.id, title, markdown, kind
             )
+            revision.origin_provider = origin_provider
             revision.links = await limit_inherited_links(db, user.id, document, resolved)
             revision.commits = commits
             await ensure_capacity(db, user.id)

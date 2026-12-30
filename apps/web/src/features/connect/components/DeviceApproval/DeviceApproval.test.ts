@@ -164,6 +164,8 @@ describe("브라우저 승인", () => {
     lookup.data = { ...request, targetRepositoryId: "target" };
     const html = render(byRequest);
     expect(html).toMatch(/연결할 저장소.*루틴 앱 아이디어.*>포함됨</);
+    expect(html).toMatch(/checked=""[^>]*\/>선택한 저장소만/);
+    expect(html).toContain('aria-selected="true"');
     expect(approveButton(html)).not.toContain("disabled");
     mutations.length = 0;
     lookup.data = { ...request, targetRepositoryId: "missing" };

@@ -1,1 +1,7 @@
 .section { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+
+.section .document { height: auto; min-height: 67px; }
+.document .documentTitle {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+  white-space: normal; overflow-wrap: anywhere;
+}

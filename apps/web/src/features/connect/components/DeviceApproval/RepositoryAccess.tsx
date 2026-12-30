@@ -60,7 +60,7 @@ export function RepositoryAccess({ options, ids, limited, onLimit, onChange, dis
       <div className={styles.box}>
         <label>
           <input type="radio" name={id} checked={!limited} onChange={() => onLimit(false)} />
-          <span>{t("모든 저장소")}{!editing && <small>{t("내가 소유한 저장소와 앞으로 만들 저장소를 포함해요.")}</small>}</span>
+          <span>{t("모든 저장소")}{!editing && <small>{t(!limited ? "앞으로 만들 비공개 저장소를 포함해 내가 소유한 모든 저장소에 접근할 수 있어요." : "내가 소유한 저장소와 앞으로 만들 저장소를 포함해요.")}</small>}</span>
         </label>
         <label>
           <input type="radio" name={id} checked={limited} disabled={!options.length} onChange={() => { setVisited(false); onLimit(true); }} />

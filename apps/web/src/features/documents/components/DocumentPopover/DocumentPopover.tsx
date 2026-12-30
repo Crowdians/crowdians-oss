@@ -106,7 +106,7 @@ export function CopyDocumentLinkButton({ documentId, className }: { documentId: 
   const close = useCallback(() => setResult(null), []);
   return <>
     <PanelButton className={className} label={t("링크 복사")} tooltipAlign="end" onClick={async () => setResult({ copied: await copyDocumentLink(documentId) })}>
-      <MenuIcon name="link" />
+      <MenuIcon name="copy" />
     </PanelButton>
     {result && createPortal(<Toast duration={3000} onClose={close}>{t(result.copied ? "링크를 복사했어요" : "링크를 복사하지 못했어요.")}</Toast>, document.body)}
   </>;
@@ -124,7 +124,7 @@ export function CopyDocumentLink({ documentId }: { documentId: string }) {
     setFeedback(await copyDocumentLink(documentId) ? t("복사했습니다") : t("링크를 복사하지 못했어요."));
   }
   return <>
-    <button type="button" role="menuitem" onClick={copy}><MenuIcon name="link" />{t("링크 복사")}</button>
+    <button type="button" role="menuitem" onClick={copy}><MenuIcon name="copy" />{t("링크 복사")}</button>
     <div role="status">{feedback}</div>
   </>;
 }

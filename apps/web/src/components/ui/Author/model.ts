@@ -4,6 +4,7 @@ import type { translator } from "@/i18n/messages";
 
 const labels = {
   "claude-code": "Claude Code", codex: "Codex", antigravity: "Antigravity",
+  claude: "Claude", chatgpt: "ChatGPT", gemini: "Gemini", cursor: "Cursor",
   mcp: "MCP 앱", human: "직접 작성", unknown: "알 수 없음",
 };
 
@@ -19,6 +20,10 @@ export function authorFilter(value: string | null): AuthorFilterValue {
 export function authorKey(agent: string | null, client?: McpIdentity | null): AuthorKey | "mixed" {
   if (agent === "mixed" && !client?.name.trim()) return "mixed";
   return client?.name.trim() ? "mcp" : authorFilter(agent) || "unknown";
+}
+
+export function displayedAuthor(author: Authorship) {
+  return author.originProvider ?? authorKey(author.agent, author.mcpClient);
 }
 
 export function authorName(agent: string | null, t: ReturnType<typeof translator>, source?: Authorship["source"]) {

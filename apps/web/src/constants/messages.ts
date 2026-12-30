@@ -55,7 +55,7 @@ export const messages = {
   timeline: {
     loadFailed: "타임라인을 불러오지 못했어요",
     undoFailed: "되돌리지 못했어요. 일괄 등록 이후 수정된 문서가 있으면 되돌릴 수 없어요",
-    undoTitle: "일괄 등록을 되돌릴까요?",
+    undoTitle: "이 일괄 등록에 포함된 문서 {0}건을 모두 되돌릴까요?",
     undoDescription: "이 일괄 등록으로 등록된 문서가 다시 검토함의 후보로 돌아가요",
     empty: "아직 타임라인에 쌓인 기록이 없어요",
   },

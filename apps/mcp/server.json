@@ -3,7 +3,7 @@
   "name": "com.crowdians/mcp",
   "title": "Crowdians",
   "description": "Save decisions from AI conversations as drafts for review and search approved documents.",
-  "version": "1.0.0",
-  "websiteUrl": "https://crowdians.com/docs/mcp",
+  "version": "1.0.1",
+  "websiteUrl": "https://crowdians.com/en/docs/mcp",
   "remotes": [{"type":"streamable-http","url":"https://mcp.crowdians.com/mcp"}]
 }

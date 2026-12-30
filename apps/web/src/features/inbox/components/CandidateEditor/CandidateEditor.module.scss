@@ -1,12 +1,15 @@
 @use "mixins";
 
 .card { display: flex; flex-direction: column; gap: 16px; padding: 20px 24px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 12px; }
-.meta { display: flex; justify-content: space-between; @include mixins.text(12); font-weight: 400; color: var(--color-muted); }
+.provider { flex: none; min-width: 154px; }
+.meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: space-between; @include mixins.text(12); font-weight: 400; color: var(--color-muted); }
 .banner { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 16px; background: var(--color-danger-soft); border: 1px solid var(--color-danger-border); border-radius: 8px; }
 .bannerText { display: flex; flex-direction: column; gap: 2px; b { @include mixins.text(12); font-weight: 600; color: var(--color-danger); } span { @include mixins.text(12); font-weight: 400; color: var(--color-danger); } }
 .titleInput { width: 100%; padding: 4px 0; background: none; border: 0; border-bottom: 1px solid transparent; outline: none; @include mixins.text(20); font-weight: 500; color: var(--color-text); &:hover { border-bottom-color: var(--color-border); } &:focus { border-bottom-color: var(--color-ink); } }
 .body { width: 100%; min-height: 70px; padding: 14px 16px; resize: vertical; field-sizing: content; background: var(--color-inset); border: 1px solid transparent; border-radius: 8px; outline: none; @include mixins.text(14); font-weight: 400; color: var(--color-text); &:focus { border-color: var(--color-ink); } }
 .sectionTitle { @include mixins.text(14); font-weight: 600; color: var(--color-text); }
+.changes { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+.changes [role="alert"] { color: var(--color-danger); @include mixins.text(12); }
 .footer { display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding-top: 16px; border-top: 1px solid var(--color-border); }
 .discard { margin-right: auto; padding: 0; background: none; border: 0; cursor: pointer; @include mixins.text(14); font-weight: 400; color: var(--color-danger); &:hover { text-decoration: underline; } &:focus-visible { @include mixins.focus-ring; } }
 @media (prefers-reduced-motion: no-preference) {

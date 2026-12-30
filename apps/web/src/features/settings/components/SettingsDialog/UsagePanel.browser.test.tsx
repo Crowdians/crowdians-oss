@@ -21,7 +21,7 @@ vi.mock("@/features/home/hooks/use-home", () => ({
         usedBytes: 1000, limitBytes: 5000, deletedDocuments: 1, deletedRepositories: 0,
         breakdown: { current: 0, history: 0, inbox: 0, restorable: 1000 },
       },
-      documents: { count: 103, limit: 100 },
+      documents: { count: 303, limit: 300 },
       agentReads: { used: 0, limit: 20 },
     },
     refetch: vi.fn(),
@@ -49,7 +49,7 @@ beforeEach(() => {
 });
 
 it("무료 기준을 넘은 문서 수는 그대로 표시하고 진행률은 100%로 제한한다", async () => {
-  await expect.element(page.getByRole("heading", { name: /전체 문서/ }).getByText("103 / 100개")).toBeVisible();
+  await expect.element(page.getByRole("heading", { name: /전체 문서/ }).getByText("303 / 300개")).toBeVisible();
   await expect.element(page.getByRole("button", { name: "요금제 미리보기" })).not.toBeInTheDocument();
   await expect.element(page.getByRole("progressbar", { name: "전체 문서" })).toHaveAttribute("aria-valuenow", "100");
 });

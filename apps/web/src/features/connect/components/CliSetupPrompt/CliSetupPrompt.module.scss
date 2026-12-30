@@ -9,7 +9,14 @@
 .prompt {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 6px;
+  gap: 8px;
   h3 { @include mixins.text(14); font-weight: 600; }
-  > p { @include mixins.text(12); font-weight: 400; color: var(--color-muted); }
+  > p { @include mixins.text(12); font-weight: 400; color: var(--color-secondary); }
+}
+
+.recording {
+  display: grid; gap: 6px; padding: 14px 16px;
+  background: var(--color-inset); border-radius: var(--radius-control);
+  strong { @include mixins.text(14); font-weight: 600; }
+  p { @include mixins.text(12); color: var(--color-secondary); overflow-wrap: anywhere; }
 }

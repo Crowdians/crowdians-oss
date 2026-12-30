@@ -37,7 +37,7 @@ export function toSubmission(s: SubmissionDto): ReviewSubmission {
 export function toHome(dto: HomeDto): Home {
   return {
     repositoryCount: dto.repository_count,
-    documents: dto.documents ?? { count: 0, limit: 100 },
+    documents: dto.documents ?? { count: 0, limit: 300 },
     storage: {
       usedBytes: dto.storage.used_bytes,
       limitBytes: dto.storage.limit_bytes,

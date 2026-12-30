@@ -1,9 +1,9 @@
 export const projectDecisionsPrompt = {
-  ko: "진행 중인 이 프로젝트를 살펴보고 확인된 주요 결정을 최대 6개까지 Crowdians에 로컬 후보로 각각 저장해 줘. 부족한 정보는 한 번에 물어보고, 결정 이유를 추측하거나 검토함에 제출하지 마.",
-  en: "Review this existing project and save up to 6 confirmed key decisions as separate local Crowdians drafts. Ask about missing context in one message. Don’t guess why we made a choice or submit anything.",
+  ko: "1. 이 프로젝트 내부 파일과 Git 히스토리를 살펴보고 옮길 항목 목록과 대상 저장소를 보여 줘. 결정만 뽑지 말고 문제·질문·근거·제안·결정·결과를 성격에 맞게 구분해 정리해 줘. 내가 직접 제공하거나 지정한 이전 대화·세션만 참고하고 민감한 정보는 제외해. 부족한 이유·맥락과 어떤 항목을 웹 검토함에 제출해도 되는지 한 번에 묻고 답변을 기다려 줘.\n2. 답변을 반영해 확정한 항목별로 Crowdians 로컬 후보를 저장해 줘. 각 항목의 성격에 맞춰 사실 그대로 적고(미확정 안건이나 문제·근거를 억지로 결정처럼 쓰지 마), 확인된 조건·이유·근거·출처(원본 파일 경로·절 또는 대화 제목·날짜)만 선택해 적고 추측하지 마. 원본에 명시적 참조 관계가 있는 항목은 먼저 저장한 후보의 ID를 --link <ID>로 연결하고, 관련 항목끼리 같은 묶음(최대 10건)으로 제출해 줘. 내가 명시한 출처 도구만 --provider로 기록해. 제출에 동의한 항목만 추가 확인 없이 바로 crowdians submit으로 보내고 성공하면 웹 검토함 링크를 알려 줘. 동의하지 않은 항목은 로컬에만 남겨 줘.",
+  en: "1. Review project files and Git history. List the proposed items and destination repository. Do not extract decisions only—group items honestly by nature across problems, questions, evidence, proposals, decisions and results. Only consult earlier chats or sessions I provide or identify. Omit sensitive information. In one message, ask for missing reasons and context and which items I approve for submission to the web inbox. Wait for my reply.\n2. Use my answers to save confirmed items as separate local Crowdians drafts. Write each draft faithfully to its nature without framing open issues, evidence or proposals as finalized decisions. Optionally include confirmed conditions, reasons, evidence and sources (original file path and section or chat title and date), omitting anything unknown and never guessing. When an item explicitly references another imported item, link it with --link <ID> to the earlier draft and submit related drafts in the same batch (up to 10 items). Use --provider only for origins I explicitly name. Immediately run crowdians submit for approved items without asking again and share the web inbox link on success. Keep all other drafts local.",
 };
 
 export const webChatSummaryPrompt = {
-  ko: "이 대화에서 최종 확정한 결정과 직접 언급한 이유만 짧게 정리해 줘. 제안으로 끝난 내용, 민감한 정보, 코드는 빼 줘.",
-  en: "Briefly list only the decisions we finalized in this chat and the reasons we gave. Leave out suggestions, sensitive details and code.",
+  ko: "이 대화에서 남길 만한 문제·질문·근거·제안·결정·결과와 직접 언급한 이유만 짧게 정리해 줘. 확정되지 않은 내용을 결정처럼 쓰지 말고, 민감한 정보와 코드는 빼 줘.",
+  en: "Briefly list only the worthwhile problems, questions, evidence, proposals, decisions and results from this chat along with the reasons given. Do not frame unconfirmed items as decisions, and leave out sensitive details and code.",
 };

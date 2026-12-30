@@ -29,3 +29,12 @@ it("오래된 기록은 날짜 머리글과 같은 UTC 날짜로 표시한다", 
   expect(formatTimelineDate(saved, now, "ko")).toBe("12월 1일");
   expect(formatTimelineDate(saved, now, "en")).toBe("Dec 1");
 });
+
+it("keeps batch documents linked to the revisions registered together", async () => {
+  const document = { document_id: "d1", revision_id: "r1", title: "Decision", type: "decision", is_new: false };
+  get.mockResolvedValueOnce({ data: { items: [{ event: "batch", batch: { documents: [document] } }] } });
+  const page = await createTimelineApi().list("repo", { event: "batch", type: "" });
+  expect(page.items[0]?.batch?.documents).toEqual([
+    { documentId: "d1", revisionId: "r1", title: "Decision", type: "decision", isNew: false },
+  ]);
+});

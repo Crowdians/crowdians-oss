@@ -9,7 +9,7 @@ import styles from "./CopyBlock.module.scss";
 type Line = { text: string; kind: "comment" | "command" };
 
 // 복사 가능한 명령 블록. 클립보드에는 주석을 제외한 명령만 복사한다.
-export function CopyBlock({ lines, label, prompt = false, id, onCopy }: { onCopy?: () => void; lines: Line[]; label: string; prompt?: boolean; id?: string }) {
+export function CopyBlock({ guide, lines, label, prompt = false, id, onCopy }: { guide?: "terminal" | "ai"; onCopy?: () => void; lines: Line[]; label: string; prompt?: boolean; id?: string }) {
   const { t: msg } = useLocale();
   const labelId = useId();
   const text = lines.filter((l) => l.kind === "command").map((l) => l.text).join("\n");
@@ -30,7 +30,14 @@ export function CopyBlock({ lines, label, prompt = false, id, onCopy }: { onCopy
   }
 
   return (
-    <div className={clsx(styles.root, prompt && styles.prompt)}>
+    <div className={clsx(styles.root, prompt && styles.prompt)} data-guide={guide}>
+      {guide && <div className={styles.header}>
+        {guide === "terminal" ? <><span aria-hidden="true">&gt;_</span> Terminal</> : <>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true">
+            <path d="M7 2 8.6 7 14 9l-5.4 1.6L7 15l-1.6-4.4L1 9l4.4-2zM13 1v4m-2-2h4" />
+          </svg>{msg("AI에게 요청")}
+        </>}
+      </div>}
       <span hidden id={labelId}>{label}</span>
       <pre className={styles.code}>
         {lines.map((line, i) => (

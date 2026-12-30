@@ -7,6 +7,7 @@ import type { InboxApi } from "./api";
 import type { CandidateDetail, CandidateLink, DecisionStatus, DocumentType, InboxSubmission, Probabilities, ReviewStatus, Suggestion } from "./model/types";
 
 type DecisionDto = {
+  original_author?: AuthorDto | null;
   decision_status: DecisionStatus; probabilities: Probabilities | null;
   decision_choice: DocumentType | null; decision_warning: "low" | "tie" | null;
 };
@@ -23,6 +24,10 @@ type CandidateDto = AuthorDto & DecisionDto & {
   candidate_id: string; title: string; markdown: string; type: DocumentType | null; links: LinkDto[] | null;
   commits: CommitDto[] | null; submission_id: string | null; is_revision: boolean; status: string;
 };
+
+function originalAuthor(dto: AuthorDto & DecisionDto) {
+  return readAuthor(dto.original_author ? { ...dto.original_author, source: dto.source, origin_provider: dto.origin_provider } : dto);
+}
 
 const toStatus = (value: string): ReviewStatus => (value === "reviewing" ? "reviewing" : "waiting");
 const toLink = (l: LinkDto): CandidateLink => ({
@@ -48,7 +53,7 @@ function toSubmission(dto: SubmissionDto): InboxSubmission {
     commits: dto.commits.map(toCommit),
     submittedAt: dto.submitted_at,
     candidateCount: dto.candidate_count,
-    candidates: dto.candidates.map((c) => ({ ...readAuthor(c), candidateId: c.candidate_id, type: c.type ?? null, title: c.title, status: toStatus(c.status), version: c.version, ...toDecision(c), isRevision: c.is_revision, maxPendingLinks: c.max_pending_links })),
+    candidates: dto.candidates.map((c) => ({ ...originalAuthor(c), candidateId: c.candidate_id, type: c.type ?? null, title: c.title, status: toStatus(c.status), version: c.version, ...toDecision(c), isRevision: c.is_revision, maxPendingLinks: c.max_pending_links })),
   });
 }
 
@@ -61,7 +66,8 @@ function toCandidate(dto: CandidateDto, version: number): CandidateDetail {
     ...toDecision(dto),
     links: (dto.links ?? []).map(toLink),
     commits: (dto.commits ?? []).map(toCommit),
-    ...readAuthor(dto),
+    ...originalAuthor(dto),
+    lastEditor: readAuthor({ ...dto, origin_provider: null }),
     submissionId: dto.submission_id,
     isRevision: dto.is_revision,
     status: toStatus(dto.status),
@@ -88,6 +94,7 @@ export function createInboxApi(): InboxApi {
         `/candidates/${candidateId}`,
         {
           ...commitPatch(edit.commits),
+          ...(edit.originProvider !== undefined && { origin_provider: edit.originProvider }),
           ...(edit.type && { type: edit.type }),
           ...(edit.title !== undefined ? { title: edit.title } : {}),
           ...(edit.markdown !== undefined ? { markdown: edit.markdown } : {}),

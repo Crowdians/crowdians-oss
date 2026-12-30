@@ -5,7 +5,22 @@
 .headingText { display: flex; flex-direction: column; gap: 4px; }
 .title { @include mixins.text(24); font-weight: 700; color: var(--color-text); }
 .description { @include mixins.text(14); font-weight: 400; color: var(--color-muted); }
-.bulk { flex: none; }
+.bulk { flex: none; display: flex; align-items: center; gap: 8px; }
+.refresh {
+  display: grid; place-items: center; width: 32px; height: 32px; background: none;
+  border: none; border-radius: 6px; color: var(--color-secondary); cursor: pointer;
+  &:hover { background: var(--color-hover); }
+  &:disabled { opacity: .5; }
+}
+.toolbar {
+  --select-width: 124px;
+  display: flex; gap: 8px; margin-bottom: -8px;
+  input {
+    flex: 1; min-width: 0; padding: 0 12px; @include mixins.text(14);
+    border: 1px solid var(--color-border); border-radius: 6px;
+    background: var(--color-surface); color: var(--color-text);
+  }
+}
 .hint { @include mixins.text(12); font-weight: 400; color: var(--color-muted); }
 .error { margin: -8px 0 0; @include mixins.text(12); font-weight: 400; color: var(--color-danger); }
 .cards { display: flex; flex-direction: column; gap: 24px; }
@@ -13,6 +28,6 @@
 @media (width < 768px) {
   .page { padding: 16px; gap: 16px; }
   .heading { position: relative; }
-  .title { padding-right: 140px; }
+  .title { padding-right: 164px; }
   .bulk { position: absolute; top: 0; right: 0; }
 }

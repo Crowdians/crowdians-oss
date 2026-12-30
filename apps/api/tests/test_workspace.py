@@ -1738,6 +1738,10 @@ def test_timeline_event_details(workspace, decisions):
     assert workspace.get(repo + "/overview").json()["daily_revisions"] == dates
     batch = [e for e in events if e["event"] == "batch"]
     assert len(batch) == 1
+    documents = batch[0]["batch"].pop("documents")
+    assert len(documents) == 3
+    assert sum(d["is_new"] for d in documents) == 2
+    assert {d["document_id"] for d in documents} == set(versions)
     assert batch[0]["batch"] == dict(
         registration_id=registration,
         candidate_count=3,

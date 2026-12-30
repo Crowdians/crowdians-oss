@@ -13,7 +13,7 @@ const inboxKey = (userId: string, repositoryId: string) => [...queryKeys.reposit
 
 export function useSubmissions(repositoryId: string) {
   const user = useSession();
-  return useQuery({ queryKey: inboxKey(user.id, repositoryId), queryFn: () => inboxApi.listSubmissions(repositoryId), staleTime: 10_000 });
+  return useQuery({ queryKey: inboxKey(user.id, repositoryId), queryFn: () => inboxApi.listSubmissions(repositoryId), staleTime: 0, refetchOnWindowFocus: true });
 }
 
 export function useSubmission(repositoryId: string, submissionId: string | undefined) {
@@ -93,7 +93,7 @@ export function useSaveCandidate(repositoryId: string) {
           candidates: current.candidates.map(c => c.candidateId === saved.candidateId
             ? {
                 ...c, type: saved.type, version: saved.version, title: saved.title,
-                agent: saved.agent, source: saved.source, mcpClient: saved.mcpClient,
+                agent: saved.agent, originProvider: saved.originProvider, source: saved.source, mcpClient: saved.mcpClient,
                 decisionStatus: saved.decisionStatus, probabilities: saved.probabilities, suggestion: saved.suggestion,
               }
             : c),

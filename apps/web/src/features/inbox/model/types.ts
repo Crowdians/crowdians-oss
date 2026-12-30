@@ -61,6 +61,7 @@ export type CandidateLink = {
 };
 
 export type CandidateDetail = Authorship & {
+  lastEditor?: Authorship;
   candidateId: string;
   title: string;
   markdown: string;
@@ -77,7 +78,7 @@ export type CandidateDetail = Authorship & {
   version: number;
 };
 
-export type CandidateEdit = { type?: DocumentType; commits?: CommitView[]; title?: string; markdown?: string; links?: CandidateLink[] };
+export type CandidateEdit = { originProvider?: Authorship["originProvider"]; type?: DocumentType; commits?: CommitView[]; title?: string; markdown?: string; links?: CandidateLink[] };
 
 export type BatchScope = { submissionId?: string; repositoryId?: string; confirmedLinkCounts?: Record<string, number> };
 export type BatchResult = {

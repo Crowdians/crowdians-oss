@@ -62,6 +62,10 @@ function importEdit(draft, text) {
     throw new UserError("Both the index and Markdown changed.");
   const edit = revision(item.title, text, item.id, "unknown");
   attachCommit(draft);
+  if (item.origin_provider) {
+    edit.origin_provider = item.origin_provider;
+    edit.inheritedOrigin = true;
+  }
   edit.links = [...item.links];
   edit.commits = [...item.commits];
   if (draft.commitConfirmed) draft.checkpointHead ??= item.id;

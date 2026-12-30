@@ -126,6 +126,8 @@ export function format(command, data, { json, hint, pending, title, existing, we
       const hasAgents = (activeAgents ?? data.agents ?? []).length > 0;
       return [bold("Initialized") + " · " + clean(data.root), repositoryLabel(data.repository, repositoryName),
         ...(data.agents ? [hooks(data.agents) + hookSetupNote(setupAgents ?? data.agents)] : []),
+        "Auto mode saves local drafts only and never uploads full conversations.",
+        "Turning it off with crowdians mode off keeps your link and manual saves.",
         ...(hasAgents ? ["Existing project? Ask your agent to save past decisions in Crowdians, or start fresh today."] : []),
         ...(recordMode ? [`Recording mode · ${recordMode}. To change it, run ${recordModes.filter(mode => mode !== recordMode).map(mode => "crowdians mode " + mode).join(" or ")}`] : [])].join("\n");
     }
@@ -151,7 +153,9 @@ export function format(command, data, { json, hint, pending, title, existing, we
       return "Linked " + data.commit_id + " · " + draftCount(data.ids.length);
     case "save":
       return (data.unchanged ? "Draft unchanged" : bold("Draft saved")) + " · " + clean(data.id) + "\nRevision · " + clean(data.head_id) +
-        (data.draft_path ? "\n" + clean(data.draft_path) : "");
+        (data.draft_path ? "\n" + clean(data.draft_path) : "") +
+        (data.unsent === undefined ? "" : "\n" + (data.unchanged ? "No local draft changes" : "Saved as a local draft") +
+          ` (${data.unsent} unsent). Run crowdians submit or ask your agent to send drafts to the review queue.`);
     case "discard":
       return "Draft discarded · " + clean(data.discarded);
     case "logout":

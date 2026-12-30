@@ -7,7 +7,7 @@ export type TimelineEvent = {
   revisionId: string; revisionNumber: number;
 };
 export type AddedLink = { documentId: string; title: string; type: DocumentType };
-export type BatchInfo = { registrationId: string; candidateCount: number; submissionCount: number; newDocuments: number; revisions: number };
+export type BatchInfo = { documents: (AddedLink & { revisionId: string; isNew: boolean })[]; registrationId: string; candidateCount: number; submissionCount: number; newDocuments: number; revisions: number };
 export type TimelineItem = Authorship & TimelineEvent & {
   documentId: string; title: string; type: DocumentType;
   shortId: string; shortRevisionId: string;

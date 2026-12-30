@@ -15,8 +15,8 @@ export function ConnectScreen({ repositoryId, kind }: { repositoryId: string; ki
   const { t: msg } = useLocale();
   return (
     <div className={styles.page}>
-      <h1 className={styles.title}>{msg("AI 연결")}</h1>
-      <p className={styles.subtitle}>{msg("에이전트가 작업 기록을 이 저장소로 보내고, 저장해 둔 문서를 다시 불러오도록 연결해요.")}</p>
+      <h1 className={styles.title}>{msg("저장소 연결")}</h1>
+      <p className={styles.subtitle}>{msg("프로젝트 폴더는 CLI로, AI 앱은 MCP로 연결해요.")}</p>
       <nav className={styles.tabs} aria-label={msg("연결 방식")}>
         {CONNECT_TABS.map((t) => <Link key={t.slug} href={`/repositories/${repositoryId}/connect/${t.slug}`} className={styles.tab} aria-current={t.slug === kind ? "page" : undefined}>{t.label}</Link>)}
       </nav>

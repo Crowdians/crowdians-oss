@@ -8,14 +8,14 @@ import { useLocale } from "@/i18n/LocaleProvider";
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/Button/Button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog/ConfirmDialog";
-import { DOCUMENT_TYPE_LABEL } from "@/components/ui/DocTypeBadge/DocTypeBadge";
+import { DocTypeIcon, DOCUMENT_TYPE_LABEL } from "@/components/ui/DocTypeBadge/DocTypeBadge";
 import { EmptyState } from "@/components/ui/EmptyState/EmptyState";
 import { Select, type SelectOption } from "@/components/ui/Select/Select";
 import { messages } from "@/constants/messages";
 import type { DocumentType } from "@/features/home/model/types";
 import { formatDayHeading } from "@/lib/format/relative-time";
 import { useTimelinePages, useUndoBatch } from "../../hooks/use-timeline";
-import type { TimelineEventKind, TimelineFilters, TimelineItem } from "../../model/types";
+import type { BatchInfo, TimelineEventKind, TimelineFilters, TimelineItem } from "../../model/types";
 import { TimelineRow } from "../TimelineRow/TimelineRow";
 import { TimelineSummary } from "../TimelineSummary/TimelineSummary";
 import styles from "./TimelineScreen.module.scss";
@@ -39,16 +39,16 @@ export function TimelineScreen({ repositoryId }: { repositoryId: string }) {
   const pages = useTimelinePages(repositoryId, filters);
   useScreenActivity("timeline_viewed", repositoryId, pages.isSuccess);
   const undo = useUndoBatch();
-  const [undoTarget, setUndoTarget] = useState<string | null>(null);
+  const [undoTarget, setUndoTarget] = useState<BatchInfo | null>(null);
 
   const items = useMemo(() => pages.data?.pages.flatMap((p) => p.items) ?? [], [pages.data]);
   const groups = useMemo(() => groupByDay(items), [items]);
   const first = pages.data?.pages[0];
-  const typeOptions: SelectOption[] = [{ value: "", label: msg("전체"), shortLabel: msg("문서 유형 전체") }, ...(Object.entries(DOCUMENT_TYPE_LABEL) as [DocumentType, string][]).map(([value, key]) => ({ value, label: msg(key), shortLabel: msg("문서 유형 {0}", msg(key)) }))];
+  const typeOptions: SelectOption[] = [{ value: "", label: msg("전체") }, ...(Object.entries(DOCUMENT_TYPE_LABEL) as [DocumentType, string][]).map(([value, key]) => ({ value, label: msg(key), icon: <DocTypeIcon type={value} /> }))];
 
   function confirmUndo() {
     if (!undoTarget) return;
-    undo.mutate(undoTarget, { onSettled: () => setUndoTarget(null) });
+    undo.mutate(undoTarget.registrationId, { onSettled: () => setUndoTarget(null) });
   }
 
   return (
@@ -62,7 +62,8 @@ export function TimelineScreen({ repositoryId }: { repositoryId: string }) {
           <div className={styles.tabs} role="tablist" aria-label={msg("이벤트 종류")}>
             {EVENT_TABS.map((t) => <button key={t.value} type="button" role="tab" aria-selected={filters.event === t.value} className={styles.tab} onClick={() => setFilters((f) => ({ ...f, event: t.value }))}>{msg(t.label)}</button>)}
           </div>
-          <Select className={styles.typeFilter} aria-label={msg("문서 유형 필터")} options={typeOptions} value={filters.type} onChange={(v) => setFilters((f) => ({ ...f, type: v as DocumentType | "" }))} />
+          <span className={styles.filterLabel}>{msg("문서 유형")}</span>
+          <Select listClassName={styles.typeOptions} className={styles.typeFilter} aria-label={msg("문서 유형 필터")} options={typeOptions} value={filters.type} onChange={(v) => setFilters((f) => ({ ...f, type: v as DocumentType | "" }))} />
           {(!filters.event || filters.event === "linked") &&
             <p className={styles.scope}>{msg("링크 추가는 링크를 건 문서의 당시 유형으로 필터링해요.")}</p>}
         </div>
@@ -73,7 +74,9 @@ export function TimelineScreen({ repositoryId }: { repositoryId: string }) {
           ) : pages.isPending ? (
             <Skeleton label={msg("타임라인을 불러오는 중")} />
           ) : items.length === 0 ? (
-            <EmptyState filtered={Boolean(filters.event || filters.type)} title={msg(filters.event || filters.type ? "조건에 맞는 기록이 없어요" : messages.timeline.empty)} />
+            <EmptyState action={(filters.type || filters.event) && (
+              <Button variant="secondary" onClick={() => setFilters({ type: "", event: "" })}>{msg("필터 초기화")}</Button>
+            )} filtered={Boolean(filters.event || filters.type)} title={msg(filters.event || filters.type ? "조건에 맞는 기록이 없어요" : messages.timeline.empty)} />
           ) : (
             <>
               {groups.map((g) => (
@@ -88,7 +91,7 @@ export function TimelineScreen({ repositoryId }: { repositoryId: string }) {
         </div>
         {first && !pages.isError && <TimelineSummary counts={first.counts30d} agents={first.agents30d} filters={filters} />}
       </div>
-      <ConfirmDialog open={undoTarget !== null} title={msg(messages.timeline.undoTitle)} description={msg(messages.timeline.undoDescription)} confirmLabel={msg("되돌리기")} danger onConfirm={confirmUndo} onCancel={() => setUndoTarget(null)} />
+      <ConfirmDialog open={undoTarget !== null} title={msg(messages.timeline.undoTitle, undoTarget?.candidateCount ?? 0)} description={msg(messages.timeline.undoDescription)} confirmLabel={msg("되돌리기")} danger onConfirm={confirmUndo} onCancel={() => setUndoTarget(null)} />
     </div>
   );
 }

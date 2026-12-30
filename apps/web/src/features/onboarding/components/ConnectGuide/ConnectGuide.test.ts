@@ -28,9 +28,9 @@ function render(connected: boolean, hasAccess = false) {
 it("leads with one prompt and keeps terminal setup collapsed without a one-time code", () => {
   const html = render(false);
   const [primary, secondary] = html.split("<details");
-  expect(primary).toContain("AI에 프로젝트 연결하기");
+  expect(primary).toContain("프롬프트 복사하기");
   expect(primary).toContain("스토어 개편");
-  expect(primary).toContain("필요할 때만 브라우저에서 승인해요");
+  expect(primary).toContain("브라우저 권한 승인");
   expect(primary).not.toContain("저장소는 AI 대화에서 골라요");
   expect(secondary).toContain("crowdians login --repo " + repositoryId);
   expect(secondary).toContain("crowdians init --repo " + repositoryId);
@@ -40,10 +40,10 @@ it("leads with one prompt and keeps terminal setup collapsed without a one-time 
   expect(html).not.toMatch(/일회용|--code=|\/cli\/authorize/);
 });
 
-it("confirms only the CLI sign-in before moving to Home", () => {
+it("keeps local verification available after CLI sign-in", () => {
   const html = render(true);
-  for (const text of ["CLI 인증 완료", "프로젝트 연결은 아직 확인하지 않았어요.", "홈으로 이동하고 있어요…", "연결을 마쳤는지는 AI 대화에서 확인하세요."]) expect(html).toContain(text);
-  expect(html).not.toMatch(/AI에 프로젝트 연결하기|<details|crowdians init|<button/);
+  for (const text of ["CLI 인증 완료", "프로젝트 연결은 아직 확인하지 않았어요.", "홈으로 이동", "프로젝트 폴더 연결 확인", "crowdians link --show"]) expect(html).toContain(text);
+  expect(html).not.toMatch(/프롬프트 복사하기|crowdians login|홈으로 이동하고 있어요/);
 });
 
 it("offers Home for existing access without claiming authorization just happened", () => {
@@ -65,4 +65,12 @@ it("only advances for new renewable CLI access to the created repository", async
   expect(await queryFn({})).toEqual({ client: undefined, hasAccess: true });
   expect(await queryFn({})).toEqual({ client: undefined, hasAccess: false });
   expect(await queryFn({})).toEqual({ client: latest, hasAccess: true });
+});
+
+it("offers five AI apps with logos and the server address", () => {
+  query.mockReturnValue({ data: { mcpServerUrl: "https://example.org/mcp" } });
+  const html = renderToStaticMarkup(createElement(ConnectGuide, { method: "claude", repositoryId, picker: "/onboarding/connect" }));
+  expect(html.match(/role="tab"/g)).toHaveLength(5);
+  expect(html).toContain("https://example.org/mcp");
+  for (const logo of ["claude.svg", "openai.svg", "antigravity.svg", "muse.svg", "pickle.png"]) expect(html).toContain(logo);
 });

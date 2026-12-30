@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { useLocale } from "@/i18n/LocaleProvider";
 import s from "./GuideNav.module.scss";
 
-type Item = { href: string; title: string; group?: string };
+type Item = { href: string; title: string; group?: string; caption?: string };
 type NavEntry =
   | { kind: "item"; item: Item }
   | { kind: "group"; label: string; items: Item[] };
@@ -44,7 +44,7 @@ export function GuideNav({ pages, active }: { pages: Item[]; active: Item }) {
         const { href, title } = entry.item;
         return (
           <Link key={href} href={href} aria-current={href === active.href ? "page" : undefined}>
-            {title}
+            {title}{entry.item.caption && <small>{entry.item.caption}</small>}
           </Link>
         );
       }
@@ -57,7 +57,10 @@ export function GuideNav({ pages, active }: { pages: Item[]; active: Item }) {
           open={hasActive}
           data-active={hasActive ? "" : undefined}
         >
-          <summary>{entry.label}<Chevron /></summary>
+          <summary>
+            <span>{entry.label}{entry.items[0]?.caption && <small>{entry.items[0].caption}</small>}</span>
+            <Chevron />
+          </summary>
           <div>
             {entry.items.map(({ href, title }) => (
               <Link key={href} href={href} aria-current={href === active.href ? "page" : undefined}>
@@ -100,13 +103,46 @@ export function Contents({ sections }: { sections: Item[] }) {
   const [active, setActive] = useState(0);
   useEffect(() => {
     const headings = sections.map(section => document.getElementById(section.href.slice(1)));
+    let anchor = window.location.hash;
+    let pinned = false;
     function update() {
+      const tops = headings.map(h => h?.getBoundingClientRect().top ?? Infinity);
       const end = window.scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
-      setActive(end ? headings.length - 1 : Math.max(0, headings.findLastIndex(h => h && h.getBoundingClientRect().top <= 150)));
+      const selected = sections.findIndex(section => section.href === anchor);
+      const top = tops[selected];
+      if (end && top !== undefined && top >= 0 && top < innerHeight) {
+        pinned = true;
+        setActive(selected);
+        return;
+      }
+      if (pinned || (!end && top !== undefined && top < 70)) anchor = "";
+      pinned = false;
+      const last = tops.findLastIndex(y => end ? y < innerHeight : y <= 150);
+      setActive(Math.max(0, last));
+    }
+    function navigate() {
+      anchor = window.location.hash;
+      update();
+    }
+    function select(event: MouseEvent) {
+      const href = event.target instanceof Element ? event.target.closest("a")?.hash : "";
+      if (!href || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (sections.some(section => section.href === href)) {
+        anchor = href;
+        update();
+      }
     }
     update();
-    window.addEventListener("scroll", update, { passive:true });
-    return () => window.removeEventListener("scroll", update);
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    window.addEventListener("hashchange", navigate);
+    document.addEventListener("click", select);
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+      window.removeEventListener("hashchange", navigate);
+      document.removeEventListener("click", select);
+    };
   }, [sections]);
   return <nav className={s.contents}>
     <b>{locale === "ko" ? "이 페이지 목차" : "On this page"}</b>
