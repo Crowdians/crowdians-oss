@@ -28,7 +28,7 @@ it.each(["ko", "en"] as const)("offers both guide prompts in a closed disclosure
   const labels = copy.mock.calls.map(([props]) => props.label);
   expect(labels).toHaveLength(2);
   if (locale === "ko") {
-    expect(labels).toEqual(["프로젝트 결정 정리 프롬프트 복사하기", "대화 요약 프롬프트 복사하기"]);
+    expect(labels).toEqual(["프롬프트 복사하기", "프롬프트 복사하기"]);
   } else {
     expect(html).not.toMatch(/[가-힣]/);
     expect(labels.every(label => label.length > 0 && !/[가-힣]/.test(label))).toBe(true);

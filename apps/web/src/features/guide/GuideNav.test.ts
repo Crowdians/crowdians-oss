@@ -7,6 +7,7 @@ import { GuideNav } from "./GuideNav";
 import { guideHref, guides } from "./guides";
 
 const state = vi.hoisted(() => ({ locale: "ko" as "ko" | "en" }));
+vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => undefined }) }));
 vi.mock("server-only", () => ({}));
 vi.mock("./PublicHeader", () => ({ PublicHeader: () => null }));
 vi.mock("./SetupCopy", () => ({ SetupCopy: () => null }));
@@ -40,4 +41,20 @@ it.each(["ko", "en"] as const)("marks only the current %s guide in both menus", 
     for (const link of current) expect(link).toContain(`href="${active.href}"`);
     if (active.group) expect(html).toContain(active.group + " · " + active.title);
   }
+});
+
+it.each(["ko", "en"] as const)("renders both paths, an inline table of contents and branded app links (%s)", async locale => {
+  state.locale = locale;
+  const render = async (path: string[]) => renderToStaticMarkup(await Page({ params: Promise.resolve({ path }) }));
+  const start = await render([]);
+  expect(start).toContain(locale === "ko" ? "웹에서 바로 시작하기" : "Start on the web");
+  expect(start).toContain(locale === "ko" ? "AI·프로젝트와 연결하기" : "Connect AI or a project");
+  expect(start).toContain(locale === "ko" ? "이 페이지 목차" : "On this page");
+  expect(start).toContain('href="#web"');
+  const apps = await render(["mcp"]);
+  for (const id of ["pickle", "muse", "claude", "codex", "antigravity", "grok", "desktop"]) {
+    expect(apps).toContain(`href="#${id}"`);
+  }
+  expect(apps).toContain("cursor.svg");
+  expect(apps).toContain(locale === "ko" ? "채팅 프롬프트" : "Chat prompt");
 });

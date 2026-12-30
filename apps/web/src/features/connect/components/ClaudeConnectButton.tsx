@@ -15,7 +15,6 @@ export function ClaudeConnectButton({ locale }: { locale: Locale }) {
     >
       <AgentIcon agent="claude" size={20} decorative />
       {locale === "ko" ? "Claude에 연결하기" : "Connect to Claude"}
-      <span aria-hidden="true">↗</span>
     </LinkButton>
   );
 }

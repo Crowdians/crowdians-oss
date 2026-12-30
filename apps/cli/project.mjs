@@ -278,6 +278,7 @@ function commitDetails(id) {
 
 // Only migrate unmodified copies of previously distributed skills.
 const previousSkillHashes = new Set([
+  "4d719e51642f00ebcb74aef14b64b2b447e1b111b712852f74ce4b777979548e",
   "e9f4ff48e9a0fe0a30fe686955903dd20e6b315710bfbfc7f03637162f8b1a49",
   "4e59a1c0f56d32ef08c410729278554c5d36e657df0edf4c4090aa3456b27c41",
   "5d613796e0c265cf4ca4b724371b7569ff9c5c1b213c3c6c5324a40fcea53172",

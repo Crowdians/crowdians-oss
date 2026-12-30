@@ -1,8 +1,7 @@
 "use client";
 
-import Image from "next/image";
+import { StartDocumentPicker } from "./StartDocumentPicker";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog/ConfirmDialog";
-import { Select } from "@/components/ui/Select/Select";
 import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button/Button";
@@ -60,20 +59,9 @@ function StartDocument({ repository }: { repository: RepositorySummary }) {
       <p>{t("저장소 개요 상단에 고정할 문서를 선택하세요. 선택하면 바로 저장돼요.")}</p>
       {documents.isPending ? <Skeleton rows={1} /> : documents.isError ?
         <QueryError error={documents.error} retry={() => documents.refetch()} /> :
-        <Select className={styles.startSelect} listClassName={styles.startSelectList}
-          aria-label={t("시작 문서")} disabled={update.isPending}
+        <StartDocumentPicker documents={documents.data} disabled={update.isPending}
           value={(update.isPending ? update.variables : repository.startDocumentId) ?? ""}
-          onChange={value => update.mutate(value || null)}
-          options={[
-            { value: "", label: t("지정 안 함") },
-            ...documents.data.map(doc => ({
-              value: doc.documentId, label: doc.title,
-              content: <span className={styles.option}>
-                <Image src={`/assets/icons/type-${doc.type}.svg`} alt="" width={16} height={16} />
-                <span>{doc.title}</span>
-              </span>,
-            })),
-          ]} />}
+          onChange={value => update.mutate(value || null)} />}
       {update.isError && <p role="alert">{t("시작 문서를 저장하지 못했어요. 다시 시도해 주세요.")}</p>}
     </section>
   );

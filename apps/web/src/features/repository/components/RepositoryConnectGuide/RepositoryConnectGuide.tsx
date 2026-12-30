@@ -33,10 +33,7 @@ export function RepositoryConnectGuide({ repositoryId, repositoryName }: { repos
               onStart={newCli.start} authenticated={!!newCli.client} />
             <ExistingProjectDisclosure />
           </div>
-          {showInit && <>
-          <p className={styles.help}>{t("프로젝트 폴더에서 이 저장소에 연결하세요. 자동 기록을 설정하려면 이어서 crowdians agent를 실행하세요.")}</p>
-          <CliCommands initOnly repositoryId={repositoryId} />
-          </>}
+          {showInit && <CliCommands initOnly repositoryId={repositoryId} />}
         </>}
       <section className={clsx(styles.write, connections.data && !showInit && styles.attached)}>
         <div>

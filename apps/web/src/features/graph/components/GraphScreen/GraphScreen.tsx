@@ -28,6 +28,7 @@ export function GraphScreen({ repositoryId }: { repositoryId: string }) {
   const focus = useSearchParams().get("document_id");
   const [selectedId, setSelectedId] = useState<string | null>(focus);
   const [hidden, setHidden] = useState<ReadonlySet<DocumentType>>(new Set());
+  const [allLabels, setAllLabels] = useState<boolean>();
   const [zoom, setZoom] = useState(1);
 
   const data = graph.data;
@@ -43,6 +44,8 @@ export function GraphScreen({ repositoryId }: { repositoryId: string }) {
     if (target && hidden.has(target.type)) toggle(target.type);
     setSelectedId(target?.documentId ?? null);
   }
+  const dense = visible.nodes.length > 20;
+  const showLabels = !dense || (allLabels ?? zoom > 1);
   const tooFew = data.documentCount < 2;
 
   return (
@@ -59,7 +62,7 @@ export function GraphScreen({ repositoryId }: { repositoryId: string }) {
         <div className={styles.empty}><EmptyState filtered title={msg("필터에 맞는 문서가 없어요")} /></div>
       ) : (
         <>
-          <div className={styles.canvas}><GraphCanvas nodes={visible.nodes} edges={visible.edges} selectedId={selected?.documentId ?? null} zoom={zoom} onSelect={setSelectedId} /></div>
+          <div className={styles.canvas}><GraphCanvas showLabels={showLabels} nodes={visible.nodes} edges={visible.edges} selectedId={selected?.documentId ?? null} zoom={zoom} onSelect={setSelectedId} /></div>
           {selected && <GraphSelection node={selected} nodes={data.nodes} edges={data.edges} onSelect={selectRelated} />}
         </>
       )}
@@ -71,6 +74,10 @@ export function GraphScreen({ repositoryId }: { repositoryId: string }) {
             <button type="button" aria-label={msg("확대")} disabled={zoom >= ZOOM_MAX} onClick={() => setZoom((z) => Math.min(ZOOM_MAX, z + ZOOM_STEP))}>+</button>
           </div>
         )}
+        {dense && <label className={styles.labels}>
+          <input type="checkbox" checked={showLabels} onChange={event => setAllLabels(event.target.checked)} />
+          {msg("라벨 모두 보기")}
+        </label>}
         <div className={styles.stats} role="status">
           {!tooFew && <span>{msg("표시 중 · 문서 {0}개 · 링크 {1}개", visible.nodes.length, visible.edges.length)}</span>}
           <span>{msg("전체 · 문서 {0}개 · 링크 {1}개", data.documentCount, data.linkCount)}</span>

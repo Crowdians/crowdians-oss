@@ -1,7 +1,7 @@
 "use client";
 
 import { isActiveAgent } from "@/features/connect/model/grant";
-import { AgentIcon } from "@/components/ui/AgentIcon/AgentIcon";
+import { McpAppSteps } from "./McpAppSteps";
 import { QueryError } from "@/components/ui/QueryError/QueryError";
 import { Skeleton } from "@/components/ui/Skeleton/Skeleton";
 import { useLocale } from "@/i18n/LocaleProvider";
@@ -16,7 +16,7 @@ import styles from "../ConnectScreen/ConnectScreen.module.scss";
 const PLACEHOLDER = "<MCP 서버 주소>";
 
 export function McpTab({ repositoryId }: { repositoryId: string }) {
-  const { t: msg, locale } = useLocale();
+  const { t: msg } = useLocale();
   const connections = useConnections();
   const [appId, setAppId] = useState(MCP_APPS[0]!.id);
   const url = connections.data?.mcpServerUrl ?? msg(PLACEHOLDER);
@@ -42,25 +42,7 @@ export function McpTab({ repositoryId }: { repositoryId: string }) {
           <CopyBlock label={msg("MCP 서버 주소")} lines={[{ text: url, kind: "command" }]} />
         </Block>
         <Block title={msg("에이전트별 연결 방법")} help={msg("쓰고 있는 에이전트를 골라요")}>
-          <div className={styles.segment} role="tablist" aria-label={msg("에이전트 선택")}>
-            {MCP_APPS.map((a) => (
-              <button key={a.id} type="button" role="tab" aria-selected={a.id === appId} className={styles.segmentItem} onClick={() => setAppId(a.id)}>
-                <AgentIcon agent={a.id} size={16} decorative />
-                {a.label}
-              </button>
-            ))}
-          </div>
-          <ol className={styles.steps}>
-            {app.steps(url, locale).map((step, i) => (
-              <li key={i}>
-                <span className={styles.stepNo} aria-hidden="true">{i + 1}</span>
-                <div>
-                  <p>{msg(step.text)}</p>
-                  {step.command && <CopyBlock label={msg("{0} 연결 명령", app.label)} lines={[{ text: step.command, kind: "command" }]} />}
-                </div>
-              </li>
-            ))}
-          </ol>
+          <McpAppSteps apps={MCP_APPS} app={app} url={url} onSelect={setAppId} />
         </Block>
         <p className={styles.note}>
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

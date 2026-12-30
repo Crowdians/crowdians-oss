@@ -76,7 +76,7 @@ export function revision(title, markdown, parent_id = null, agent) {
   };
 }
 
-export function submission(document_id, revisions, legacyAgent) {
+export function submission(document_id, revisions, legacyAgent, { local = false } = {}) {
   const agent = revisions.at(-1).agent ?? legacyAgent;
   // Leave frozen legacy batches unchanged for idempotent retries.
   if (revisions.at(-1).agent) {
@@ -89,7 +89,11 @@ export function submission(document_id, revisions, legacyAgent) {
     document_id,
     base_head_id: revisions[0].parent_id,
     head_id: revisions.at(-1).id,
-    revisions,
+    // The web can change the parent's origin without changing its revision ID.
+    revisions: revisions.map(({ inheritedOrigin, ...item }) => {
+      if (inheritedOrigin && !local) delete item.origin_provider;
+      return item;
+    }),
   };
 }
 

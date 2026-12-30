@@ -1,0 +1,19 @@
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  width: var(--width);
+  margin: 20px auto 0;
+}
+
+.guide { min-height: 44px; }
+
+@media (width < 768px) {
+  .links {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 168px), 1fr));
+    max-width: 440px;
+  }
+  .links a:first-child { grid-column: 1 / -1; justify-self: stretch; }
+}

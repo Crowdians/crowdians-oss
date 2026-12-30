@@ -1,6 +1,6 @@
 .layout {
-  display:grid; align-items:start; grid-template-columns:208px minmax(0,664px) 216px; gap:56px;
-  max-width:1200px; width:calc(100% - 72px); margin:48px auto 84px;
+  display:grid; align-items:start; grid-template-columns:220px minmax(0,800px) 220px; gap:44px;
+  max-width:1328px; width:calc(100% - 72px); margin:48px auto 84px;
   h1 {font-size:36px;line-height:1.4;letter-spacing:-.035em}
   h2 {scroll-margin-top:76px; @media(width<768px){scroll-margin-top:72px}}
   .intro {color:var(--color-secondary);margin-top:12px; padding-bottom:28px; border-bottom:1px solid var(--color-border)}
@@ -8,10 +8,10 @@
   footer {display:grid; gap:6px; margin-top:48px; border-top:1px solid var(--color-border);padding-top:24px;font-size:18px}
   small {color:var(--color-secondary);font-size:14px}
   article pre {padding:14px 54px 14px 16px;line-height:22px;word-break:normal;}
-  article pre span {line-height:22px}
+  article pre span, article pre code {font-size:14px;line-height:24px;color:var(--color-text)}
   @media(width < 1100px){grid-template-columns:190px minmax(0,1fr);gap:36px}
   @media(width < 800px){
-    width:min(664px,100% - 36px);margin:18px auto 64px;grid-template-columns:minmax(0,1fr);
+    width:min(760px,100% - 36px);margin:18px auto 64px;grid-template-columns:minmax(0,1fr);
     h1 {font-size:29px}
   }
 }
@@ -19,10 +19,64 @@
   position:relative; padding-left:42px;
   >span {position:absolute;left:0;top:1px;border-radius:50%;background:var(--color-inset);width:28px;height:28px;font-size:14px;text-align:center}
   p {color:var(--color-secondary)}
-  a {display:inline-block;font-size:14px;margin-right:18px}
+  > p { margin-top: 6px; }
 }
 .row {
   display:grid;grid-template-columns:100px 1fr;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--color-border);
   color:var(--color-secondary);font-size:15px;
   b {color:var(--color-text)}
+}
+
+.layout .privacy {
+  padding: 16px 20px; border: 1px solid var(--color-border); border-left: 3px solid var(--color-ink);
+  border-radius: 8px; background: var(--color-inset); font-size: 14px; line-height: 1.6;
+  ul { margin-top: 10px; padding-left: 18px; color: var(--color-secondary); }
+  b { color: var(--color-text); margin-right: 6px; }
+}
+
+.role { display: block; font-size: 14px; color: var(--color-secondary); }
+.paths, .apps { display: grid; gap: 12px; margin-top: 16px; }
+.paths {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  > div {
+    display: flex; flex-direction: column; gap: 8px; padding: 20px;
+    border-radius: var(--radius-card); border: 1px solid var(--color-border);
+    background: var(--color-surface);
+  }
+  p { font-size: 14px; color: var(--color-secondary); line-height: 1.7; flex: 1; }
+  @media (width <= 620px) { grid-template-columns: 1fr; }
+}
+.layout .paths h2 { font-size: 18px; }
+.layout .step > a, .layout .paths a {
+  display: inline-flex; align-items: center; min-height: 38px; margin: 8px 8px 0 0;
+  padding: 6px 12px; border-radius: var(--radius-control); border: 1px solid var(--color-border);
+  background: var(--color-inset); font-size: 14px; text-decoration: none;
+  &:hover { background: var(--color-hover); border-color: var(--color-muted); }
+}
+.layout .apps {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  a {
+    display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px;
+    font-size: 14px; line-height: 1.5; text-decoration: none; padding: 14px;
+    border-radius: var(--radius-control); border: 1px solid var(--color-border);
+    &:hover { border-color: var(--color-muted); background: var(--color-hover); }
+  }
+  small { display: block; margin-top: 4px; font-size: 12px; font-weight: 400; }
+  @media (width < 1280px) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (width <= 620px) {
+    margin-left: -42px; gap: 8px;
+    a { grid-template-columns: 1fr auto; gap: 6px; padding: 10px; }
+    a > :first-child { grid-column: 1 / -1; }
+  }
+}
+.inlineContents {
+  display: none;
+  @media (width < 1100px) { display: block; }
+  border: 1px solid var(--color-border); border-radius: 10px; font-size: 14px;
+  summary { display: flex; justify-content: space-between; cursor: pointer; padding: 10px 14px; font-weight: 600; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  &[open] summary span { transform: rotate(180deg); }
+  nav { padding: 0 14px 10px; }
+  nav a { display: block; padding-block: 8px; color: var(--color-secondary); text-decoration: none; font-weight: 400; }
+  nav a:hover { text-decoration: underline; }
 }

@@ -37,7 +37,7 @@ export function ReviewSection({ submissions }: Props) {
           {submissions.slice(0, VISIBLE_ROWS).map((s) => (
             <li key={s.submissionId} className={list.row}>
               <Link href={`/repositories/${s.repositoryId}/inbox/${s.submissionId}`} className={list.link}>
-                <AuthorIcon agent={s.agent} mcpClient={s.mcpClient} />
+                <AuthorIcon {...s} />
                 <span className={list.text}>
                   <span className={list.title}>{s.title}</span>
                   <span className={list.meta}>

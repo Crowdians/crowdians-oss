@@ -13,12 +13,17 @@ from pydantic import (
     field_validator,
 )
 
-from crowdians_api.domain.records import MAX_REVISION_LINKS, Agent, DocumentType
+from crowdians_api.domain.records import (
+    MAX_REVISION_LINKS,
+    Agent,
+    DocumentType,
+    OriginProvider,
+)
 
 WebAgentFilter = Annotated[
-    Agent | Literal["mcp"] | None,
+    Agent | OriginProvider | Literal["mcp"] | None,
     Query(
-        description="웹 작성자 필터. 응답 agent가 unknown인 수정본 중 mcp는 MCP 클라이언트 이름이 있는 경우, unknown은 없는 경우만 조회합니다. 응답 agent 값은 그대로 유지됩니다."
+        description="웹 작성자 필터. 명시된 출처를 우선합니다. 응답 agent가 unknown인 수정본 중 mcp는 MCP 클라이언트 이름이 있는 경우, unknown은 없는 경우만 조회합니다. 응답 agent 값은 그대로 유지됩니다."
     ),
 ]
 
@@ -198,6 +203,7 @@ class DocumentInput(Payload):
 
 
 class RevisionInput(Payload):
+    origin_provider: OriginProvider | None = None
     agent: Agent | None = Field(
         default=None,
         description="수정본 작성자. 생략 시 제출 agent, 둘 다 없으면 unknown.",
@@ -245,6 +251,7 @@ class CLIBundle(Payload):
 
 
 class Review(Payload):
+    origin_provider: OriginProvider | None = None
     links: list[Link] | None = Field(default=None, max_length=MAX_REVISION_LINKS)
     commits: Commits[ReviewCommit] | None = Field(
         default=None,

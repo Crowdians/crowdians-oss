@@ -60,12 +60,12 @@ export function RepositoryPanel({ repositoryId, onAction }: { repositoryId: stri
             aria-current={slug === selected.slug ? "page" : undefined}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={icon} /></svg>
             {msg(label)}
-            {slug === "inbox" && !submissions.isError && inboxCandidateCount > 0 &&
+            {slug === "inbox" && !submissions.isLoadingError && inboxCandidateCount > 0 &&
               <span className={styles.badge}>{inboxCandidateCount}</span>}
           </Link>
         ))}
       </nav>
-      {submissions.isError && <QueryError title={msg("검토함을 불러오지 못했어요")} error={submissions.error} retry={() => submissions.refetch()} />}
+      {submissions.isLoadingError && <QueryError title={msg("검토함을 불러오지 못했어요")} error={submissions.error} retry={() => submissions.refetch()} />}
       <section className={styles.section} data-document-list>
         <header className={styles.caption}>
           <span className={styles.captionTitle}>
@@ -92,7 +92,7 @@ export function RepositoryPanel({ repositoryId, onAction }: { repositoryId: stri
                 <Link href={href} onMouseEnter={() => prefetch(doc.documentId)} onFocus={() => prefetch(doc.documentId)}
                   aria-current={active ? "page" : undefined} className={clsx(styles.doc, styles.document, active && styles.docActive)}>
                   <Image src={`/assets/icons/type-${doc.type}.svg`} alt="" width={16} height={16} />
-                  <span className={styles.detail}><span className={styles.docTitle}>{doc.title}</span><Author agent={doc.agent} source={doc.source} mcpClient={doc.mcpClient} /></span>
+                  <span className={styles.detail}><span className={styles.docTitle}>{doc.title}</span><Author {...doc} /></span>
                   {!active && recent.includes(doc.documentId) && <i role="img" aria-label={msg("방금 등록한 문서")} className={styles.recent} />}
                 </Link>
                 <DocumentPopover placement="right-start" label={msg("{0} 더보기", doc.title)} className={styles.more} trigger="⋯">

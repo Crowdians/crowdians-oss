@@ -26,6 +26,7 @@
   }
 }
 .success {
+  margin-bottom: var(--space-4);
   display: flex;
   gap: var(--space-3);
   padding: 14px 16px;
@@ -37,22 +38,3 @@
   strong { @include mixins.text(14); font-weight: 600; }
   small { @include mixins.text(12); font-weight: 400; color: var(--color-secondary); }
 }
-.moving {
-  @include mixins.text(14);
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin-block: var(--space-4) var(--space-6);
-  color: var(--color-secondary);
-  &::before {
-    content: "";
-    width: 14px;
-    height: 14px;
-    flex: none;
-    border: 2px solid currentColor;
-    border-right-color: transparent;
-    border-radius: 50%;
-    @media (prefers-reduced-motion: no-preference) { animation: spin 850ms linear infinite; }
-  }
-}
-@keyframes spin { to { transform: rotate(1turn); } }

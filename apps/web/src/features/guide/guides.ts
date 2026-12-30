@@ -3,7 +3,7 @@ import { projectDecisionsPrompt, webChatSummaryPrompt } from "./existing-project
 import type { Locale } from "@/i18n/locale";
 
 type Copy = Record<Locale, string>;
-type Link = { href: string; label: Copy };
+type Link = { href: string; label: Copy; app?: { icon: string; method: string } };
 type Block =
   | { kind: "p"; text: Copy }
   | { kind: "code"; text: Copy }
@@ -324,13 +324,13 @@ export const guides: Guide[] = [
           { kind: "step", number: 1, title: { ko: "사용할 앱을 고르세요", en: "Choose your app" },
             description: { ko: "모바일과 웹에서는 앱별 안내만 따라 하세요. PC에 파일로 먼저 보관하려면 로컬 설정을 선택하세요.", en: "On mobile or web, follow the instructions for your app. To save files on your computer first, choose local setup." },
             links: [
-              { href: "/docs/mcp#pickle", label: { ko: "피클", en: "Pickle" } },
-              { href: "/docs/mcp#muse", label: { ko: "뮤즈", en: "Muse" } },
-              { href: "/docs/mcp#claude", label: { ko: "Claude", en: "Claude" } },
-              { href: "/docs/mcp#codex", label: { ko: "Codex", en: "Codex" } },
-              { href: "/docs/mcp#antigravity", label: { ko: "Antigravity", en: "Antigravity" } },
-              { href: "/docs/mcp#grok", label: { ko: "Grok Bot / Cursor", en: "Grok Bot / Cursor" } },
-              { href: "/docs/mcp#desktop", label: { ko: "로컬 설정", en: "Local setup" } },
+              { href: "/docs/mcp#pickle", app: { icon: "pickle", method: "채팅 프롬프트" }, label: { ko: "피클", en: "Pickle" } },
+              { href: "/docs/mcp#muse", app: { icon: "muse", method: "채팅 프롬프트" }, label: { ko: "뮤즈", en: "Muse" } },
+              { href: "/docs/mcp#claude", app: { icon: "claude", method: "커스텀 커넥터" }, label: { ko: "Claude", en: "Claude" } },
+              { href: "/docs/mcp#codex", app: { icon: "codex", method: "터미널 명령" }, label: { ko: "Codex", en: "Codex" } },
+              { href: "/docs/mcp#antigravity", app: { icon: "antigravity", method: "JSON 설정" }, label: { ko: "Antigravity", en: "Antigravity" } },
+              { href: "/docs/mcp#grok", app: { icon: "cursor", method: "채팅 프롬프트" }, label: { ko: "Grok Bot / Cursor", en: "Grok Bot / Cursor" } },
+              { href: "/docs/mcp#desktop", app: { icon: "mcp", method: "터미널 명령" }, label: { ko: "로컬 설정", en: "Local setup" } },
             ] },
           { kind: "step", number: 2, title: { ko: "원격 연결에서 간편 기록을 켜세요", en: "Enable Quick record for remote connections" },
             description: { ko: "‘후보 제출’ 권한을 허용하고 간편 기록에 쓸 기본 저장소 한 곳을 고르세요. 결정과 이유를 이야기한 다음 “기록해줘”라고 하면 검토함에 후보가 도착해요.", en: "Allow Submit drafts and choose one default repository for Quick record. Discuss a decision and why you made it, then say “Record this” to send a draft to your inbox." },
@@ -370,6 +370,7 @@ export const guides: Guide[] = [
           { kind: "code", text: { ko: pickleSetupPrompt("{url}", "ko"), en: pickleSetupPrompt("{url}", "en") } },
           { kind: "p", text: { ko: "피클이 보낸 승인 링크를 열고 Crowdians 화면의 코드가 채팅에 표시된 코드와 같은지 확인하세요. 코드가 다르면 승인하지 마세요.", en: "Open the approval link from Pickle. Check that the code on Crowdians matches the one in chat. If they differ, do not approve." } },
           { kind: "p", text: { ko: "접근 범위와 ‘후보 제출’ 권한을 확인하고 승인하세요. 피클에서 “승인했어”라고 답해 연결을 마친 뒤 설정 → 연결에서 피클을 편집해 ‘간편 기록’과 기본 저장소를 선택하세요.", en: "Check repository access and Submit drafts, then approve. Tell Pickle “I approved it” to finish connecting. In Settings → Connections, edit Pickle and select Quick record and a default repository." } },
+          { kind: "link", link: { href: "/docs/mcp#quick-record", label: { ko: "연결 후 첫 기록 보내기", en: "Send your first draft after setup" } } },
         ],
       },
       {
@@ -381,6 +382,7 @@ export const guides: Guide[] = [
           { kind: "p", text: { ko: "Crowdians 카드에서 ‘연결’ → ‘계속’을 누르세요. 클라이언트 ID를 물으면 crowdians-muse를 입력하고 ‘추가’를 누르세요. 앱에서 승인 창이 열리지 않으면 뮤즈 웹에서 같은 채팅의 연결 카드를 여세요.", en: "On the Crowdians card, choose Connect → Continue. If prompted, enter crowdians-muse as the client ID and choose Add. If the approval window does not open in the app, open the card in the same chat on Muse web." } },
           { kind: "p", text: { ko: "Crowdians에서 접근 범위와 ‘후보 제출’ 권한을 확인하고 승인하세요. 연결을 마친 뒤 설정 → 연결에서 뮤즈를 편집해 ‘간편 기록’과 기본 저장소를 선택하세요.", en: "Check repository access and Submit drafts in Crowdians, then approve. After connecting, edit Muse in Settings → Connections and select Quick record and a default repository." } },
           { kind: "p", text: { ko: "뮤즈가 정보 공유를 요청하면 대상이 Crowdians 도메인인지 확인하세요. 매번 확인하지 않으려면 ‘한 번만 허용’ 옆의 화살표에서 ‘이 사이트 항상 허용’을 선택하세요. 표시된 도메인과 모든 하위 도메인에 적용돼요.", en: "When Muse asks to share information, verify the Crowdians domain. To skip repeated prompts, use the arrow next to Allow once and choose Always allow this site. This covers the displayed domain and all its subdomains." } },
+          { kind: "link", link: { href: "/docs/mcp#quick-record", label: { ko: "연결 후 첫 기록 보내기", en: "Send your first draft after setup" } } },
         ],
       },
       {
@@ -417,8 +419,9 @@ export const guides: Guide[] = [
         id: "codex",
         heading: { ko: "Codex", en: "Codex" },
         blocks: [
-          { kind: "p", text: { ko: "터미널에서 원격 서버를 등록하세요. 브라우저에서 OAuth 승인을 완료하세요.", en: "Register the remote server in your terminal and finish OAuth authorization in your browser." } },
+          { kind: "p", text: { ko: "터미널에서 아래 명령을 실행한 뒤 브라우저에서 승인하세요. 로그인 창이 열리지 않으면 codex mcp login crowdians를 실행하세요.", en: "Run the command below and authorize in your browser. If sign-in does not open, run codex mcp login crowdians." } },
           { kind: "code", text: { ko: "codex mcp add crowdians --url {url}", en: "codex mcp add crowdians --url {url}" } },
+          { kind: "link", link: { href: "/docs/mcp#quick-record", label: { ko: "연결 후 첫 기록 보내기", en: "Send your first draft after setup" } } },
         ],
       },
       {
@@ -427,6 +430,7 @@ export const guides: Guide[] = [
         blocks: [
           { kind: "p", text: { ko: "MCP Store에서 Manage MCP Servers를 선택하고 View raw config로 mcp_config.json을 여세요. 기존 mcpServers 안에 아래 항목만 추가한 뒤 서버 목록을 새로고침하고 OAuth 승인을 진행하세요.", en: "In the MCP Store, choose Manage MCP Servers and open mcp_config.json with View raw config. Add this entry inside your existing mcpServers object, refresh the list and authorize via OAuth." } },
           { kind: "code", text: { ko: "\"crowdians\": {\n  \"serverUrl\": \"{url}\"\n}", en: "\"crowdians\": {\n  \"serverUrl\": \"{url}\"\n}" } },
+          { kind: "link", link: { href: "/docs/mcp#quick-record", label: { ko: "연결 후 첫 기록 보내기", en: "Send your first draft after setup" } } },
         ],
       },
       {
@@ -455,6 +459,14 @@ export const guides: Guide[] = [
         blocks: [
           { kind: "p", text: { ko: "설정 → 연결에서 앱의 접근 범위와 기록 방식을 편집할 수 있어요. 접근을 중단하려면 연결 해제를 선택하세요.", en: "Edit repository access and recording mode in Settings → Connections. To stop access, select Disconnect." } },
           { kind: "link", link: { href: "/docs/privacy", label: { ko: "개인정보와 권한", en: "Privacy and access" } } },
+        ],
+      },
+      {
+        id: "directory",
+        heading: { ko: "MCP 디렉터리", en: "MCP directory" },
+        blocks: [
+          { kind: "p", text: { ko: "Crowdians 원격 MCP 서버의 실시간 연결 상태와 제공 도구 목록은 Glama 커넥터 디렉터리에서도 확인할 수 있어요.", en: "You can also inspect Crowdians remote MCP server status and available tools on the Glama connector directory." } },
+          { kind: "link", link: { href: "https://glama.ai/mcp/connectors/com.crowdians/mcp", label: { ko: "Glama에서 Crowdians MCP 보기", en: "View Crowdians MCP on Glama" } } },
         ],
       },
     ],

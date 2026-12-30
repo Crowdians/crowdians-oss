@@ -2,7 +2,7 @@ from uuid import UUID
 
 from sqlalchemy import func, or_, select, tuple_
 
-from crowdians_api.domain.records import Agent
+from crowdians_api.domain.records import Agent, OriginProvider
 from crowdians_api.infrastructure.persistence.models import (
     Document,
     Repository,
@@ -13,22 +13,28 @@ from .workspace import Missing, owned_repository
 
 
 def author_key(entry):
+    if entry.get("origin_provider"):
+        return entry["origin_provider"]
     if entry["agent"] == Agent.UNKNOWN and entry["mcp_client_name"]:
         return "mcp"
     return entry["agent"]
 
 
 def author_condition(agent, *, split_mcp=True):
+    author = func.coalesce(Revision.origin_provider, Revision.agent)
     if agent not in (Agent.UNKNOWN, "mcp"):
-        return Revision.agent == agent
+        return author == agent
     unknown = or_(
         Revision.agent.is_(None),
         Revision.agent.not_in([a.value for a in Agent if a != Agent.UNKNOWN]),
     )
+    fallback = Revision.origin_provider.is_(None) & unknown
     if not split_mcp:
-        return unknown
+        return (Revision.origin_provider == OriginProvider.UNKNOWN) | fallback
     named = func.coalesce(Revision.mcp_client_name, "") != ""
-    return unknown & (named if agent == "mcp" else ~named)
+    if agent == "mcp":
+        return fallback & named
+    return (Revision.origin_provider == OriginProvider.UNKNOWN) | (fallback & ~named)
 
 
 async def visible_links(db, owner_id, rows):
@@ -82,6 +88,7 @@ async def document_list(
             Revision.title,
             Revision.final_type,
             Revision.agent,
+            Revision.origin_provider,
             Revision.submission_source,
             Revision.mcp_app_key,
             Revision.mcp_client_name,
@@ -136,6 +143,7 @@ async def document_list(
                 title=r.title,
                 type=r.final_type,
                 agent=Agent.stored(r.agent),
+                origin_provider=r.origin_provider,
                 source=r.submission_source,
                 mcp_app_key=r.mcp_app_key,
                 mcp_client_name=r.mcp_client_name,

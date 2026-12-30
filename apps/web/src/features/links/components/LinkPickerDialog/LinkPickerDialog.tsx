@@ -51,7 +51,7 @@ function PickerBody({ contextTitle, excludeIds, fixedTarget, onClose, onPick }: 
   const revisions = useRevisionOptions(target?.documentId);
 
   const options: SelectOption[] = [
-    ...(revisions.data ?? []).map((r, index) => ({ value: r.revisionId, label: msg("수정본 {0}{1} · {2}", r.number, index === 0 ? msg("(최신)") : "", formatDate(r.registeredAt, lang)) + " · " + authorLabel(r.agent, msg, r.mcpClient, r.source) })),
+    ...(revisions.data ?? []).map((r, index) => ({ value: r.revisionId, label: msg("수정본 {0}{1} · {2}", r.number, index === 0 ? msg("(최신)") : "", formatDate(r.registeredAt, lang)) + " · " + authorLabel(r.originProvider ?? r.agent, msg, r.originProvider ? null : r.mcpClient, r.source) })),
     { value: UNKNOWN_REVISION, label: msg("미확인") },
   ];
   // 처음에는 최신 수정본을 고른다(고르지 않았고 수정 모드면 기존 선택을 유지).

@@ -5,6 +5,8 @@ import os
 
 import httpx
 
+from crowdians_api.domain.plans import DOCUMENT_MILESTONES
+
 PROJECT = "https://us.posthog.com/api/projects/536052/"
 NAME = "Crowdians MVP 06 · 개인 구독 실험"
 DESCRIPTION = (
@@ -123,14 +125,14 @@ def definitions():
         tile(
             "전체 · 보유 문서 수별 계정",
             "계정이 소유한 저장소를 합산합니다. 각 선은 누적 기준이므로 서로 더하지 않습니다.",
-            *(total(f"accounts_{n}_docs", f"{n}개 이상") for n in (10, 30, 50, 100)),
-            total("accounts_over_100_docs", "100개 초과"),
+            *(total(f"accounts_{n}_docs", f"{n}개 이상") for n in DOCUMENT_MILESTONES),
+            total("accounts_over_300_docs", "300개 초과"),
         ),
         tile(
-            "전체 · 문서 100개 초과 후 지속 등록",
-            "가입 30일 이상이고 현재 문서가 100개를 초과하는 계정 중 최근 30일간 101번째 이후 문서를 한국 시간 기준 두 주 이상 등록한 계정 수입니다. 결제 갱신과 구분합니다.",
-            total("accounts_over_100_mature", "가입 30일 이상 · 100개 초과"),
-            total("accounts_over_100_recurring", "초과 후 두 주 이상 등록"),
+            "전체 · 문서 300개 초과 후 지속 등록",
+            "가입 30일 이상이고 현재 문서가 300개를 초과하는 계정 중 최근 30일간 301번째 이후 문서를 한국 시간 기준 두 주 이상 등록한 계정 수입니다. 결제 갱신과 구분합니다.",
+            total("accounts_over_300_mature", "가입 30일 이상 · 300개 초과"),
+            total("accounts_over_300_recurring", "초과 후 두 주 이상 등록"),
         ),
         tile(
             "전체와 동의 회원 · 직전 4개 이상 이력 보유",
@@ -194,8 +196,8 @@ def definitions():
         ),
         tile(
             "동의 회원 · 무료 한도를 초과한 신규 등록",
-            "등록은 계속 허용합니다. 예를 들어 98개에서 5개를 추가하면 3개입니다.",
-            count("document_limit_simulated", "100개 초과분"),
+            "등록은 계속 허용합니다. 예를 들어 298개에서 5개를 추가하면 3개입니다.",
+            count("document_limit_simulated", "300개 초과분"),
         ),
         tile(
             "동의 회원 · 예전 기록 열람",

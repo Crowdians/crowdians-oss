@@ -1,6 +1,6 @@
 @use "mixins";
 
-.root { display: flex; flex-direction: column; gap: 8px; width: 268px; flex: none; position: sticky; top: 24px; align-self: flex-start; }
+.root { display: flex; flex-direction: column; gap: 8px; width: 248px; flex: none; position: sticky; top: 24px; align-self: flex-start; }
 .title { @include mixins.text(14); font-weight: 600; color: var(--color-text); }
 .list { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .item { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border: 1px solid transparent; border-radius: 8px; &:hover { background: var(--color-hover); } &:focus-visible { @include mixins.focus-ring; } }

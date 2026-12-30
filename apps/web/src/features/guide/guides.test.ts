@@ -86,9 +86,13 @@ describe("public guides", () => {
     const section = findGuide(["cli"])!.sections.find(s => s.id === "existing-project")!;
     const prompts = section.blocks.filter(b => b.kind === "code").map(b => b.text[locale]);
     expect(prompts).toHaveLength(2);
-    expect(prompts[0]).toContain(locale === "ko" ? "최대 6개" : "up to 6");
+    expect(prompts[0]).not.toMatch(/최대 6개|up to 6/);
+    expect(prompts[0]).toContain("crowdians submit");
+    expect(prompts[0]).toContain(locale === "ko" ? "원본 파일 경로" : "original file path");
     expect(prompts[0]).toContain(locale === "ko" ? "로컬 후보" : "local Crowdians drafts");
-    expect(prompts[1]).toContain(locale === "ko" ? "최종 확정" : "finalized");
+    expect(prompts[0]).toContain("--link");
+    expect(prompts[0]).toContain(locale === "ko" ? "문제·질문·근거·제안·결정·결과" : "problems, questions, evidence, proposals, decisions and results");
+    expect(prompts[1]).toContain(locale === "ko" ? "문제·질문·근거·제안·결정·결과" : "problems, questions, evidence, proposals, decisions and results");
     expect(prompts[1]).toContain(locale === "ko" ? "이유" : "reasons");
   });
 
@@ -113,6 +117,17 @@ describe("public guides", () => {
           }
         }
       }
+    }
+  });
+
+  it("links the MCP guide to the Glama connector listing in both locales", () => {
+    const directory = findGuide(["mcp"])!.sections.find(section => section.id === "directory")!;
+    const link = directory.blocks.find(block => block.kind === "link");
+    expect(link?.kind).toBe("link");
+    if (link?.kind === "link") {
+      expect(link.link.href).toBe("https://glama.ai/mcp/connectors/com.crowdians/mcp");
+      expect(link.link.label.ko.trim()).toBeTruthy();
+      expect(link.link.label.en.trim()).toBeTruthy();
     }
   });
 });

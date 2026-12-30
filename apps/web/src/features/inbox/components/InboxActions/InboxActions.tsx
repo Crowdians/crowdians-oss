@@ -19,7 +19,14 @@ export function InboxEmptyState({ repositoryId }: { repositoryId?: string }) {
     : t(disconnected ? messages.inbox.emptyConnectDescription : messages.inbox.emptyDescription);
   const empty = <EmptyState title={t(messages.inbox.emptyTitle)} description={description} />;
   // 방금 인증한 CLI가 있으면 프로젝트 연결이 남아 있으므로 진행 상황을 유지한다.
-  if (!client && !connections.isError && !disconnected) return empty;
+  if (!client && !connections.isError && !disconnected) return <>
+    {empty}
+    {connections.isSuccess && <section className={styles.local}>
+      <h3>{t("로컬에 저장한 후보가 보이지 않나요?")}</h3>
+      <p>{t("crowdians save는 후보를 내 기기에만 저장해요.")}</p>
+      <p>{t("프로젝트 폴더에서 crowdians submit을 실행하면 검토함에 표시돼요.")}</p>
+    </section>}
+  </>;
   return (
     <div className={styles.setup}>
       {empty}

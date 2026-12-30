@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Button } from "@/components/ui/Button/Button";
 import { useLocale } from "@/i18n/LocaleProvider";
 import { usePromptCopy } from "./use-prompt-copy";
@@ -15,6 +16,7 @@ type Props = {
 export function PromptCopyButton({ label, actionLabel, prompt, hint, onCopy }: Props) {
   const { t } = useLocale();
   const { status, copy } = usePromptCopy();
+  const [expanded, setExpanded] = useState(false);
   const copied = status === "copied";
   return (
     <div className={styles.root}>
@@ -31,8 +33,11 @@ export function PromptCopyButton({ label, actionLabel, prompt, hint, onCopy }: P
       </Button>
       {status === "manual" && <>
         <p role="status" className={styles.blocked}>{t("브라우저에서 자동 복사를 차단했어요. 아래 프롬프트를 선택해 복사한 뒤 사용 중인 에이전트에 붙여넣으세요.")}</p>
-        <code tabIndex={0} onCopy={onCopy}>{prompt}</code>
       </>}
+      {status !== "manual" && <button type="button" className={styles.toggle} aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+        {t(expanded ? "전체 프롬프트 접기" : "전체 프롬프트 보기")} <span aria-hidden="true">{expanded ? "▴" : "▾"}</span>
+      </button>}
+      {(expanded || status === "manual") && <code tabIndex={0} onCopy={onCopy}>{prompt}</code>}
       {hint && <p>{hint}</p>}
     </div>
   );

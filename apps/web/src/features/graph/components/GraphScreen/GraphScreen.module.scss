@@ -19,3 +19,9 @@
   .stats { flex-direction: column; }
   .empty { padding: 60px 16px; overflow: auto; }
 }
+
+.labels {
+  display: flex; align-items: center; gap: 6px; padding: 8px; background: var(--color-surface);
+  border-radius: 6px; @include mixins.text(12); cursor: pointer;
+  input { accent-color: var(--color-ink); }
+}

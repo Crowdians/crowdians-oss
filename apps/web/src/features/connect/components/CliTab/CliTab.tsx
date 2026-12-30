@@ -32,11 +32,10 @@ export function CliTab({ repositoryId }: { repositoryId: string }) {
           title={msg("인증된 CLI")}
           clients={clients}
           variant="cli"
-          footerText={msg("다른 기기에서 인증하면 여기에 보여요")}
         />
       )}
       {newCli.client && <CliSteps repository client={newCli.client} terminal={newCli.terminal} />}
-      <TabSection step={1} title={msg("연결하기")} description={msg("터미널에서 프로젝트에 CLI를 연결하면 작업 기록을 보내고 저장된 문서를 불러와요.")}>
+      <TabSection step={1} title={msg("연결하기")} description={msg("프로젝트 폴더를 이 저장소에 연결해 작업 기록을 보내고 문서를 불러와요.")}>
         <div>
           <CliSetupPrompt repositoryId={repository?.id ?? repositoryId} repositoryName={repository?.name}
             onStart={newCli.start} authenticated={!!newCli.client} />

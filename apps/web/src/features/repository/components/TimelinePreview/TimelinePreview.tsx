@@ -42,7 +42,7 @@ export function TimelinePreview({ events, repositoryId }: { events: TimelineEven
                 <Link href={`/documents/${event.documentId}?revision=${event.revisionId}`} className={styles.link}>
                   <span className={styles.title}>{event.title}</span>
                   <span className={styles.meta}>
-                    <Author agent={event.agent} source={event.source} mcpClient={event.mcpClient} />
+                    <Author {...event} />
                     <span className={styles.chip}>{msg(DOCUMENT_TYPE_LABEL[event.type])}</span>
                     <time dateTime={event.occurredAt}>{formatTimelineDate(event.occurredAt, undefined, lang)}</time>
                   </span>

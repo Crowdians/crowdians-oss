@@ -48,3 +48,21 @@
     .copy { padding-right: 10px; svg { width: 17px; height: 17px; } }
   }
 }
+
+.header {
+  display: flex; align-items: center; gap: 8px; min-height: 38px; padding: 0 48px 0 16px;
+  color: var(--color-secondary); @include mixins.text(12); font-weight: 600;
+}
+.root[data-guide] .copy { width: 32px; height: 32px; right: 6px; }
+.root[data-guide] .code { padding: 14px 16px; }
+.root[data-guide="terminal"] {
+  .header { border-bottom: 1px solid var(--color-border); font-family: var(--font-mono); }
+  .code { font: 400 14px/1.6 var(--font-mono); }
+  .command::before { content: "$ "; color: var(--color-muted); }
+}
+.root[data-guide="ai"] {
+  background: color-mix(in srgb, var(--color-ink) 4%, var(--color-surface));
+  border-left: 3px solid var(--color-ink);
+  .code { padding-top: 2px; background: none; font: 400 14px/1.6 var(--font-sans); }
+  .command { font: inherit; }
+}

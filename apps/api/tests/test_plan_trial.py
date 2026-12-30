@@ -112,7 +112,7 @@ def test_notice_is_optional_independent_private_and_reversible(app, postgres_url
     uid = login(client)
     drain(queue)
     assert client.get(NOTICE).json() == dict(
-        masked_email=None, document_count=0, document_limit=100, history_limit=3
+        masked_email=None, document_count=0, document_limit=300, history_limit=3
     )
     for change in [
         {"email": "bad"},
@@ -324,7 +324,7 @@ def test_batch_crossing_is_observed_without_enforcing_a_cap(app, postgres_url):
     async def seed(db, _):
         member = await db.get(User, uid)
         member.created_at = datetime.now(UTC) - timedelta(days=50)
-        docs = [Document(repository_id=UUID(other)) for _ in range(98)]
+        docs = [Document(repository_id=UUID(other)) for _ in range(298)]
         db.add_all(docs)
         await db.flush()
         now = datetime.now(UTC) - timedelta(days=40)
@@ -382,14 +382,14 @@ def test_batch_crossing_is_observed_without_enforcing_a_cap(app, postgres_url):
         )
         assert updated.status_code == 200
         versions[document] = int(updated.headers["etag"].strip('"'))
-    assert client.get(NOTICE).json()["document_count"] == 98
+    assert client.get(NOTICE).json()["document_count"] == 298
     drain(queue)
     result = client.post(
         API + "/registrations", json={"versions": versions, "submission_id": submission}
     )
     assert result.json()["new_documents"] == 5
-    assert client.get(NOTICE).json()["document_count"] == 103
-    assert client.get(API + "/home").json()["documents"] == {"count": 103, "limit": 100}
+    assert client.get(NOTICE).json()["document_count"] == 303
+    assert client.get(API + "/home").json()["documents"] == {"count": 303, "limit": 300}
     queued = {item[2]: item for item in drain(queue)}
     assert queued["document_registered"][3]["count"] == 5
     assert (
@@ -404,33 +404,33 @@ def test_batch_crossing_is_observed_without_enforcing_a_cap(app, postgres_url):
             call.args[0]: call.kwargs["properties"]
             for call in sender.capture.call_args_list
         }
-        assert items["document_milestone"]["milestone"] == "100"
+        assert items["document_milestone"]["milestone"] == "300"
         assert items["document_limit_simulated"]["count"] == 3
         assert items["document_registered"]["mode"] == "batch"
         totals = await snapshot(engine)
-        assert totals["accounts_over_100_docs"] == totals["accounts_100_docs"] == 1
-        assert totals["accounts_over_100_mature"] == 1
-        assert totals["accounts_over_100_recurring"] == 0
+        assert totals["accounts_over_300_docs"] == totals["accounts_300_docs"] == 1
+        assert totals["accounts_over_300_mature"] == 1
+        assert totals["accounts_over_300_recurring"] == 0
         # Three of the five were registered the preceding week. Only the last
-        # of those three is beyond #100, so there are now two post-limit weeks.
+        # of those three is beyond #300, so there are now two post-limit weeks.
         await db.execute(
             update(Revision)
             .where(Revision.document_id.in_([UUID(key) for key in list(versions)[:3]]))
             .values(registered_at=datetime.now(UTC) - timedelta(days=10))
         )
         await db.commit()
-        assert (await snapshot(engine))["accounts_over_100_recurring"] == 1
+        assert (await snapshot(engine))["accounts_over_300_recurring"] == 1
         public = await snapshot(engine, {uid})
         assert (
-            public["accounts_over_100_recurring"]
-            == public["accounts_over_100_mature"]
+            public["accounts_over_300_recurring"]
+            == public["accounts_over_300_mature"]
             == 0
         )
         assert public["accounts"] == totals["accounts"] - 1
         assert public["analytics_accounts"] == totals["analytics_accounts"] - 1
-        assert public["documents"] == totals["documents"] - 103
+        assert public["documents"] == totals["documents"] - 303
         assert public["stored_bytes"] < totals["stored_bytes"]
-        assert totals["stored_bytes"] >= 103_000
+        assert totals["stored_bytes"] >= 303_000
         assert await db.scalar(select(Document.id).where(Document.id == UUID(document)))
 
     run_db(postgres_url, check_totals)
@@ -444,10 +444,10 @@ def test_batch_crossing_is_observed_without_enforcing_a_cap(app, postgres_url):
     undo = API + "/registrations/" + result.json()["registration_id"] + "/undo"
     assert client.post(undo).status_code == 204
     assert queue.get_nowait()[2] == "registration_undone"
-    assert client.get(NOTICE).json()["document_count"] == 98
+    assert client.get(NOTICE).json()["document_count"] == 298
     assert client.delete(API + "/repositories/" + other).status_code == 204
     assert client.get(NOTICE).json()["document_count"] == 0
-    assert client.get(API + "/home").json()["documents"] == {"count": 0, "limit": 100}
+    assert client.get(API + "/home").json()["documents"] == {"count": 0, "limit": 300}
 
 
 def test_only_links_to_preexisting_documents_and_new_overflow_count():
@@ -458,8 +458,8 @@ def test_only_links_to_preexisting_documents_and_new_overflow_count():
         "7_29d",
         "30d_plus",
     ]
-    assert crossed_milestones(100, 100) == [10, 30, 50, 100]
-    assert over_limit_count(100, 2) == 0 and over_limit_count(104, 1) == 1
+    assert crossed_milestones(300, 300) == [10, 30, 50, 300]
+    assert over_limit_count(300, 2) == 0 and over_limit_count(304, 1) == 1
     queue = asyncio.Queue()
 
     db = SimpleNamespace(info={"analytics": queue})

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 import Link from "next/link";
-import { Author } from "@/components/ui/Author/Author";
+import { Author, RecordingTool } from "@/components/ui/Author/Author";
 import { Button } from "@/components/ui/Button/Button";
 import { DocTypeBadge } from "@/components/ui/DocTypeBadge/DocTypeBadge";
 import { QueryError } from "@/components/ui/QueryError/QueryError";
@@ -44,8 +44,8 @@ function History({ doc, info, onDelete, deleting, dirty }: { doc: DocumentDetail
     <dl className={styles.details}>
       <dt>{t("유형")}</dt><dd><DocTypeBadge type={doc.type} /></dd>
       {first && first.revisionId !== doc.revisionId && <><dt>{t("최초 작성자")}</dt>
-        <dd><Author agent={first.agent} source={first.source} mcpClient={first.mcpClient} /></dd></>}
-      <dt>{t(first?.revisionId === doc.revisionId ? "작성자" : "수정본 작성자")}</dt><dd><Author agent={doc.agent} source={doc.source} mcpClient={doc.mcpClient} /></dd>
+        <dd><Author {...first} /><RecordingTool {...first} /></dd></>}
+      <dt>{t(first?.revisionId === doc.revisionId ? "작성자" : "수정본 작성자")}</dt><dd><Author {...doc} /><RecordingTool {...doc} /></dd>
       {channel && <><dt>{t("제출 경로")}</dt><dd>{channel}</dd></>}
       <dt>{t("공개 범위")}</dt><dd>{t(doc.visibility === "private" ? "비공개" : "공개")}</dd>
       {first && <><dt>{t("최초 등록")}</dt><dd>{new Date(first.registeredAt).toLocaleDateString(locale)}</dd></>}
@@ -68,7 +68,7 @@ function History({ doc, info, onDelete, deleting, dirty }: { doc: DocumentDetail
     aria-current={r.revisionId === doc.revisionId ? "page" : undefined}
     href={"/documents/" + doc.documentId + (i ? "?revision=" + r.revisionId : "")}>
     <strong>{t("수정본 {0}", r.number)} {i === 0 && t("최신본")}</strong>
-    <span><Author agent={r.agent} source={r.source} mcpClient={r.mcpClient} /> · {formatRelativeTime(r.registeredAt, undefined, locale)}</span>
+    <span><Author {...r} /> · {formatRelativeTime(r.registeredAt, undefined, locale)}</span>
   </Link>);
 }
 

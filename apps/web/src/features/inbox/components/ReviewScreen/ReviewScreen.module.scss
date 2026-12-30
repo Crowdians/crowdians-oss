@@ -1,16 +1,16 @@
 @use "mixins";
 
-.page { display: flex; align-items: flex-start; gap: 32px; padding: 24px 48px 32px; }
-.main { flex: 1; min-width: 0; max-width: 740px; display: flex; flex-direction: column; gap: 20px; }
+.page { display: flex; align-items: flex-start; gap: 24px; padding: 24px 28px 32px; }
+.main { flex: 1; min-width: 0; max-width: 960px; display: flex; flex-direction: column; gap: 20px; }
 .main[aria-busy="true"] > * { opacity: 0.6; }
 .heading { display: flex; flex-direction: column; gap: 4px; }
 .title { @include mixins.text(24); font-weight: 700; color: var(--color-text); }
 .meta { margin: 0; @include mixins.text(12); font-weight: 400; color: var(--color-muted); }
-@media (max-width: 1200px) { .page { flex-direction: column; padding-inline: 24px; } }
+@media (max-width: 960px) { .page { flex-direction: column; padding-inline: 24px; } }
 .headingRow { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
 .title { overflow-wrap: anywhere; }
 .headingRow .toggle { display: none; }
-@media (max-width: 1200px) { .main { width: 100%; } }
+@media (max-width: 960px) { .main { width: 100%; } .page > aside { order: -1; width: 100%; } }
 @media (width < 768px) {
   .page { padding: 16px; gap: 16px; align-items: stretch; }
   .main { display: contents; }
@@ -22,8 +22,8 @@
 }
 .summary { display: flex; align-items: flex-start; gap: 12px; justify-content: space-between; }
 .info { min-width: 0; flex: 1; display: grid; gap: 4px; }
-.batch { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
-.batch button { min-width: 168px; }
+.batch { display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
+.batch button { width: 100%; white-space: normal; height: auto; min-height: 36px; }
 .hint { font-size: 12px; color: var(--color-muted); }
 .notice {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
@@ -37,4 +37,4 @@
   .batch [role="tooltip"] { display: none; }
 }
 
-@media (width < 768px) { .summary .batch { display: none; } .headingRow .toggle { min-height: 44px; } }
+@media (width < 768px) { .page .batch { display: none; } .headingRow .toggle { min-height: 44px; } }

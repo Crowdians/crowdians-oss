@@ -16,6 +16,20 @@ test("bundle size includes UTF-8 bytes and never splits over-limit submissions",
   assert.throws(() => prepareBundle(state, Array.from({length:11}, () => randomUUID())), /1 to 10 distinct unsent drafts/);
 });
 
+test("batch omits inherited providers while retaining explicit choices and local history", () => {
+  const id = randomUUID();
+  const first = { ...revision("A", "first"), origin_provider: "chatgpt" };
+  const edit = { ...revision("A", "second", first.id), origin_provider: "chatgpt", inheritedOrigin: true };
+  const explicit = { ...revision("A", "third", edit.id), origin_provider: "gemini" };
+  const state = { drafts: { [id]: { revisions: [first, edit, explicit] } }, deleted: {} };
+  const { revisions } = prepareBundle(state, [id], () => {}).candidates[0];
+  assert.equal(revisions[0].origin_provider, "chatgpt");
+  assert.ok(!("origin_provider" in revisions[1]));
+  assert.ok(!("inheritedOrigin" in revisions[1]));
+  assert.equal(revisions[2].origin_provider, "gemini");
+  assert.equal(edit.origin_provider, "chatgpt");
+});
+
 test("legacy drafts blocked by local checks stay editable before a batch is frozen", () => {
   const id = randomUUID();
   const item = revision("Title", "Body");
@@ -62,6 +76,8 @@ test("linked drafts require confirmation, preserve immutable retry and archive a
     globalThis.fetch=async(url,req)=>{
       const body=JSON.parse(req.body);
       if(!url.endsWith("/submissions/cli-batch") || body.submission_id!==req.headers["Idempotency-Key"]) throw Error();
+      const source = body.candidates.find(c => c.revisions[0].title === "B");
+      if(source?.revisions[0].origin_provider !== "chatgpt" || source.revisions[0].agent !== "codex") throw Error();
       if(!existsSync("receipt")) {
         writeFileSync("receipt",req.body);
         return new Response(null,{status:503});
@@ -83,7 +99,12 @@ test("linked drafts require confirmation, preserve immutable retry and archive a
   env.OWNER=randomUUID();
   run(["submit",a,"--yes"],"",/account that linked this project/);
   delete env.OWNER;
-  const b=run(["save","B","--link",a.slice(0,8)],"second").id;
+  env.CROWDIANS_AGENT = "codex";
+  run(["save","--provider","invalid","B"],"second",/Invalid --provider/);
+  const saved = run(["save","--provider","chatgpt","B","--link",a.slice(0,8)],"second");
+  assert.equal(saved.unsent, 2);
+  const b = saved.id;
+  assert.equal(run(["show",b]).revisions[0].origin_provider,"chatgpt");
   assert.equal(run(["show",b]).revisions[0].links[0].target_document_id,a);
   run(["submit","--all"],"",/--yes/);
   run(["submit",b,"--yes"],"",/Include the linked unsent drafts/);

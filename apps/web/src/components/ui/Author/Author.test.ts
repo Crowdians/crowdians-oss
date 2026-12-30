@@ -2,7 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it, vi } from "vitest";
 import { readAuthor, type AuthorDto } from "@/lib/authorship";
-import { Author } from "./Author";
+import { Author, RecordingTool } from "./Author";
 
 vi.mock("@/i18n/LocaleProvider", async () => {
   const { translator } = await import("@/i18n/messages");
@@ -33,4 +33,13 @@ it("Codex 로고와 MCP 검증 경고를 독립적으로 표시한다", () => {
     expect(html.includes("미확인 앱")).toBe(!verified);
   }
   expect(render({ agent: "codex", source: "cli" })).toContain("codex-color.svg");
+});
+
+it("shows the explicit origin and only names a different tool in details", () => {
+  const dto = { agent: "codex", origin_provider: "chatgpt" } as const;
+  expect(render(dto)).toContain("ChatGPT");
+  expect(render(dto)).toContain("openai.svg");
+  expect(render(dto)).not.toContain("Codex");
+  expect(renderToStaticMarkup(createElement(RecordingTool, readAuthor(dto)))).toContain("기록 도구: Codex");
+  expect(renderToStaticMarkup(createElement(RecordingTool, { agent: "codex", originProvider: "codex" }))).toBe("");
 });

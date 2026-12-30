@@ -32,6 +32,7 @@ it.each([
   expect(html).toContain("검토할 기록이 없어요");
   expect(html).toContain("에이전트가 새 기록을 보내면 여기에 모여요.");
   expect(html).not.toMatch(/연결|Prompt|CLI 시작하기/);
+  expect(html).toMatch(/crowdians save.*crowdians submit/);
 });
 
 it.each([
@@ -60,7 +61,7 @@ it("keeps newly authorized CLI progress without repeating the connection prompt"
   connections.mockReturnValue(result(cli));
   newCli.mockReturnValue({ client: cli });
   const html = render("repo");
-  expect(html).toMatch(/진행 상황.*AI가 이어서 프로젝트를 연결해요.*Prompt repo/);
+  expect(html).toMatch(/진행 상황.*프로젝트 폴더 연결 확인.*Prompt repo/);
   expect(html).not.toMatch(/에이전트를 연결하고|에이전트가 새 기록을 보내면/);
 });
 

@@ -30,12 +30,12 @@ export function RecentDocuments({ documents, repositoryId }: { documents: Docume
         <ul className={list.list}>
           {documents.slice(0, VISIBLE_ROWS).map((d) => (
             <li key={d.documentId} className={list.row}>
-              <Link href={`/documents/${d.documentId}`} className={list.link}>
+              <Link href={`/documents/${d.documentId}`} className={`${list.link} ${styles.document}`}>
                 <DocTypeBadge type={d.type} />
                 <span className={list.text}>
-                  <span className={list.title}>{d.title}</span>
+                  <span className={`${list.title} ${styles.documentTitle}`}>{d.title}</span>
                   <span className={list.meta}>
-                    <Author agent={d.agent} source={d.source} mcpClient={d.mcpClient} /><i className={list.dot} />
+                    <Author {...d} /><i className={list.dot} />
                     <span>{msg("링크")} {msg("{0}개", d.linkCount)}</span>
                   </span>
                 </span>
@@ -63,11 +63,11 @@ export function PendingSubmissions({ submissions, repositoryId }: { submissions:
           {submissions.slice(0, VISIBLE_ROWS).map((s) => (
             <li key={s.submissionId} className={list.row}>
               <Link href={`/repositories/${repositoryId}/inbox/${s.submissionId}`} className={list.link}>
-                <AuthorIcon agent={s.agent} mcpClient={s.mcpClient} />
+                <AuthorIcon {...s} />
                 <span className={list.text}>
                   <span className={list.title}>{s.title}</span>
                   <span className={list.meta}>
-                    {(s.source || s.mcpClient?.name) && <><Author agent={s.agent} source={s.source} mcpClient={s.mcpClient} hideIcon /><i className={list.dot} /></>}
+                    {(s.source || s.mcpClient?.name) && <><Author {...s} hideIcon /><i className={list.dot} /></>}
                     <span>{msg("후보 {0}개", s.candidateCount)}</span>
                   </span>
                 </span>

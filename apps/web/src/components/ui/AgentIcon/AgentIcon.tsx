@@ -33,6 +33,11 @@ export function AgentIcon({ agent, size = 24, decorative = false }: { agent: str
       <Image className={styles.dark} src="/assets/mcp/cursor-dark.svg" alt={decorative ? "" : "Cursor"} width={size} height={size} />
     </span>
   );
+  if (agent === "gemini") return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden={decorative} aria-label={decorative ? undefined : "Gemini"}>
+      <path fill="#4285f4" d="M12 0C12 6.63 6.63 12 0 12c6.63 0 12 5.37 12 12 0-6.63 5.37-12 12-12C17.37 12 12 6.63 12 0Z" />
+    </svg>
+  );
   if (agent === "mixed") {
     return (
       <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"

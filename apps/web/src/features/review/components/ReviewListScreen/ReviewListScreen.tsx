@@ -78,11 +78,11 @@ export function ReviewListScreen() {
                 {shown.map((s) => (
                   <li key={s.submissionId} className={list.row}>
                     <Link href={`/repositories/${s.repositoryId}/inbox/${s.submissionId}`} className={list.link}>
-                      <AuthorIcon agent={s.agent} mcpClient={s.mcpClient} />
+                      <AuthorIcon {...s} />
                       <span className={list.text}>
                         <span className={list.title}>{s.title}</span>
                         <span className={list.meta}>
-                          {(s.source || s.mcpClient?.name) && <><Author agent={s.agent} source={s.source} mcpClient={s.mcpClient} hideIcon /><i className={list.dot} /></>}
+                          {(s.source || s.mcpClient?.name) && <><Author {...s} hideIcon /><i className={list.dot} /></>}
                           <span className={list.repo}>{s.repositoryName}</span><i className={list.dot} /><span>{msg("후보 {0}개", s.candidateCount)}</span>
                         </span>
                       </span>

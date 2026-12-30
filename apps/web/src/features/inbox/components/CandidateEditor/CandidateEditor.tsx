@@ -3,7 +3,10 @@
 import { useMobile } from "@/lib/hooks/use-mobile";
 import { useRegistrationSlot } from "../RegistrationToast";
 import { CommitLinks } from "@/features/commits/CommitLinks";
-import { Author } from "@/components/ui/Author/Author";
+import { originProviders } from "@/lib/authorship";
+import { Select } from "@/components/ui/Select/Select";
+import { authorName } from "@/components/ui/Author/model";
+import { Author, RecordingTool } from "@/components/ui/Author/Author";
 import { useLocale } from "@/i18n/LocaleProvider";
 import { useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
@@ -41,11 +44,13 @@ type Props = { repositoryId: string; submission: InboxSubmission; detail: Candid
   switching: boolean;
   pendingDecision: boolean;
   mobileBatch?: { missing: number; disabled: boolean; loading: boolean; confirms: boolean; register: () => void };
-  heading: (dirty: boolean, busy: boolean) => ReactNode;
+  mainClassName?: string;
+  heading: (dirty: boolean) => ReactNode;
+  rail: (dirty: boolean, busy: boolean) => ReactNode;
 };
 
 // 후보 하나를 검토·수정해 등록하는 카드. 유형과 커밋만 저장할 때는 작성 중인 내용과 링크를 유지한다.
-export function CandidateEditor({ repositoryId, submission, detail: latest, switching, pendingDecision, heading, mobileBatch }: Props) {
+export function CandidateEditor({ repositoryId, submission, detail: latest, switching, pendingDecision, heading, rail, mainClassName, mobileBatch }: Props) {
   const { t: msg } = useLocale();
   const router = useRouter();
   const mobile = useMobile();
@@ -64,7 +69,7 @@ export function CandidateEditor({ repositoryId, submission, detail: latest, swit
   const [confirmDelete, setConfirmDelete] = useState(false);
   const { confirmLimit, limitDialog } = useLinkLimitConfirmation();
   const commitSave = useSaveCandidate(repositoryId);
-  const typeSave = useSaveCandidate(repositoryId);
+  const metadataSave = useSaveCandidate(repositoryId);
   const save = useSaveCandidate(repositoryId);
   const register = useRegisterCandidate(repositoryId, submission.candidates.length > 1, saved => {
     setBase(saved);
@@ -114,18 +119,19 @@ export function CandidateEditor({ repositoryId, submission, detail: latest, swit
     setLinks(latest.links);
     if (snapshot) setSnapshot({ title: latest.title, markdown: latest.markdown });
   }
-  const busy = typeSave.isPending || commitSave.isPending || register.isPending || discard.isPending || save.isPending;
-  const canRegister = Boolean(type) && title.trim() !== "" && markdown.trim() !== "";
+  const busy = metadataSave.isPending || commitSave.isPending || register.isPending || discard.isPending || save.isPending;
+  const canSave = title.trim() !== "" && markdown.trim() !== "";
+  const canRegister = Boolean(type) && canSave;
 
   const [skipping, setSkipping] = useState(false);
   const guard = useUnsavedGuard(dirty && !switching);
-  const edit = dirty && type
-    ? { type, ...(title !== detail.title ? { title } : {}), ...(markdown !== detail.markdown ? { markdown } : {}), ...(linksChanged ? { links: limitedLinks(links) } : {}) }
+  const edit = dirty
+    ? { ...(type && { type }), ...(title !== detail.title ? { title } : {}), ...(markdown !== detail.markdown ? { markdown } : {}), ...(linksChanged ? { links: limitedLinks(links) } : {}) }
     : null;
 
   function chooseType(choice: DocumentType) {
     if (conflict || busy || choice === detail.type) return;
-    typeSave.mutate({ candidateId: detail.candidateId, version: detail.version, edit: { type: choice } }, { onSuccess: acceptSave });
+    metadataSave.mutate({ candidateId: detail.candidateId, version: detail.version, edit: { type: choice } }, { onSuccess: acceptSave });
   }
 
   async function handleRegister() {
@@ -149,16 +155,21 @@ export function CandidateEditor({ repositoryId, submission, detail: latest, swit
 
   function skip(version: number) {
     setReviewState.mutate({ candidateId: detail.candidateId, version, status: "waiting" });
-    goNext();
+    if (index === submission.candidates.length - 1) router.replace(inboxPath);
+    else goNext();
   }
 
-  async function saveAndLeave() {
-    if (conflict || switchingRef.current || !edit || !canRegister) return;
+  async function saveChanges(leaveAfterSave: boolean) {
+    if (busy || conflict || switchingRef.current || !edit || !canSave) return;
     if (!await confirmLimit(links.length) || switchingRef.current) return;
     save.mutate({ candidateId: detail.candidateId, version: detail.version, edit }, {
       onSuccess: (saved) => {
-        acceptSave(saved);
-        leave(saved.version);
+        setBase(saved);
+        setTitle(saved.title);
+        setMarkdown(saved.markdown);
+        setLinks(current => linkKey(current) === linkKey(links) ? saved.links : current);
+        setSnapshot(null);
+        if (leaveAfterSave) leave(saved.version);
       },
     });
   }
@@ -213,10 +224,22 @@ export function CandidateEditor({ repositoryId, submission, detail: latest, swit
 
   return (
     <>
-    {heading(dirty && !switching, busy)}
+    <section className={mainClassName} inert={switching} aria-busy={switching}>
+    {heading(dirty && !switching)}
     <div className={styles.card}>
       <div className={styles.meta}>
-        <span>{!sameAuthor(detail, submission) && <><Author agent={detail.agent} source={detail.source} mcpClient={detail.mcpClient} /> · </>}{msg("후보")} {index + 1} / {msg("{0}", submission.candidates.length)}</span>
+        <span>{msg("생성 출처")} <Author {...detail} /><RecordingTool {...detail} />
+          {detail.lastEditor && !sameAuthor({ ...detail, originProvider: null }, detail.lastEditor) && <> · {msg("최근 수정자")} <Author {...detail.lastEditor} /></>}
+          {" · "}{msg("후보")} {index + 1} / {msg("{0}", submission.candidates.length)}</span>
+        <Select aria-label={msg("출처 변경")} className={styles.provider} portal
+          disabled={busy || conflict || switching} value={detail.originProvider ?? ""}
+          options={[{ value: "", label: msg("기록 도구와 동일") },
+            ...originProviders.map(value => ({ value, label: authorName(value, msg, detail.source) }))]}
+          onChange={value => {
+            const originProvider = originProviders.find(provider => provider === value) ?? null;
+            if (busy || conflict || originProvider === (detail.originProvider ?? null)) return;
+            metadataSave.mutate({ candidateId: detail.candidateId, version: detail.version, edit: { originProvider } }, { onSuccess: acceptSave });
+          }} />
         {detail.isRevision && <span>{msg("수정본으로 등록")}</span>}
       </div>
       {conflict && <div role="alert" className={styles.banner}>
@@ -240,9 +263,9 @@ export function CandidateEditor({ repositoryId, submission, detail: latest, swit
       <textarea onFocus={beginEditing} readOnly={busy} className={styles.titleInput} aria-label={msg("제목")} rows={1} value={title}
         onChange={(e) => setTitle(e.target.value.replace(/[\r\n]+/g, " "))} />
       <TypeChooser pending={pendingDecision} probabilities={detail.probabilities} suggested={detail.suggestion?.type} value={type} disabled={busy || conflict} onChange={chooseType} />
-      {typeSave.isError && (
+      {metadataSave.isError && (
         <div className={styles.banner} role="alert">
-          <span>{msg(describeError(typeSave.error))}</span>
+          <span>{msg(describeError(metadataSave.error))}</span>
           {!dirty && <Button variant="secondary" onClick={() => window.location.reload()}>{msg("다시 불러오기")}</Button>}
         </div>
       )}
@@ -259,6 +282,16 @@ export function CandidateEditor({ repositoryId, submission, detail: latest, swit
             acceptSave(saved);
           }} />
       </section>
+      {dirty && !editing && <div className={styles.changes}>
+        {save.isError && <span role="alert">{msg(describeError(save.error))}</span>}
+        <Button variant="secondary" disabled={busy} onClick={() => {
+          setTitle(detail.title);
+          setMarkdown(detail.markdown);
+          setLinks(detail.links);
+          save.reset();
+        }}>{msg("변경 취소")}</Button>
+        <Button disabled={busy || conflict || !canSave} loading={save.isPending} onClick={() => saveChanges(false)}>{msg("후보 저장")}</Button>
+      </div>}
       <footer className={styles.footer}>
         <button type="button" className={styles.discard} disabled={busy || conflict} onClick={() => setConfirmDelete(true)}>{msg("후보 삭제")}</button>
         <Button variant="secondary" size="md" disabled={busy} onClick={() => dirty ? setSkipping(true) : skip(detail.version)}>{msg("건너뛰기")}</Button>
@@ -273,8 +306,8 @@ export function CandidateEditor({ repositoryId, submission, detail: latest, swit
             setMarkdown(snapshot.markdown);
             setSnapshot(null);
             save.reset();
-          }}>{msg("취소")}</Button>
-          <Button disabled={busy || conflict || !title.trim() || !markdown.trim()} loading={save.isPending} onClick={saveText}>{msg("수정 저장")}</Button>
+          }}>{msg("변경 취소")}</Button>
+          <Button disabled={busy || conflict || !title.trim() || !markdown.trim()} loading={save.isPending} onClick={saveText}>{msg("후보 저장")}</Button>
         </> : <>
         {!!mobileBatch?.missing && <span role="status">{msg("유형을 선택하지 않은 후보가 {0}개 있어요.", mobileBatch.missing)}</span>}
         <Button variant={mobileBatch ? "secondary" : "primary"} loading={register.isPending} disabled={!canRegister || busy || conflict} onClick={handleRegister}>
@@ -291,8 +324,8 @@ export function CandidateEditor({ repositoryId, submission, detail: latest, swit
         description={msg("변경 내용을 후보에 저장해요. 정식 등록되지는 않아요.")}
         saveLabel="저장"
         saving={save.isPending}
-        canSave={canRegister && !busy && !conflict}
-        error={conflict ? msg(messages.inbox.conflict) : !canRegister ? msg("제목과 본문을 입력하고 유형을 선택해 주세요.") :
+        canSave={canSave && !busy && !conflict}
+        error={conflict ? msg(messages.inbox.conflict) : !canSave ? msg("제목과 본문을 입력해 주세요.") :
           save.isError ? msg(describeError(save.error)) : undefined}
         onContinue={() => { save.reset(); setSkipping(false); guard.clearPending(); }}
         onDiscard={() => {
@@ -303,7 +336,7 @@ export function CandidateEditor({ repositoryId, submission, detail: latest, swit
           save.reset();
           leave(latest.version);
         }}
-        onSave={saveAndLeave}
+        onSave={() => saveChanges(true)}
       />
       <ConfirmDialog
         open={confirmDelete}
@@ -315,6 +348,8 @@ export function CandidateEditor({ repositoryId, submission, detail: latest, swit
         onConfirm={() => { setConfirmDelete(false); discard.mutate({ candidateId: detail.candidateId, version: detail.version }, { onSuccess: goNext }); }}
       />
     </div>
+    </section>
+    {rail(dirty, busy)}
     </>
   );
 }

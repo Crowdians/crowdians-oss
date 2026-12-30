@@ -23,3 +23,6 @@
   .node { transition: opacity var(--motion-enter) ease-out; }
   .circle { transition: fill var(--motion-fast) ease-out, stroke var(--motion-fast) ease-out; }
 }
+
+.compact .node:not(.selected, :hover, :focus-visible) .label { visibility: hidden; }
+.label { paint-order: stroke; stroke: var(--color-surface); stroke-width: 3px; }

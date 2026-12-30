@@ -16,7 +16,7 @@ vi.mock("@/i18n/LocaleProvider", () => ({ useLocale: () => ({ locale: "ko", t: t
 
 const notice = "/users/me/plan-notice";
 const activity = "/users/me/analytics/activity";
-const preview = { masked_email: null, document_count: 103, document_limit: 100, history_limit: 3 };
+const preview = { masked_email: null, document_count: 303, document_limit: 300, history_limit: 3 };
 const button = (name: string) => page.getByRole("button", { name, exact: true });
 const open = () => button("요금제 미리보기").click();
 let consent = false;
@@ -49,8 +49,8 @@ it("미동의자도 직접 입력한 이메일과 두 동의로 신청하고, �
   await expect.element(personal.getByText("₩7,900")).toBeVisible();
   await expect.element(personal.getByText("/월")).toBeVisible();
   await expect.element(personal.getByText("부가세 포함")).toBeVisible();
-  await expect.element(page.getByRole("article", { name: "무료" }).getByText("정식 문서 100개")).toBeVisible();
-  await expect.element(page.getByText("보유한 정식 문서 103개")).toBeVisible();
+  await expect.element(page.getByRole("article", { name: "무료" }).getByText("정식 문서 300개")).toBeVisible();
+  await expect.element(page.getByText("보유한 정식 문서 303개")).toBeVisible();
   await expect.element(page.getByText("최신본 + 직전 3개 열람")).toBeVisible();
   const email = page.getByRole("textbox", { name: "알림 받을 이메일" });
   const collect = page.getByRole("checkbox", { name: /개인정보 수집/ });

@@ -34,3 +34,22 @@
   .clients .row { flex-direction: column; align-items: stretch; gap: var(--space-4); }
   .clients .row > button { width: 100%; }
 }
+
+.cli {
+  & + & { border-top: 1px solid var(--color-border); }
+  summary {
+    display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px;
+    padding: 14px 16px; cursor: pointer; list-style: none; color: var(--color-secondary);
+    @include mixins.text(14);
+    &::-webkit-details-marker { display: none; }
+    &:hover { background: var(--color-hover); }
+    &:focus-visible { @include mixins.focus-ring; outline-offset: -2px; }
+  }
+  .status, .toggle { display: inline-flex; gap: 6px; color: var(--color-text); font-size: 14px; font-weight: 600; }
+  &[open] .toggle span { transform: rotate(180deg); }
+  .scope { color: var(--color-secondary); font-size: 14px; }
+  @media (width < 700px) {
+    summary { grid-template-columns: 1fr auto; gap: 6px; }
+    summary > :nth-child(2) { grid-column: 1 / -1; grid-row: 2; font-size: 12px; }
+  }
+}

@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 import styles from "./SetupDisclosure.module.scss";
 
-export function SetupDisclosure({ title, onOpen, children }: { title: string; onOpen?: () => void; children: ReactNode }) {
+export function SetupDisclosure({ title, defaultOpen, onOpen, children }: { title: string; defaultOpen?: boolean; onOpen?: () => void; children: ReactNode }) {
   return (
-    <details className={styles.root} onToggle={event => {
+    <details className={styles.root} open={defaultOpen} onToggle={event => {
       if (event.currentTarget.open) onOpen?.();
     }}>
       <summary>

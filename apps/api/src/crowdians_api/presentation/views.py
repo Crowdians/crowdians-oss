@@ -6,7 +6,7 @@ from pydantic import BaseModel, Field, computed_field
 
 from crowdians_api.domain.mcp_clients import AppKey
 from crowdians_api.domain.recommendation import DecisionWarning
-from crowdians_api.domain.records import Agent, DocumentType
+from crowdians_api.domain.records import Agent, DocumentType, OriginProvider
 
 from .contracts import Link
 
@@ -32,6 +32,7 @@ class LinkedDocument(Link):
 
 
 class AuthorSource(BaseModel):
+    origin_provider: OriginProvider | None = None
     source: Literal["cli", "mcp"] | None = Field(
         default=None,
         description="후보 제출 경로. 검토 중 수정해도 유지한다. 직접 작성 또는 확인할 수 없는 과거 수정본은 null",
@@ -67,7 +68,13 @@ CHOICE_DESCRIPTION = "서비스가 추천하는 대표 유형. 최고 확률과 
 WARNING_DESCRIPTION = "추천을 확인해야 하는 이유. low는 최고 확률 0.40 미만, tie는 동률이며 둘 다면 low. 사용자의 유형 선택 여부와 관계없이 계산하고, 확인할 필요가 없으면 null"
 
 
+class OriginalAuthor(AuthorSource):
+    agent: Agent
+    mcp_client_name: str | None
+
+
 class CandidateRow(AuthorSource):
+    original_author: OriginalAuthor | None
     decision_status: DecisionStatus = Field(description=DECISION_DESCRIPTION)
     decision_truncated: bool | None = Field(
         description="분류 시 입력 크기 제한으로 본문을 잘랐는지 여부. 분류 결과가 없으면 null"
@@ -87,6 +94,7 @@ class CandidateList(BaseModel):
 
 
 class CandidateDetail(RevisionView):
+    original_author: OriginalAuthor | None
     candidate_id: UUID
     source: Literal["cli", "mcp"]
     probabilities: dict[str, float] | None
@@ -176,6 +184,7 @@ class History(BaseModel):
 
 
 class ReviewItem(AuthorSource):
+    original_author: OriginalAuthor | None
     type: DocumentType | None = Field(
         description="사용자가 선택한 유형. 미선택 시 null"
     )
@@ -322,7 +331,13 @@ class AddedLink(BaseModel):
     type: str
 
 
+class BatchDocument(AddedLink):
+    revision_id: UUID
+    is_new: bool
+
+
 class RegistrationSummary(BaseModel):
+    documents: list[BatchDocument]
     registration_id: UUID
     candidate_count: int
     submission_count: int
@@ -343,7 +358,7 @@ class Timeline(BaseModel):
     next_cursor: str | None
     counts_30d: dict[str, int]
     agents_30d: dict[str, int] = Field(
-        description="저장 시각 기준 최근 30일 생성·수정 횟수. agent가 unknown인 수정본 중 MCP 클라이언트 이름이 있으면 mcp, 없으면 unknown으로 집계"
+        description="저장 시각 기준 최근 30일 생성·수정 횟수. 출처가 있으면 우선하고, 없으면 agent가 unknown인 수정본 중 MCP 클라이언트 이름이 있으면 mcp, 없으면 unknown으로 집계"
     )
 
 

@@ -49,7 +49,7 @@ def test_upgrade_is_transactional_and_recovery_preserves_notices(
     sql(
         "ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT,INSERT,UPDATE,DELETE ON TABLES TO app"
     )
-    assert asyncio.run(verify(settings, upgrade=True)) == "0028"
+    assert asyncio.run(verify(settings, upgrade=True)) == "0029"
     for privilege in ("SELECT", "INSERT", "UPDATE", "DELETE"):
         sql(f"REVOKE {privilege} ON plan_launch_notices FROM app")
         with pytest.raises(ReleaseError, match=privilege):
@@ -62,9 +62,9 @@ def test_upgrade_is_transactional_and_recovery_preserves_notices(
     """)
     with pytest.raises(DBAPIError, match="Keep 0028"):
         command.downgrade(Config(str(CONFIG)), "0027")
-    assert sql("SELECT version_num FROM alembic_version") == "0028"
+    assert sql("SELECT version_num FROM alembic_version") == "0029"
     assert sql("SELECT count(*) FROM plan_launch_notices") == 1
-    assert asyncio.run(verify(settings)) == "0028"
+    assert asyncio.run(verify(settings)) == "0029"
     sql("DELETE FROM plan_launch_notices")
     command.downgrade(Config(str(CONFIG)), "0027")
     assert sql("SELECT version_num FROM alembic_version") == "0027"

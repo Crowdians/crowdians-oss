@@ -216,12 +216,12 @@ function Consent({
   const options = (repos.data ?? []).map(({ id, name }) => ({ value: id, label: name }));
   const selected = options.find((repo) => repo.value === repositoryId);
   const unverified = mcp && !identity?.key;
-  const [limited, setLimited] = useState(unverified);
   const targetId = legacy ? null : request.targetRepositoryId;
+  const [limited, setLimited] = useState(unverified || !!targetId);
   const target = options.find(repo => repo.value === targetId);
   const [ids, setIds] = useState<string[]>(targetId ? [targetId] : []);
   const selectedIds = options.filter(o => ids.includes(o.value)).map(o => o.value);
-  const [showAccess, setShowAccess] = useState(unverified);
+  const [showAccess, setShowAccess] = useState(unverified || !!targetId);
   const access: Access = legacy ? { repository_scope: "repository", repository_id: selected?.value ?? "" }
     : limited ? { repository_scope: "selected", repository_ids: selectedIds } : { repository_scope: "account" };
   const summary = legacy ? selected?.label

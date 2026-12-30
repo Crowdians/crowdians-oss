@@ -8,15 +8,16 @@ import { GRAPH_SIZE } from "../../model/layout";
 import type { GraphEdge, GraphNode } from "../../model/types";
 import styles from "./GraphCanvas.module.scss";
 
-type Props = { nodes: GraphNode[]; edges: GraphEdge[]; selectedId: string | null; zoom: number; onSelect: (id: string | null) => void };
+type Props = { showLabels: boolean; nodes: GraphNode[]; edges: GraphEdge[]; selectedId: string | null; zoom: number; onSelect: (id: string | null) => void };
 
 const MAX_LABEL = 14;
 const shorten = (t: string) => (t.length > MAX_LABEL ? `${t.slice(0, MAX_LABEL)}…` : t);
 
 // 문서(노드)와 링크(선)를 SVG로 그린다. 선택한 문서와 이어진 선만 진하게, 나머지는 옅게 보여 준다.
-export function GraphCanvas({ nodes, edges, selectedId, zoom, onSelect }: Props) {
+export function GraphCanvas({ showLabels, nodes, edges, selectedId, zoom, onSelect }: Props) {
   const { t: msg } = useLocale();
   const positions = useGraphPositions(nodes, edges);
+  const height = Object.values(positions).reduce((max, p) => Math.max(max, p.y + 68), GRAPH_SIZE.height);
   const related = useMemo(() => {
     if (selectedId === null) return null;
     const ids = new Set([selectedId]);
@@ -31,10 +32,10 @@ export function GraphCanvas({ nodes, edges, selectedId, zoom, onSelect }: Props)
 
   return (
     <svg
-      className={styles.svg}
+      className={clsx(styles.svg, !showLabels && styles.compact)}
       role="group"
       aria-label={msg("문서 링크 그래프")}
-      viewBox={`0 0 ${GRAPH_SIZE.width} ${GRAPH_SIZE.height}`}
+      viewBox={`0 0 ${GRAPH_SIZE.width} ${height}`}
       onPointerDown={(e) => { drag.current = { x: e.clientX, y: e.clientY, moved: false }; try { (e.currentTarget as SVGSVGElement).setPointerCapture(e.pointerId); } catch { /* 포인터가 이미 끝난 경우 무시 */ } }}
       onPointerMove={(e) => {
         const d = drag.current; if (!d) return;
@@ -45,7 +46,7 @@ export function GraphCanvas({ nodes, edges, selectedId, zoom, onSelect }: Props)
       }}
       onPointerUp={() => { if (drag.current && !drag.current.moved) onSelect(null); drag.current = null; }}
     >
-      <g transform={`translate(${GRAPH_SIZE.width / 2} ${GRAPH_SIZE.height / 2}) scale(${zoom}) translate(${pan.x - GRAPH_SIZE.width / 2} ${pan.y - GRAPH_SIZE.height / 2})`}>
+      <g transform={`translate(${GRAPH_SIZE.width / 2} ${height / 2}) scale(${zoom}) translate(${pan.x - GRAPH_SIZE.width / 2} ${pan.y - height / 2})`}>
         {edges.map((e) => {
           const a = positions[e.source], b = positions[e.target];
           if (!a || !b) return null;

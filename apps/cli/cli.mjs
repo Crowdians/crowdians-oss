@@ -122,7 +122,9 @@ Local drafts
   checkpoint --pending        List changed drafts in this session
   checkpoint <hash> <ID>@<head_id>...
                               Link one local commit to selected draft revisions
-  save [--quiet] [--commit <hash>] <title> [ID --expected-head <UUID>] [--link <ID>]... < file.md
+  save [--quiet] [--provider <name>] [--commit <hash>] <title> [ID --expected-head <UUID>] [--link <ID>]... < file.md
+                              --provider only for a user-specified origin: claude, codex, chatgpt,
+                              gemini, cursor, antigravity, human, unknown. Never infer it.
                               Save Markdown from stdin. --quiet checks for related drafts
                               and prints JSON only if unsaved. --distinct-from is for a reviewed match
   list [--unsent] [--sync]    List local drafts and submission history
@@ -334,6 +336,16 @@ async function run() {
   if (quiet || forUpdate) {
     args.splice(1, 1);
     flags.splice(1, 1);
+  }
+  let provider;
+  if (command === "save" && flags.includes("--provider")) {
+    const index = flags.indexOf("--provider");
+    provider = flags[index + 1];
+    if (index !== flags.lastIndexOf("--provider") ||
+        !["claude", "codex", "chatgpt", "gemini", "cursor", "antigravity", "human", "unknown"].includes(provider))
+      throw new UserError("Invalid --provider. Specify one origin listed in crowdians save --help.");
+    flags.splice(index, 2);
+    args.splice(index, 2);
   }
   if (["save", "submit"].includes(command)) {
     const index = flags.findIndex(value => value === "--commit" || value.startsWith("--commit="));
@@ -870,9 +882,14 @@ async function run() {
           try { event("saved", id, item.id); }
           catch { console.error("Warning: the draft was saved, but the local event log could not be updated."); }
         }
-        if (!quiet) return print({ id, head_id: item.id, draft_path: draftPath(dir, id), ...(unchanged && { unchanged }) });
+        if (!quiet) {
+          const unsent = Object.keys(state.drafts).filter(key => !state.deleted[key]).length;
+          return print({ id, head_id: item.id, draft_path: draftPath(dir, id), unsent, ...(unchanged && { unchanged }) });
+        }
       }
-      if (!changedCommit && sameDraftContent(previous, arg, markdown, links))
+      const inheritedOrigin = previous?.origin_provider ?? visibleItems(state, id).at(-1)?.origin_provider;
+      const origin = provider ?? inheritedOrigin;
+      if (!changedCommit && origin === inheritedOrigin && previous && !(provider && previous.inheritedOrigin) && sameDraftContent(previous, arg, markdown, links))
         return finishSave(previous, true);
       const item = revision(
         arg,
@@ -880,6 +897,8 @@ async function run() {
         current,
         agent,
       );
+      if (origin) item.origin_provider = origin;
+      if (origin && !provider) item.inheritedOrigin = true;
       item.links = links;
       if (previous) {
         attachCommit(draft);
@@ -937,6 +956,7 @@ async function run() {
             head_id: editHead(state, id) ?? item?.id,
             ...warnIfRemoteChanged(state, id, item?.id),
             agent: item?.agent ?? agentKind(draft.agent),
+            origin_provider: item?.origin_provider,
             saved_at: item?.saved_at,
             revisions: items.length,
             state: state.drafts[id] ? "local" : state.receipts[id]?.state,
@@ -959,7 +979,7 @@ async function run() {
         repository: state.repository,
         local_commit: draft.commit ?? revisions.at(-1).commits?.[0],
         suggestedCommit: draft.worktree === worktree ? draft.suggestedCommit : undefined,
-        ...submission(id, draft.revisions, draft.agent),
+        ...submission(id, draft.revisions, draft.agent, { local: true }),
         ...remoteChange,
       }, { pending: !state.drafts[id] && state.receipts[id]?.state === "pending" });
     }

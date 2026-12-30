@@ -36,6 +36,8 @@ it("조회 실패 시 다시 시도할 수 있다", () => {
 it("기본 정보와 선택한 시작 문서, 복구 및 삭제 영역을 표시한다", () => {
   repository.mockReturnValue({ data: { id: "repo", name: "Team", visibility: "private", startDocumentId: "doc" } });
   const html = render();
+  expect(html).toContain('role="combobox"');
+  expect(html).toContain('placeholder="문서 제목으로 검색"');
   for (const label of ["기본 정보", "비공개", "시작 문서", "Roadmap", "삭제된 문서", "저장소 삭제", "이 저장소 전용 연결 권한도 해제돼요"]) {
     expect(html).toContain(label);
   }

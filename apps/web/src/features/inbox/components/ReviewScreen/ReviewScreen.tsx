@@ -94,7 +94,7 @@ export function ReviewScreen({ repositoryId, submissionId, candidateParam }: Pro
   const listOpen = openFor === currentId;
   const meta = [msg("후보 {0}개", submission.candidateCount), formatSubmittedAt(submission.submittedAt, undefined, lang)].join(" · ");
 
-  const heading = (dirty: boolean, busy: boolean) => (
+  const heading = (dirty: boolean) => (
     <header className={styles.heading}>
       {(batch.isError || (dirty && submission.candidates.length > 1)) && (
         <div role="alert" className={styles.notice}>
@@ -108,36 +108,47 @@ export function ReviewScreen({ repositoryId, submissionId, candidateParam }: Pro
             <h1 className={styles.title}>{submission.title}</h1>
             <Button className={styles.toggle} size="sm" variant="secondary" aria-expanded={listOpen} onClick={() => setOpenFor(listOpen ? undefined : currentId)}>{msg(listOpen ? "목록 닫기" : "후보 목록")}</Button>
           </div>
-          <p className={styles.meta}><Author agent={submission.agent} source={submission.source} mcpClient={submission.mcpClient} /> · {meta}</p>
+          <p className={styles.meta}><Author {...submission} /> · {meta}</p>
         </div>
-        {submission.candidates.length > 1 && (
-          <div className={styles.batch}>
-            <BatchButton variant="secondary" missing={missing} loading={batch.isPending}
-              disabled={busy || dirty || blocked || batch.isError} aria-haspopup={needsConfirmation ? "dialog" : undefined} onClick={requestRegister}>
-              {msg("후보 {0}개 모두 등록", submission.candidates.length)}
-            </BatchButton>
-            <span className={styles.hint}>
-              {missing ? msg("유형을 선택하지 않은 후보가 {0}개 있어요.", missing) : msg("이 제출의 후보만 한 번에 등록해요.")}
-            </span>
-          </div>
-        )}
       </div>
     </header>
   );
 
+  const rail = (dirty: boolean, busy: boolean) => (
+    <CandidateRail timedOut={timedOut} submission={submission} currentId={currentId} hrefFor={(id) => `${inboxPath}/${submissionId}?candidate=${id}`}>
+      {submission.candidates.length > 1 && (
+        <div className={styles.batch}>
+          <BatchButton variant="secondary" missing={missing} loading={batch.isPending}
+            disabled={busy || dirty || blocked || batch.isError} aria-haspopup={needsConfirmation ? "dialog" : undefined} onClick={requestRegister}>
+            {msg("이 제출의 후보 {0}개 모두 등록", submission.candidates.length)}
+          </BatchButton>
+          <span className={styles.hint}>
+            {missing ? msg("유형을 선택하지 않은 후보가 {0}개 있어요.", missing) : msg("이 제출의 후보만 한 번에 등록해요.")}
+          </span>
+        </div>
+      )}
+    </CandidateRail>
+  );
+
   return (
     <div className={styles.page} data-list-open={listOpen} inert={batch.isPending}>
-      <section className={styles.main} inert={switching} aria-busy={switching}>
         {candidateQuery.data ? (
           <CandidateEditor key={candidateQuery.data.candidateId} repositoryId={repositoryId} submission={submission}
-            detail={candidateQuery.data} switching={switching} heading={heading}
+            detail={candidateQuery.data} switching={switching} heading={heading} mainClassName={styles.main}
+            rail={rail}
             mobileBatch={submission.candidates.length > 1 ? {
               missing, disabled: blocked || batch.isError, confirms: needsConfirmation, register: requestRegister, loading: batch.isPending,
             } : undefined}
             pendingDecision={!timedOut && candidateQuery.data.decisionStatus === "pending"} />
-        ) : <Skeleton label={msg("후보를 불러오는 중")} />}
-      </section>
-      <CandidateRail timedOut={timedOut} submission={submission} currentId={currentId} hrefFor={(id) => `${inboxPath}/${submissionId}?candidate=${id}`} />
+        ) : (
+          <>
+            <section className={styles.main} aria-busy="true">
+              {heading(false)}
+              <Skeleton label={msg("후보를 불러오는 중")} />
+            </section>
+            {rail(false, true)}
+          </>
+        )}
       <BatchConfirm open={confirming} submissions={[submission]} disabled={missing > 0 || blocked || batch.isError}
         onCancel={() => setConfirming(false)} onConfirm={counts => { setConfirming(false); registerAll(counts); }} />
     </div>
