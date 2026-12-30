@@ -36,12 +36,22 @@ import {
   applyHooks,
   hookInstalled,
   skillStatus,
+  worktreeHookStatus,
   writeJson,
 } from "./project.mjs";
 
-import { codexHookStatus, initAgents, promptAgents, runningAgent, runsInAgent } from "./agents.mjs";
+import {
+  agentHookKey,
+  codexHookStatus,
+  initAgents,
+  promptAgents,
+  promptConnectAgent,
+  promptRecordingMode,
+  runningAgent,
+  runsInAgent,
+} from "./agents.mjs";
 import { blockedWriteAdvice, setUpWriteAccess } from "./sandbox-access.mjs";
-import { diagnoseAccount, hasCredentials, resolveEndpoints, saveEndpoints } from "./credentials.mjs";
+import { diagnoseAccount, resolveEndpoints, saveEndpoints } from "./credentials.mjs";
 import { authenticated, authCommand } from "./login.mjs";
 import { checkSwitch, confirmSwitch, initialRepository, listRepositories, reusableLogin, switchTarget, verifyTarget } from "./targets.mjs";
 import {
@@ -74,8 +84,8 @@ Getting started
   doctor [--json]             Check local configuration without changing it
   doctor --check-codex        Check project hook approval with the local Codex CLI
   doctor --check-write        Test local index access with a temporary file
-  init [--repo <UUID>] [--agent <name> ... | --no-agent]
-                              Sign in, link a repository, and set up agent hooks
+  init [--agent <name> ... | --no-agent]
+                              Initialize local storage and set up agent hooks
   login [--repo <UUID>] [--reauthorize | --device-code | --no-browser]
                               Reuse verified access or sign in when needed
     --reauthorize             Switch accounts or change permissions in your browser
@@ -167,7 +177,8 @@ function connectionOptions(options) {
   if (options[0] === "--list") return { list: true };
   if (options[0] === "--show") return { show: true };
   if (options.length) return { repository: uuid(options[0]) };
-  if (!repository && !interactive) throw new UserError("Non-interactive linking requires a repository UUID. Run crowdians link <UUID>.");
+  if (!repository && (!interactive || runsInAgent()))
+    throw new UserError("Non-interactive linking requires a repository UUID. Run crowdians link --list --json and crowdians link <UUID>.");
   return { repository };
 }
 
@@ -248,16 +259,27 @@ async function doctor(checkWrite, checkCodex) {
   if (local) report.issues.push(...diagnoseDraftFiles(local.dir, state));
   if (!state.repository) report.issues.push({ code: "NOT_LINKED", action: local ? "Run crowdians link." : "Run crowdians init." });
   const current = activity(state, local?.worktree);
+  const status = worktreeHookStatus(local?.root, current.agents);
   const hooks = {};
+  let hasOtherWorktreeHint = false;
   for (const agent of ["codex", "claude", "antigravity"]) {
     if (!current.agents?.[agent]) {
       // An explicit removal stores null. A new worktree has no entry at all.
-      if (checkCodex && agent === "codex" && local && local.root !== local.sharedRoot && hookInstalled(local.sharedRoot, agent))
+      if (checkCodex && agent === "codex" && local && local.root !== local.sharedRoot && hookInstalled(local.sharedRoot, agent)) {
+        hasOtherWorktreeHint = true;
         report.issues.push({ code: "HOOK_NOT_ENABLED",
           action: "Codex recording is off in this worktree. To enable it here, run crowdians agent add codex." });
-      else if (current.agents?.[agent] === undefined && [state, ...Object.values(state.worktrees ?? {})].some(tree => tree?.agents?.[agent]))
+      } else if (current.agents?.[agent] === undefined && [state, ...Object.values(state.worktrees ?? {})].some(tree => tree?.agents?.[agent])) {
+        hasOtherWorktreeHint = true;
         report.issues.push({ code: "HOOK_NOT_ENABLED",
           action: `${agent} is enabled in another worktree only. To enable it here, run crowdians agent add ${agent}.` });
+      }
+      if (status.unregisteredInstalled.includes(agent)) {
+        report.issues.push({
+          code: "HOOK_NOT_REGISTERED",
+          action: `${agent} hook files exist in this worktree but are not enabled in .crowdians/state.json. Run crowdians agent add ${agent} to enable automatic recording.`,
+        });
+      }
       continue;
     }
     hooks[agent] = hookInstalled(local.root, agent);
@@ -271,9 +293,20 @@ async function doctor(checkWrite, checkCodex) {
         : reinstall,
     });
   }
+  const mode = recordMode(state);
+  if (local && status.active.length === 0 && status.missing.length === 0 &&
+      mode !== "off" && !status.declined && !hasOtherWorktreeHint) {
+    report.issues.push({
+      code: "NO_HOOKS_ENABLED",
+      action: "No AI agent hooks are enabled in this worktree. Decisions will not be recorded automatically. Run crowdians agent add <claude|codex|antigravity>.",
+    });
+  }
+  const currentAgent = agentHookKey(runningAgent());
+  const currentAgentReady = currentAgent ? Boolean(hooks[currentAgent]) && mode !== "off" : null;
   const metrics = Object.fromEntries(["reviews", "recorded", "cooldown", "limit", "idle", "mismatch"].map(key =>
     [key, Number(current.reviewStats?.[key]) || 0]));
-  const result = { ...report, indexPath: local?.file, linked: Boolean(state.repository), recordMode: recordMode(state), hooks, metrics,
+  const result = { ...report, indexPath: local?.file, linked: Boolean(state.repository), recordMode: mode, hooks,
+    currentAgent, currentAgentReady, metrics,
     unsent: Object.keys(state.drafts ?? {}).filter(id => !state.deleted?.[id]).length };
   if (checkCodex) {
     const linked = local && local.root !== local.sharedRoot;
@@ -402,15 +435,7 @@ async function run() {
     const { endpoints, repository } = accountContext();
     return print(await listRepositories(endpoints.apiUrl, process.env.CROWDIANS_CLI_TOKEN ? undefined : repository));
   }
-  const wizard = interactive && args.length === 1;
-  const setup = command === "init" && wizard ? accountContext().endpoints : null;
-  if (setup && !process.env.CROWDIANS_CLI_TOKEN && !hasCredentials(setup.apiUrl)) {
-    if (!await confirmPrompt("Not signed in. Sign in now?")) {
-      console.error("Setup canceled. To start locally without signing in, run crowdians init --no-agent or crowdians init --agent <name>.");
-      return;
-    }
-    console.error(format("login", await authCommand(setup.apiUrl, "login")));
-  }
+  const wizard = interactive && !runsInAgent() && args.length === 1;
   const needsLink = ["submit", "sync", "search", "read"].includes(command) ||
     (command === "list" && args.includes("--sync"));
   const linkFirst = "Run crowdians link first.";
@@ -485,9 +510,9 @@ async function run() {
       return print(deferred, { json: true });
     if (needsLink && !state.repository) throw new UserError(linkFirst);
     const linking = (command === "link" && !options.show) || (command === "init" && !!options.repository);
-    const endpoints = setup ?? (needsLink || linking
+    const endpoints = needsLink || linking
       ? resolveEndpoints(sharedRoot, { repository: state.repository, linked: needsLink, recover: linking })
-      : null);
+      : null;
     const switching = repository => state.repository && (endpoints.changed || state.repository !== repository);
     const resolve = value => localId(value, state);
     const frozen = id => state.bundle?.candidates.some(c => c.document_id === id);
@@ -588,6 +613,62 @@ async function run() {
       }
     }
     const enabledAgents = () => Object.keys(localActivity().agents).filter(name => localActivity().agents[name]);
+    const currentHookStatus = () => worktreeHookStatus(root, localActivity().agents);
+    const markAgentsDeclined = () => {
+      const { agents } = localActivity();
+      for (const name of ["claude", "codex", "antigravity"]) {
+        if (agents[name] === undefined) agents[name] = null;
+      }
+      save();
+    };
+    const hookNotice = () => {
+      const mode = recordMode(state);
+      if (mode === "off") return undefined;
+      const status = currentHookStatus();
+      if (status.missing.length) {
+        return `⚠ Recording hook missing or outdated for ${status.missing.join(", ")}. Run: crowdians agent add ${status.missing[0]}`;
+      }
+      if (status.active.length === 0 && !status.declined) {
+        return mode === "suggest"
+          ? "⚠ No AI agent connected in this folder — recording prompts are inactive. Run: crowdians agent add <claude|codex|antigravity>"
+          : "⚠ No AI agent connected in this folder — decisions are not recorded automatically. Run: crowdians agent add <claude|codex|antigravity>";
+      }
+      return undefined;
+    };
+    async function unlockedPrompt(prompt) {
+      release?.();
+      release = null;
+      const answer = await prompt();
+      release = await acquireLock(dir);
+      state = readState();
+      return answer;
+    }
+    async function runAgentConnectFlow() {
+      const alreadyActive = currentHookStatus().active.length > 0;
+      if (!alreadyActive) {
+        const connect = await unlockedPrompt(() => promptConnectAgent());
+        if (!connect) {
+          markAgentsDeclined();
+          return [];
+        }
+      }
+      const firstGlobalMode = state.record_mode === undefined;
+      const changes = await chooseAgents();
+      if (changes.length) applyAgents(changes);
+      const selected = changes.filter(([, enabled]) => enabled).map(([agent]) => agent);
+      if (selected.length && firstGlobalMode && state.record_mode === undefined) {
+        try {
+          const chosenMode = await unlockedPrompt(() => promptRecordingMode());
+          if (state.record_mode === undefined) {
+            state.record_mode = chosenMode;
+            save();
+          }
+        } catch (error) {
+          if (!(error instanceof UserError && error.message === "Selection canceled.")) throw error;
+        }
+      }
+      return selected;
+    }
     // Setup may run outside the agent's sandbox, so its own writes cannot reveal a later block.
     const printSetup = async (agents, data, context) => {
       print(data, context);
@@ -602,33 +683,64 @@ async function run() {
       await setUpWriteAccess(agents, dir, canAsk && (message => confirmPrompt(message).catch(() => false)));
     };
     if (command === "init") {
-      if (options.repository && switching(options.repository))
-        throw new UserError("To switch repositories, run crowdians link in an interactive terminal.");
-      const binding = options.repository || (wizard && !state.repository)
-        ? await initialRepository(endpoints.apiUrl, options.repository, state.user_id, wizard)
+      if (options.repository) {
+        if (!json) console.error("Note: crowdians init --repo is deprecated. Use crowdians init and crowdians link <UUID>.");
+        if (switching(options.repository))
+          throw new UserError("To switch repositories, run crowdians link in an interactive terminal.");
+      }
+      const binding = options.repository
+        ? await initialRepository(endpoints.apiUrl, options.repository, state.user_id, false)
         : null;
       if (binding) {
         Object.assign(state, binding);
         saveBinding();
       } else save();
-      const changes = wizard ? await chooseAgents() :
-        (options.agents ?? []).map(agent => [agent, true]);
-      if (changes.length) applyAgents(changes);
-      const activeAgents = enabledAgents();
-      return await printSetup(wizard ? activeAgents : options.agents ?? [], { root, repository: state.repository ?? null,
-        ...(changes.length && { agents: activeAgents }) }, {
-          repositoryName: state.repository_name, setupAgents: options.agents, activeAgents, recordMode: recordMode(state),
-        });
+      let setupAgents = [];
+      if (wizard) {
+        setupAgents = await runAgentConnectFlow();
+      } else if (options.agents?.length) {
+        applyAgents(options.agents.map(agent => [agent, true]));
+        setupAgents = options.agents;
+      } else if (Array.isArray(options.agents) && options.agents.length === 0) {
+        markAgentsDeclined();
+      }
+      const status = currentHookStatus();
+      return await printSetup(setupAgents, {
+        root,
+        repository: state.repository ?? null,
+        agents: status.active,
+        ...(status.missing.length && { missing_hooks: status.missing }),
+      }, {
+        repositoryName: state.repository_name,
+        setupAgents,
+        activeAgents: status.active,
+        missingHooks: status.missing,
+        recordMode: recordMode(state),
+        declined: status.declined,
+      });
     }
     if (command === "link") {
-      if (options.show) return print({
-        root, repository: state.repository ?? null, repository_name: state.repository_name ?? null,
-      });
+      if (options.show) {
+        const status = currentHookStatus();
+        return print({
+          root,
+          repository: state.repository ?? null,
+          repository_name: state.repository_name ?? null,
+          agents: status.active,
+          ...(status.missing.length && { missing_hooks: status.missing }),
+        }, {
+          activeAgents: status.active,
+          missingHooks: status.missing,
+          recordMode: recordMode(state),
+          declined: status.declined,
+          show: true,
+        });
+      }
       if (!existsSync(file)) save();
       if (switching(options.repository)) {
         if (arg?.startsWith("--repo"))
           throw new UserError("You cannot switch repositories with --repo. Run crowdians link <UUID> or crowdians link in an interactive terminal.");
-        if (!interactive)
+        if (!interactive || runsInAgent())
           throw new UserError("To switch repositories, run crowdians link in an interactive terminal.");
         checkSwitch(state);
         // Never query the new server about submissions from the previous one.
@@ -642,7 +754,33 @@ async function run() {
         switchTarget(state, binding, endpoints);
       } else Object.assign(state, binding);
       saveBinding();
-      return print({ root, ...binding });
+      let setupAgents = [];
+      if (interactive && !runsInAgent() && !json && recordMode(state) !== "off" && currentHookStatus().unconfigured) {
+        try {
+          setupAgents = await runAgentConnectFlow();
+        } catch (error) {
+          if (!(error instanceof UserError && error.message === "Selection canceled.")) {
+            console.error(`Repository linked (${binding.repository_name || binding.repository}), but agent setup failed.`);
+            throw error;
+          }
+        }
+      }
+      const status = currentHookStatus();
+      const payload = {
+        root,
+        ...binding,
+        agents: status.active,
+        ...(status.missing.length && { missing_hooks: status.missing }),
+      };
+      const context = {
+        repositoryName: binding.repository_name,
+        setupAgents,
+        activeAgents: status.active,
+        missingHooks: status.missing,
+        recordMode: recordMode(state),
+        declined: status.declined,
+      };
+      return setupAgents.length ? await printSetup(setupAgents, payload, context) : print(payload, context);
     }
     if (agentWizard) {
       applyAgents(await chooseAgents());
@@ -965,6 +1103,7 @@ async function run() {
             suggestedCommit: draft.worktree === worktree ? draft.suggestedCommit : undefined,
           }];
         }),
+        command === "list" ? { hookWarning: hookNotice() } : undefined,
       );
     }
     if (command === "show") {
@@ -1023,7 +1162,7 @@ async function run() {
         }
       }
       const submitted = (receipt, title, existing = false) =>
-        print(receipt, { title, existing, webUrl: endpoints.webUrl });
+        print(receipt, { title, existing, webUrl: endpoints.webUrl, hookWarning: hookNotice() });
       targetLabel = target.label;
       if (!state.user_id) {
         state.user_id = target.user_id;

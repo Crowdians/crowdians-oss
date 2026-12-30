@@ -36,19 +36,21 @@ From the repository root, add `crowdians` to your PATH with `(cd apps/cli && npm
 
 ## Getting started
 
-Run `crowdians init` in your project root. The setup wizard guides you through sign-in, repository selection, and agent hooks.
+Run `crowdians init` in your project root to initialize local `.crowdians/` storage without signing in.
 
-1. At **Not signed in. Sign in now? [Y/n]**, press Enter to start browser approval. Review the access scope and permissions within 10 minutes. Pressing `n` cancels setup, prints local setup instructions to stderr, and exits successfully without initializing the project.
-2. Use ↑/↓ or `j`/`k` to move and Enter to select a repository. Choose **Skip (link later with crowdians link)** to work locally. If you cannot link or create a repository, setup continues locally.
-3. Use Space to toggle each agent and Enter to confirm. If your terminal does not support arrow keys, enter the listed numbers, separated by commas for multiple agents, then press Enter on an empty line to confirm.
+1. At **Connect an AI agent now? [Y/n]**, press Enter to choose automatic recording hooks, or `n` to stay manual-only.
+2. Use ↑/↓ or `j`/`k` to move, Space to toggle each agent (`Claude Code`, `Codex`, `Antigravity`), and Enter to confirm.
+3. On the first project setup with an agent selected, choose the global recording mode (`auto` recommended, `suggest`, or `off`). This mode applies across all worktrees in the project.
 
-To start without signing in, run `crowdians init --no-agent`. To install hooks at the same time, specify an agent instead, such as `crowdians init --agent codex`.
+To connect a remote Crowdians repository for review submissions or server recall, run `crowdians login` and `crowdians link` (or `crowdians link <UUID>`). If no hooks are configured in the current folder yet, `crowdians link` also offers to connect an AI agent.
+
+To initialize non-interactively, run `crowdians init --agent codex` or `crowdians init --no-agent`.
 
 ### Starting from an existing project
 
 After `crowdians init` with an agent enabled (or `crowdians agent add <name>` to refresh an existing setup), you can skip the history and start recording with your next task. To capture earlier decisions once, ask your coding agent:
 
-> Review project files and Git history. List the items to import and the target repository. Ask about missing context and permission to submit in one message. Wait for my reply. Save confirmed items locally, submit only the items I approve with `crowdians submit`, and share the web inbox link. Leave unknown reasons and sources out.
+> Review project files and Git history. List the items to import and the target repository. Also run `crowdians doctor --json` and check whether automatic recording hooks are active for this agent. Ask about missing context, permission to submit, and hook setup (if inactive) in one message. Wait for my reply. Save confirmed items locally, submit only the items I approve with `crowdians submit`, share the web inbox link, and report clearly if automatic recording hooks are still off. Leave unknown reasons and sources out.
 
 If a past ChatGPT or Claude web chat has useful context, ask it the following first. Paste only the summary alongside your request, without exporting the chat.
 
@@ -92,7 +94,7 @@ You can authorize account access before creating a repository. The CLI lists onl
 - `account` covers all your current and future repositories. If you also grant `repositories:create`, choose **+ Create new private repository** and enter the name twice. The CLI creates it through `POST /api/v1/client/repositories`.
 - `selected` covers only repositories you explicitly approve. Deleting all selected repositories leaves the approved list empty. To add a repository outside this scope, update the authorization on the web.
 
-Running `init` again keeps the current repository. For the initial link in a script, use `crowdians init --repo "$REPOSITORY_ID"` or `crowdians link "$REPOSITORY_ID"` with the full repository UUID. Switching repositories requires confirmation in an interactive terminal. Sync or retry any unconfirmed submissions first. After you confirm, future submissions of unsent drafts go to the new repository. Edits to existing documents become new drafts, and links to documents in the previous repository are removed.
+Running `init` again keeps the current repository. For the initial link in a script, use `crowdians link "$REPOSITORY_ID"` with the full repository UUID. Switching repositories requires confirmation in an interactive terminal. Sync or retry any unconfirmed submissions first. After you confirm, future submissions of unsent drafts go to the new repository. Edits to existing documents become new drafts, and links to documents in the previous repository are removed.
 
 ## Recall past decisions
 

@@ -96,12 +96,25 @@ function hookSetupNote(agents) {
   const codex = agents.includes("codex");
   const claude = agents.includes("claude");
   if (!codex && !claude) return "";
-  const settings = codex ? "Enable Hooks once per device in Codex settings. " : "";
-  const tools = codex && claude ? "both Codex and Claude Code" : codex ? "Codex" : "Claude Code";
-  const review = codex
-    ? " In Codex /hooks, review and trust this project's crowdians hook codex entries (UserPromptSubmit and Stop). Start a new session. Check with crowdians doctor --check-codex."
-    : "";
-  return "\n" + settings + "Trust this folder when you first open it in " + tools + "." + review;
+  const lines = [""];
+  if (codex && claude) {
+    lines.push(
+      "Next (Codex & Claude Code):",
+      "  1. Enable Hooks in Codex settings & trust this folder in both apps",
+      "  2. Approve crowdians hook codex (UserPromptSubmit, Stop) in Codex /hooks, then start a new session",
+      "  3. Check with: crowdians doctor --check-codex",
+    );
+  } else if (codex) {
+    lines.push(
+      "Next (Codex):",
+      "  1. Enable Hooks in Codex settings & trust this folder",
+      "  2. Approve crowdians hook codex (UserPromptSubmit, Stop) in /hooks, then start a new session",
+      "  3. Check with: crowdians doctor --check-codex",
+    );
+  } else {
+    lines.push("Next (Claude Code): Trust this folder when you first open it.");
+  }
+  return "\n" + lines.join("\n");
 }
 
 function repositoryLabel(id, name) {
@@ -116,20 +129,45 @@ function pauseHint(scope) {
   return scope ? " · " + scope : "";
 }
 
-export function format(command, data, { json, hint, pending, title, existing, webUrl, repositoryName, setupAgents, activeAgents, recordMode, tty = process.stdout.isTTY,
+export function format(command, data, { json, hint, pending, title, existing, webUrl, repositoryName, setupAgents, activeAgents, missingHooks, recordMode, declined, show, hookWarning, tty = process.stdout.isTTY,
   columns = process.stdout.columns || 96, color = !("NO_COLOR" in process.env) } = {}) {
   const raw = () => JSON.stringify(data, null, 2);
   if (json || !tty || command === "hook") return raw();
   const bold = text => color ? "\x1b[1m" + text + "\x1b[0m" : text;
+  const inactiveWarning = () => [
+    bold("⚠ Automatic recording is OFF — without an AI agent connected, decisions will NOT be captured automatically."),
+    "Manual crowdians save still works. Connect anytime with: crowdians agent add <claude|codex|antigravity>",
+  ];
+  const missingWarning = list => [
+    bold(`⚠ Recording hook missing or outdated for ${list.map(agentLabel).join(", ")}. Run: crowdians agent add ${list[0]}`),
+  ];
   switch (command) {
     case "init": {
-      const hasAgents = (activeAgents ?? data.agents ?? []).length > 0;
-      return [bold("Initialized") + " · " + clean(data.root), repositoryLabel(data.repository, repositoryName),
-        ...(data.agents ? [hooks(data.agents) + hookSetupNote(setupAgents ?? data.agents)] : []),
-        "Auto mode saves local drafts only and never uploads full conversations.",
-        "Turning it off with crowdians mode off keeps your link and manual saves.",
-        ...(hasAgents ? ["Existing project? Ask your agent to save past decisions in Crowdians, or start fresh today."] : []),
-        ...(recordMode ? [`Recording mode · ${recordMode}. To change it, run ${recordModes.filter(mode => mode !== recordMode).map(mode => "crowdians mode " + mode).join(" or ")}`] : [])].join("\n");
+      const agents = activeAgents ?? data.agents ?? [];
+      const missing = missingHooks ?? data.missing_hooks ?? [];
+      const hasAgents = agents.length > 0;
+      const lines = [
+        bold("Initialized") + " · " + clean(data.root),
+        repositoryLabel(data.repository, repositoryName),
+        hooks(agents),
+      ];
+      if (missing.length && recordMode !== "off") lines.push(...missingWarning(missing));
+      if (hasAgents) {
+        if (recordMode) {
+          const others = recordModes.filter(mode => mode !== recordMode).join(" | ");
+          lines.push(`Global recording mode · ${recordMode} (change: crowdians mode ${others})`);
+        }
+        const note = hookSetupNote(setupAgents ?? agents);
+        if (note) lines.push(note.slice(1));
+        lines.push(
+          "",
+          "Local drafts only — full chats are never uploaded.",
+          "Existing project? Ask your agent to import past decisions.",
+        );
+      } else {
+        lines.push(...inactiveWarning());
+      }
+      return lines.join("\n");
     }
     case "mode":
       return "Recording mode · " + data.mode + (data.scope ? " · " + data.scope : "") +
@@ -140,10 +178,20 @@ export function format(command, data, { json, hint, pending, title, existing, we
       return "Automatic recording · " + (data.paused ? "paused" + pauseHint(data.scope) : "not paused · " + data.scope);
     case "quiet":
       return ["Crowdians Quiet · " + data.status, clean(data.path), hint].filter(Boolean).join("\n");
-    case "link":
+    case "link": {
       if (data.items) return data.items.map(item => clean(item.name) + " · " + clean(item.id)).join("\n")
         || "No repositories available. Create one on the web or check your access.";
-      return [repositoryLabel(data.repository, data.repository_name), ...(data.root ? ["Folder · " + clean(data.root)] : [])].join("\n");
+      const agents = activeAgents ?? data.agents;
+      const missing = missingHooks ?? data.missing_hooks ?? [];
+      const lines = [repositoryLabel(data.repository, data.repository_name), ...(data.root ? ["Folder · " + clean(data.root)] : [])];
+      if (Array.isArray(agents)) {
+        lines.push(hooks(agents) + (agents.length && setupAgents?.length ? hookSetupNote(setupAgents) : ""));
+        if (missing.length && recordMode !== "off") lines.push(...missingWarning(missing));
+        if (agents.length === 0 && recordMode !== "off" && (!show || !declined)) lines.push(...inactiveWarning());
+        else if (agents.length > 0 && recordMode) lines.push(`Global recording mode · ${recordMode}`);
+      }
+      return lines.join("\n");
+    }
     case "agent":
     case "hooks":
       return data.agents ? hooks(data.agents) + hookSetupNote(data.agents) : agentLabel(data.agent) + " recording hook " + (data.enabled ? "enabled." + hookSetupNote([data.agent]) : "disabled.");
@@ -172,7 +220,11 @@ export function format(command, data, { json, hint, pending, title, existing, we
         "Permissions · " + permissions, "Authentication · " + (data.source === "environment" ? "Environment variable" : "CLI sign-in")].join("\n");
     }
     case "list":
-      return table(data, columns, bold) + (data.some(item => item.state === "pending") ? "\n" + pendingHint : "");
+      return [
+        table(data, columns, bold),
+        ...(data.some(item => item.state === "pending") ? [pendingHint] : []),
+        ...(hookWarning ? [bold(hookWarning)] : []),
+      ].join("\n");
     case "find":
       return table(data, columns, bold);
     case "sync":
@@ -182,8 +234,11 @@ export function format(command, data, { json, hint, pending, title, existing, we
       if (data.state === "registered") return "Already registered · " + label;
       const link = reviewLink(data.submission_id, webUrl);
       const count = data.candidate_ids ? Object.keys(data.candidate_ids).length : 1;
-      return bold(existing ? "Already submitted" : "Submitted") + " · " + label + " (" + draftCount(count) + ")\n" +
-        (link ? "Review queue · " + link : "Open the review queue on the web. Set CROWDIANS_WEB_URL to show a link.");
+      return [
+        bold(existing ? "Already submitted" : "Submitted") + " · " + label + " (" + draftCount(count) + ")",
+        link ? "Review queue · " + link : "Open the review queue on the web. Set CROWDIANS_WEB_URL to show a link.",
+        ...(hookWarning ? [bold(hookWarning)] : []),
+      ].join("\n");
     }
     case "search":
       if (!data.items.length) return ["No results found.", hint].filter(Boolean).join("\n");

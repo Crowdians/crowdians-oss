@@ -93,21 +93,67 @@ test("explicit code modes and a revoked session prompt for fresh approval", t =>
   assert.match(run(["login"]).stderr, /Verification code/);
 });
 
-test("init can decline, then sign in, select a repository and enable Codex in one run", t => {
-  const { cwd, run, repo } = project(t);
+test("init initializes locally without login, prompts for agent and first global mode, and link connects repository", t => {
+  const { cwd, run, repo, env } = project(t);
   const declined = run(["init"], ["n"]);
-  assert.match(declined.stderr, /Not signed in\. Sign in now\? \[Y\/n\]/);
-  assert.match(declined.stderr, /Setup canceled\. .*without signing in.*crowdians init --no-agent.*crowdians init --agent <name>/);
-  assert.equal(declined.stdout, "");
-  assert.equal(existsSync(join(cwd, ".crowdians")), false);
-  const { stdout, stderr } = run(["init"], ["\r", "\r", "j \r"]);
-  assert.ok(stderr.includes("Signed in") && stderr.includes("+ Create new private repository") && stderr.includes("Skip (link later with crowdians link)"));
-  assert.match(stdout, /Initialized[\s\S]*Test project[\s\S]*Codex/);
-  assert.equal(JSON.parse(run(["link", "--show", "--json"]).stdout).repository, repo);
+  assert.match(declined.stderr, /\nNo AI agent is connected in this folder yet\.\nConnect an AI agent now\? \[Y\/n\]/);
+  assert.match(declined.stdout, /Initialized[\s\S]*Automatic recording hooks · None[\s\S]*decisions will NOT be captured automatically/);
+  assert.equal(existsSync(join(cwd, ".crowdians")), true);
+
+  const connected = run(["init"], ["y", "j \r", "j\r"]);
+  assert.match(connected.stderr, /Select AI agents for automatic recording[\s\S]*Select global recording mode \(applies to all worktrees in this project\)/);
+  assert.match(connected.stdout, /Initialized[\s\S]*Codex[\s\S]*Global recording mode · suggest/);
   assert.equal(existsSync(join(cwd, ".codex", "hooks.json")), true);
+
+  // Second init when an agent is already active skips the Y/n prompt and global mode prompt.
+  const second = run(["init"], ["\r"]);
+  assert.doesNotMatch(second.stderr, /No AI agent is connected|Select global recording mode/);
+  assert.match(second.stdout, /Codex/);
+
+  env.CROWDIANS_CLI_TOKEN = randomUUID();
+  assert.match(run(["link"], ["\r"]).stdout, /Test project[\s\S]*Codex/);
+  const shown = JSON.parse(run(["link", "--show", "--json"]).stdout);
+  assert.equal(shown.repository, repo);
+  assert.deepEqual(shown.agents, ["codex"]);
   assert.match(run(["agent"], ["j \r"]).stdout, /Automatic recording hooks · None/);
-  assert.match(run(["link"], ["\r"]).stdout, /Test project/);
-  assert.match(run(["init"], ["\r"]).stdout, /Test project/);
+});
+
+test("link prompts for AI agent connection on first unconfigured link and reports doctor diagnostics", t => {
+  const { cwd, run, repo, env } = project(t);
+  env.CROWDIANS_CLI_TOKEN = randomUUID();
+  const linked = run(["link", repo], ["y", "j \r", "\r"]);
+  assert.match(linked.stderr, /Connect an AI agent now\? \[Y\/n\]/);
+  assert.match(linked.stderr, /Select global recording mode/);
+  assert.match(linked.stdout, /Test project[\s\S]*Codex[\s\S]*Global recording mode · auto/);
+
+  // Removing hook registration while keeping the hook file triggers HOOK_NOT_REGISTERED and NO_HOOKS_ENABLED.
+  const statePath = join(cwd, ".crowdians", "state.json");
+  const state = JSON.parse(readFileSync(statePath, "utf8"));
+  state.agents = {};
+  writeFileSync(statePath, JSON.stringify(state));
+
+  const doctor = JSON.parse(run(["doctor", "--json"]).stdout);
+  assert.ok(doctor.issues.some(issue => issue.code === "HOOK_NOT_REGISTERED"));
+  assert.ok(doctor.issues.some(issue => issue.code === "NO_HOOKS_ENABLED"));
+  assert.equal(doctor.currentAgent, null);
+  assert.equal(doctor.currentAgentReady, null);
+
+  env.CLAUDECODE = "1";
+  const claudeDoctor = JSON.parse(run(["doctor", "--json"]).stdout);
+  assert.equal(claudeDoctor.currentAgent, "claude");
+  assert.equal(claudeDoctor.currentAgentReady, false);
+  // AI shell must not hang on interactive link selector.
+  assert.match(run(["link"], [], 1).stderr, /requires a repository UUID.*crowdians link --list --json/);
+  delete env.CLAUDECODE;
+
+  // Declining in init suppresses repeated link --show warnings, and mode off sets currentAgentReady to false.
+  run(["init"], ["n"]);
+  assert.doesNotMatch(run(["link", "--show"]).stdout, /Automatic recording is OFF/);
+  run(["agent", "add", "claude"]);
+  run(["mode", "off"]);
+  env.CLAUDECODE = "1";
+  assert.equal(JSON.parse(run(["doctor", "--json"]).stdout).currentAgentReady, false);
+  delete env.CLAUDECODE;
 });
 
 test("explicit flags and JSON bypass selectors and never silently switch targets", t => {
@@ -129,12 +175,14 @@ test("hook selection allows a concurrent save and keeps the new draft", t => {
   const { run, env, repo } = project(t);
   env.CROWDIANS_CLI_TOKEN = randomUUID();
   run(["init", "--repo", repo]);
-  for (const command of ["agent", "init"]) {
-    env.SAVE_DURING_SELECTION = "during " + command;
-    run([command], ["j \r"]);
-    const drafts = JSON.parse(run(["list", "--json"]).stdout);
-    assert.ok(drafts.some(draft => draft.title === env.SAVE_DURING_SELECTION));
-  }
+  env.SAVE_DURING_SELECTION = "during agent";
+  run(["agent"], ["j \r"]);
+  let drafts = JSON.parse(run(["list", "--json"]).stdout);
+  assert.ok(drafts.some(draft => draft.title === env.SAVE_DURING_SELECTION));
+  env.SAVE_DURING_SELECTION = "during init";
+  run(["init"], ["y", "j \r", "\r"]);
+  drafts = JSON.parse(run(["list", "--json"]).stdout);
+  assert.ok(drafts.some(draft => draft.title === env.SAVE_DURING_SELECTION));
 });
 
 test("switching the shared skill from Codex to Antigravity keeps the user's version", t => {
@@ -182,12 +230,11 @@ test("removing an agent with a missing hook respects the other owner and persona
   assert.equal(readFileSync(skill, "utf8"), "personal instructions");
 });
 
-test("init can skip the repository and still configure hooks", t => {
-  const { run, env, cwd } = project(t);
-  env.CROWDIANS_CLI_TOKEN = randomUUID();
-  const { stdout, stderr } = run(["init"], ["k\r", " \r"]);
+test("init configures local hooks and Quiet without signing in", t => {
+  const { run, cwd } = project(t);
+  const { stdout, stderr } = run(["init"], ["y", " \r", "\r"]);
   assert.match(stdout, /No repository linked[\s\S]*Claude Code/);
-  assert.match(stderr, /Choosing Claude Code installs Quiet[\s\S]*Select agents[\s\S]*Quiet installed for all your Claude Code projects/);
+  assert.match(stderr, /Select AI agents for automatic recording[\s\S]*Claude Code \(also installs Quiet unless removed\)[\s\S]*Quiet installed for all your Claude Code projects/);
   assert.ok(existsSync(join(cwd, ".claude", "skills", "crowdians-quiet", ".claude-plugin", "plugin.json")));
   run(["quiet", "remove"]);
   run(["agent"], ["\r"]);

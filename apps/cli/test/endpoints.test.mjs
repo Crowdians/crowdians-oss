@@ -707,6 +707,7 @@ test("account discovery: non-Git interactive init ignores the parent API binding
   const cwd = join(root, "child");
   mkdirSync(cwd);
   const output = run(["init"], { cwd, answer: "n" });
-  assert.match(output, /Not signed in.*Sign in now/);
-  assert.equal(existsSync(join(cwd, ".crowdians")), false);
+  assert.match(output, /Connect an AI agent now\? \[Y\/n\]/);
+  assert.equal(existsSync(join(cwd, ".crowdians")), true);
+  assert.equal(JSON.parse(readFileSync(join(cwd, ".crowdians", "state.json"), "utf8")).repository ?? null, null);
 });

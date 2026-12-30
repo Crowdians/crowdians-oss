@@ -98,8 +98,12 @@ export async function withQuestions(run, io = terminal()) {
   }
 }
 
-export async function confirm(message, defaultYes = true, io = terminal()) {
-  const question = message + (defaultYes ? " [Y/n] " : " [y/N] ");
+export async function confirm(message, defaultYes = true, io = terminal(), { bold = false } = {}) {
+  const suffix = defaultYes ? " [Y/n]" : " [y/N]";
+  const color = bold && !("NO_COLOR" in process.env) && io.output.isTTY;
+  const lines = message.split("\n");
+  const last = lines.pop() + suffix;
+  const question = [...lines, color ? `\x1b[1m${last}\x1b[0m` : last].join("\n") + " ";
   if (!canUseKeys(io)) return withQuestions(async ask => {
     while (true) {
       const answer = await ask(question);
@@ -141,7 +145,7 @@ async function select(message, choices, selected, io) {
   let cursor = 0;
   const count = Math.min(choices.length, Math.max(1, (output.rows || 24) - 4));
   const hint = selected ? "↑↓ move · Space toggle · Enter confirm" : "↑↓ move · Enter select";
-  output.write(`${message} (${hint})\n`);
+  output.write(`${message}\n${hint}\n\n`);
   function render() {
     const start = Math.max(0, Math.min(cursor - Math.floor(count / 2), choices.length - count));
     const lines = choices.slice(start, start + count).map((label, i) => {

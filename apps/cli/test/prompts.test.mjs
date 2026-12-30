@@ -48,9 +48,8 @@ test("selectOne accepts arrows and j/k, wraps, and cleans up", async () => {
 test("selectMany toggles with Space and retains configured agent state", async () => {
   const io = rawTerminal();
   const answer = promptAgents({ claude: "enabled" }, io);
-  assert.match(io.text(), /Claude Code.*Quiet.*across all your projects.*unless you removed it with CLI 0\.1\.3 or later/);
-  assert.match(io.text(), /Select agents for automatic recording \(↑↓ move · Space toggle · Enter confirm\)/);
-  assert.match(io.text(), /❯ \[x\] Claude Code/);
+  assert.match(io.text(), /Select AI agents for automatic recording in this folder\n↑↓ move · Space toggle · Enter confirm/);
+  assert.match(io.text(), /❯ \[x\] Claude Code \(also installs Quiet unless removed\)/);
   await io.press(" \x1b[A \r");
   assert.deepEqual(await answer, [["claude", false], ["codex", false], ["antigravity", true]]);
   assert.match(io.text(), /❯ \[x\] Antigravity/);

@@ -481,3 +481,25 @@ export function hookInstalled(root, agent, sessionOnly = false) {
       [...hookEvents(agent), "SessionStart"].every(event => has(event, sessionFlag));
   } catch { return false; }
 }
+
+export function worktreeHookStatus(root, currentAgents = {}) {
+  const names = ["claude", "codex", "antigravity"];
+  const registered = [];
+  const active = [];
+  const missing = [];
+  const unregisteredInstalled = [];
+  for (const agent of names) {
+    const installed = root ? hookInstalled(root, agent) : false;
+    if (currentAgents?.[agent]) {
+      registered.push(agent);
+      if (installed) active.push(agent);
+      else missing.push(agent);
+    } else if (installed) {
+      unregisteredInstalled.push(agent);
+    }
+  }
+  const entries = Object.keys(currentAgents ?? {});
+  const unconfigured = entries.length === 0;
+  const declined = !unconfigured && registered.length === 0 && entries.every(key => currentAgents[key] === null);
+  return { registered, active, missing, unregisteredInstalled, unconfigured, declined };
+}

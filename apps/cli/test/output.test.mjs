@@ -135,22 +135,27 @@ test("hook setup guidance covers only the selected agents in human output", () =
   const init = { root: "/project", agents: ["codex", "claude"] };
   const add = { agent: "codex", enabled: true };
   const combined = format("init", init, terminal);
-  assert.match(format("init", init, { ...terminal, recordMode: "auto" }), /\nRecording mode · auto\. To change it, run crowdians mode suggest or crowdians mode off$/);
-  assert.match(combined, /Enable Hooks once per device in Codex settings.*Trust this folder when you first open it in both Codex and Claude Code/);
+  assert.match(format("init", init, { ...terminal, recordMode: "auto" }), /\nGlobal recording mode · auto \(change: crowdians mode suggest \| off\)/);
+  assert.match(format("init", { root: "/project", agents: [] }, { ...terminal, recordMode: "auto" }), /Automatic recording is OFF.*decisions will NOT be captured automatically/);
+  assert.doesNotMatch(format("init", { root: "/project", agents: [] }, { ...terminal, recordMode: "auto" }), /Global recording mode · auto/);
+  assert.match(format("link", { root: "/project", repository: id, repository_name: "Example", agents: [] }, { ...terminal, recordMode: "auto" }), /Automatic recording is OFF/);
+  assert.match(format("list", [row], { ...terminal, hookWarning: "⚠ No AI agent connected" }), /⚠ No AI agent connected$/);
+  assert.equal(format("list", [row], { tty: false, hookWarning: "⚠ No AI agent connected" }), JSON.stringify([row], null, 2));
+  assert.equal(format("list", [row], { tty: true, json: true, hookWarning: "⚠ No AI agent connected" }), JSON.stringify([row], null, 2));
+  assert.match(combined, /Enable Hooks in Codex settings & trust this folder in both apps/);
   for (const message of [combined, format("agent", add, terminal), format("agent", { agents: ["codex"] }, terminal)])
-    assert.match(message, /\/hooks.*crowdians hook codex.*UserPromptSubmit.*Stop.*doctor --check-codex/);
+    assert.match(message, /crowdians hook codex \(UserPromptSubmit, Stop\).*\/hooks[\s\S]*doctor --check-codex/);
   assert.doesNotMatch(format("agent", { agent: "claude", enabled: true }, terminal), /check-codex/);
-  assert.equal(combined.split("\n").length, 7);
-  assert.match(combined, /\nExisting project\? Ask your agent to save past decisions in Crowdians, or start fresh today\.$/);
+  assert.match(combined, /\nExisting project\? Ask your agent to import past decisions\.$/);
   assert.doesNotMatch(format("init", { root: "/project" }, terminal), /Existing project/);
   assert.doesNotMatch(format("init", { root: "/project", agents: [] }, { ...terminal, activeAgents: [] }), /Existing project/);
   assert.match(format("init", { root: "/project" }, { ...terminal, activeAgents: ["claude"] }), /\nExisting project\?/);
   assert.doesNotMatch(format("agent", add, terminal), /Existing project/);
-  assert.match(format("agent", add, terminal), /Enable Hooks.*Codex settings.*Trust this folder.*first open it in Codex/);
-  assert.match(format("agent", { agent: "claude", enabled: true }, terminal), /Trust this folder.*first open it in Claude Code/);
-  assert.doesNotMatch(format("init", init, { ...terminal, setupAgents: ["claude"] }), /Hooks/);
-  assert.doesNotMatch(format("agent", { ...add, enabled: false }, terminal), /Hooks|Trust this folder/);
-  assert.doesNotMatch(format("init", { ...init, agents: ["antigravity"] }, terminal), /Hooks|Trust this folder/);
+  assert.match(format("agent", add, terminal), /Enable Hooks in Codex settings & trust this folder/);
+  assert.match(format("agent", { agent: "claude", enabled: true }, terminal), /Next \(Claude Code\): Trust this folder/);
+  assert.doesNotMatch(format("init", init, { ...terminal, setupAgents: ["claude"] }), /Enable Hooks/);
+  assert.doesNotMatch(format("agent", { ...add, enabled: false }, terminal), /Enable Hooks|Trust this folder/);
+  assert.doesNotMatch(format("init", { ...init, agents: ["antigravity"] }, terminal), /Enable Hooks|Trust this folder/);
   for (const [command, data] of [["init", init], ["agent", add]]) {
     assert.equal(format(command, data, { ...terminal, json: true }), JSON.stringify(data, null, 2));
     assert.equal(format(command, data, { tty: false }), JSON.stringify(data, null, 2));
@@ -192,8 +197,10 @@ test("terminal lists repository IDs and appends draft hints to empty searches", 
 });
 
 test("setup and local save explain privacy and the pending count", () => {
-  const init = format("init", { root: "project" }, { tty: true });
-  assert.match(init, /Auto mode.*local drafts.*never uploads full conversations/);
-  assert.match(init, /mode off.*manual saves/);
+  const init = format("init", { root: "project", agents: ["claude"] }, { tty: true, recordMode: "auto" });
+  assert.match(init, /Local drafts only — full chats are never uploaded/);
+  assert.match(init, /crowdians mode suggest \| off/);
+  const noHooks = format("init", { root: "project", agents: [] }, { tty: true });
+  assert.match(noHooks, /Automatic recording is OFF/);
   assert.match(format("save", { id: "a", head_id: "b", unsent: 3 }, { tty: true }), /3 unsent.*crowdians submit/);
 });
