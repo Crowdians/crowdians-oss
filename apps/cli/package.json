@@ -1,7 +1,7 @@
 {
   "license": "Apache-2.0",
   "name": "@crowdians/cli",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "description": "Save project decisions as local Markdown drafts, submit them for review, and search Crowdians documents.",
   "homepage": "https://crowdians.com",
   "publishConfig": { "access": "public" },

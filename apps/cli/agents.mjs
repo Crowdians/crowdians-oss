@@ -4,11 +4,22 @@ import { existsSync, readdirSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { hookInstalled } from "./project.mjs";
-import { selectMany } from "./prompts.mjs";
+import { confirm, selectMany, selectOne } from "./prompts.mjs";
 import { agentLabel } from "./output.mjs";
 import { agentKind, UserError } from "./api.mjs";
 
 const agents = ["claude", "codex", "antigravity"];
+const modeChoices = [
+  ["auto", "Auto — save decision drafts automatically (Recommended)"],
+  ["suggest", "Suggest — ask before saving drafts"],
+  ["off", "Off — manual crowdians save only"],
+];
+
+export function agentHookKey(agent) {
+  if (agent === "claude-code" || agent === "claude") return "claude";
+  if (agent === "codex" || agent === "antigravity") return agent;
+  return null;
+}
 
 export function runningAgent(env = process.env) {
   const override = env.CROWDIANS_AGENT?.trim();
@@ -57,15 +68,27 @@ function detected(agent) {
   } catch { return false; }
 }
 
+export async function promptConnectAgent(io) {
+  return confirm("\nNo AI agent is connected in this folder yet.\nConnect an AI agent now?", true, io, { bold: true });
+}
+
 export async function promptAgents(current, io) {
   const configured = Object.keys(current).length > 0;
   const initial = agents.flatMap((agent, index) =>
     (configured ? current[agent] : detected(agent)) ? [index] : []);
+  const labels = agents.map(agent =>
+    agent === "claude" ? `${agentLabel(agent)} (also installs Quiet unless removed)` : agentLabel(agent));
   const selected = await selectMany(
-    "Choosing Claude Code installs Quiet to reduce recording messages across all your projects unless you removed it with CLI 0.1.3 or later.\n" +
-    "Select agents for automatic recording",
-    agents.map(agentLabel), initial, io);
+    "Select AI agents for automatic recording in this folder",
+    labels, initial, io);
   return agents.map((agent, index) => [agent, selected.has(index)]);
+}
+
+export async function promptRecordingMode(io) {
+  const index = await selectOne(
+    "\nSelect global recording mode (applies to all worktrees in this project)",
+    modeChoices.map(([, label]) => label), io);
+  return modeChoices[index][0];
 }
 
 function projectHookStatus(project, roots) {
