@@ -1,93 +1,178 @@
-# Crowdians
+<p align="center">
+  <strong>English</strong> ·
+  <a href="docs/readme/ko.md">한국어</a> ·
+  <a href="docs/readme/ja.md">日本語</a> ·
+  <a href="docs/readme/zh-CN.md">简体中文</a> ·
+  <a href="docs/readme/zh-TW.md">繁體中文</a> ·
+  <a href="docs/readme/es.md">Español</a> ·
+  <a href="docs/readme/pt-BR.md">Português (Brasil)</a> ·
+  <a href="docs/readme/fr.md">Français</a>
+</p>
 
-Crowdians는 AI와 대화하며 내린 결정을 기록하고 다시 찾는 도구입니다. 원격 MCP로 보낸 요약은 검토함에 후보로 들어갑니다. 사용자가 검토한 뒤 문서로 등록합니다. CLI를 쓰면 Markdown 후보를 로컬에 먼저 보관할 수 있습니다.
+<h1 align="center">
+  <a href="https://crowdians.com/landing/en"><img src="docs/images/crowdians.svg" alt="Crowdians" width="100%"></a>
+</h1>
 
-[서비스](https://crowdians.com) · [MCP 연결 가이드](https://crowdians.com/ko/docs/mcp) · [CLI 가이드](https://crowdians.com/ko/docs/cli)
+<p align="center">
+  <strong>Many AIs. One memory.</strong><br>
+  A private journal of your work with AI, written in your own words.
+</p>
 
-## 왜 만들었나요?
+<p align="center">
+  <strong><a href="#web">Start on the web</a></strong> ·
+  <a href="https://crowdians.com/landing/en">See the demo</a> ·
+  <a href="#mcp">Connect an AI app</a> ·
+  <a href="#local">Try the CLI</a> ·
+  <a href="https://crowdians.com/en/docs">Guides</a>
+</p>
 
-AI가 구현을 더 많이 맡으면서 제가 코드를 직접 들여다보는 시간은 줄었습니다. 나중에 다시 알고 싶은 건 “그때 어떤 선택지를 놓고 고민했고, 왜 이쪽을 골랐지?”였습니다. 그 과정은 AI와 나눈 대화에 남아 있었습니다.
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/crowdians-demo-en.png">
+    <img src="docs/images/crowdians-demo-en.gif" alt="Claude Code sends a draft to Crowdians. After I review and add it, I can search for shipping and ask Codex why we chose the cart." width="100%">
+  </picture>
+  <br><sub>20-second demo with sample data · <a href="#example">Read the note</a></sub>
+</p>
 
-예를 들어 코드에는 장바구니에서 배송비를 표시하는 동작이 남습니다. 상품 상세 화면을 제외한 이유는 대화에 있었습니다. 주문 금액이 정해져야 배송비를 계산할 수 있기 때문입니다.
+## What is Crowdians?
 
-Crowdians는 그 대화에서 결정과 이유를 추려 초안으로 남깁니다. 프로젝트에 CLI 훅을 연결하면 작업 중인 AI가 정리한 초안을 내 PC에 저장합니다. 다음 작업에서는 로그인 없이 검색할 수 있습니다.
+You planned a feature with Claude and built it with Codex. A week later, which chat explains why you chose that approach? Crowdians keeps each project’s decisions, the reasons behind them, and your assistants’ changes in one place.
 
-```sh
-crowdians find 배송비
-```
+Write a note yourself or ask a connected assistant for a draft. You decide which drafts to keep from your inbox and which repositories each assistant can read.
 
-## 검토함에서 검색까지
+- **Planning a feature?** Note which alternatives you ruled out and why.
+- **Returning to a bug?** Check what the assistant changed, what it tested, and what’s still open.
+- **Revisiting a decision?** Follow a [link to the exact revision](https://crowdians.com/en/docs/features/links) you relied on, even if the source has changed since.
 
-| AI가 정리한 초안 검토 | 다음 작업에서 결정 검색 |
-| --- | --- |
-| <img src="docs/images/cr_review.jpg" width="360" alt="간편결제를 먼저 보여 주기로 한 이유를 검토하는 화면"> | <img src="docs/images/cr_search.jpg" width="360" alt="배송비 정책과 관련된 결정 및 질문을 찾은 화면"> |
+<a name="example"></a>
 
-화면 속 사례와 수치는 기능 설명을 위한 예시입니다.
+### Why did we put shipping costs in the cart?
 
-## 기록은 어디로 가나요?
+The code tells you where the estimate appears. Last week’s note explains why we ruled out the product page.
+
+> **I chose to show shipping next to the order total**
+>
+> Five of the eight shoppers we interviewed didn’t see shipping costs until checkout. We need the order total to estimate shipping, and the product page only shows one item.
+>
+> Claude suggested the cart. I picked the spot beside the total. We still need to decide which address to use.
+
+Once you add the note to your Crowdians repository, you can reread it yourself or ask Codex to find the reason before it builds the mobile checkout.
+
+<a name="web"></a>
+
+## Write your first note in a browser
+
+1. [Sign in or create an account](https://crowdians.com/login), then [create a private repository](https://crowdians.com/repositories?create=repository). It’s a space for your notes. You can start without installing anything or connecting an AI.
+2. [Write a document](https://crowdians.com/repositories?create=document) titled **Four spots in our first pottery class**. Add “We have four wheels. With six students, two would have to wait.” A note you write yourself skips the inbox when you save it.
+3. [Search for “wheels”](https://crowdians.com/search?q=wheels). Even if you forget the title, a detail from the note can lead you back to the decision.
+
+<a name="mcp"></a>
+
+## Use the same decisions across AI apps
+
+Follow the [connection guide for your app](https://crowdians.com/en/docs/mcp). If it asks for the remote MCP server URL, enter the address below.
 
 ```text
-프로젝트의 .crowdians/
-├── drafts/       문서 ID별 최신 Markdown 본문
-└── state.json    제목, 수정 이력, 제출 상태
+https://mcp.crowdians.com/mcp
 ```
 
-제목을 바꿔도 같은 문서를 찾을 수 있도록 파일명에는 문서 ID를 씁니다. 로컬 초안 중 제출한 항목만 웹 검토함으로 전송합니다. 원격 MCP는 승인한 저장소의 웹 검토함으로 직접 보냅니다.
+1. Sign in to Crowdians and create or choose a repository. Allow **Submit drafts** to record and **Read documents** to search.
+2. Ask your assistant, “We chose the cart because shipping depends on the order total. Record that in Crowdians.”
+3. In your inbox, [review the draft](https://crowdians.com/en/docs/review), edit it if needed, and add it to your documents.
+4. In a new chat with access to the same repository, ask “Search Crowdians. Why did we choose the cart for shipping?”
 
-## 코드에서 확인할 설계 결정
+<details>
+<summary>Install the Codex or Antigravity plugin</summary>
 
-| 질문 | 구현 |
-| --- | --- |
-| 대화에서 나온 결정을 어떻게 파일로 남길까? | [에이전트 설정](apps/cli/agents.mjs) · [기록 테스트](apps/cli/test/recording.test.mjs) · [Markdown 파일 관리](apps/cli/draft-files.mjs) |
-| 로컬 MCP가 다른 폴더에 쓰는 일을 어떻게 막을까? | [연결 경로 확인](apps/mcp/local.mjs) |
-| 제출한 초안을 어디서 검토할까? | [Next.js 검토 화면](apps/web/src/features/review) |
-| 두 탭이 서로 다른 동의 설정을 동시에 저장하면? | [회원 행 잠금과 변경 필드 병합](apps/api/src/crowdians_api/presentation/analytics.py#L85) |
-| 무료 베타에서 등록을 막지 않고 100개 초과분만 세려면? | [비동기 집계](apps/api/src/crowdians_api/infrastructure/analytics.py) · [등록과 취소 테스트](apps/api/tests/test_plan_trial.py) |
-
-## 처음 살펴보기
-
-Node.js 24.24.0에서 아래 명령으로 계정 없이 CLI 도움말을 확인할 수 있습니다.
-
-```sh
-node apps/cli/cli.mjs --help
-```
-
-| 구성 | 역할 | 개발 안내 |
-| --- | --- | --- |
-| Web | Next.js 화면과 웹 세션 | [로컬 실행](DEVELOPMENT.md) |
-| API | FastAPI, PostgreSQL, 권한 검사 | [API](apps/api/README.md) |
-| CLI | Markdown 후보와 동기화 | [CLI](apps/cli/README.md) |
-| MCP | AI 앱 연결과 기록·검색 | [원격 서버](apps/mcp/README.md) · [로컬 기록](apps/mcp/LOCAL.md) |
-
-## 이 저장소의 범위
-
-이 소스에는 배포용 서버 설정, 실제 계정, 인증 정보, 운영 데이터가 포함되지 않습니다. 서비스 전용 이미지와 글꼴은 기본 도형과 시스템 글꼴로 대체했습니다. 약관과 개인정보처리방침 화면은 예시입니다. 별도 서비스를 운영한다면 운영자 정보와 외부 서비스 주소, 데이터 처리 내용을 직접 구성하세요.
-
-CLI와 연결 예시는 기본적으로 Crowdians의 공개 서비스를 사용합니다. 로컬 개발 중에는 데이터를 보내기 전에 연결 대상과 권한을 확인하세요.
-
-[개발 환경](DEVELOPMENT.md) · [보안 제보](SECURITY.md) · [제3자 자료](THIRD_PARTY.md)
-
-## 플러그인 설치
-
-Codex에서 다음 두 명령을 실행하고 앱을 다시 시작한 뒤 Crowdians에 로그인하세요.
+**[Codex](plugins/crowdians/README.md)**
 
 ```sh
 codex plugin marketplace add Sang0424/crowdians-oss
 codex plugin add crowdians@crowdians
 ```
 
-Antigravity에서는 저장소를 내려받고 루트에서 실행하세요.
+Restart Codex, then sign in to Crowdians when prompted.
+
+**[Antigravity](antigravity/crowdians/README.md)**
+
+Clone this repository and run the commands from its root.
 
 ```sh
 agy plugin validate ./antigravity/crowdians --strict
 agy plugin install ./antigravity/crowdians
 ```
 
-두 플러그인은 원격 서버를 사용합니다. 같은 서버를 수동으로 추가했다면 하나의 연결만 사용하세요.
+Both plugins connect to the hosted service. If you added the same MCP server manually, keep just one connection.
 
-## 라이선스
+</details>
 
-- 웹·API 및 그 외 자체 코드와 문서 — [AGPL-3.0-only](LICENSES/AGPL-3.0-only.txt)
-- CLI·MCP·플러그인과 마켓플레이스 설정 — [Apache-2.0](LICENSES/Apache-2.0.txt)
+<details>
+<summary>See the review inbox, search results, and local CLI</summary>
 
-[경로별 적용 범위](LICENSE)와 [제3자 자료](THIRD_PARTY.md)를 확인하세요. Crowdians 상표와 로고 사용 권한은 별도입니다.
+The web screenshots show the Korean interface. The examples use sample data.
+
+<p align="center">
+  <a href="docs/images/cr_review.jpg"><img src="docs/images/cr_review.jpg" width="48%" alt="Reviewing a draft about payment methods"></a>
+  <a href="docs/images/cr_search.jpg"><img src="docs/images/cr_search.jpg" width="48%" alt="Searching for documents about shipping costs"></a>
+</p>
+<p align="center">
+  <a href="docs/images/crowdians-cli.png"><img src="docs/images/crowdians-cli.png" width="78%" alt="Listing and reading local Markdown drafts in the terminal"></a>
+</p>
+
+</details>
+
+<a name="local"></a>
+
+## Try it locally without an account
+
+With **Node.js 22.24.0 or later**, run these commands in an empty folder. This example leaves automatic recording off.
+
+```sh
+npm install -g @crowdians/cli
+crowdians init --no-agent
+echo "Shipping depends on the order total." | crowdians save "Show shipping in the cart"
+crowdians find "shipping"
+```
+
+You should see **Show shipping in the cart** in the results. Run `crowdians show <ID>` with the ID from the result to read the note.
+
+Want your coding assistant to write the next draft? [Enable project hooks](https://crowdians.com/en/docs/cli) for Claude Code, Codex, or Antigravity. You can also [connect an MCP client locally](apps/mcp/LOCAL.md).
+
+## Where does my work go?
+
+Crowdians doesn’t automatically upload your entire chat. To suggest a document type, it may send the title and text of a submitted draft to an external model via OpenRouter. [See what gets sent](https://crowdians.com/en/docs/privacy).
+
+- **Local drafts.** The CLI stores Markdown in `.crowdians/drafts/` and titles, revision history, and submission status in `.crowdians/state.json`.
+- **When you submit.** After you [sign in and link a repository](apps/cli/README.md#accounts-and-repositories), `crowdians submit <ID>` sends the selected drafts, their unsent revisions, links, and associated commit references to your inbox.
+- **Remote MCP.** Your app sends tool inputs such as draft text and search terms to Crowdians. Drafts go straight to the inbox. You decide which ones become searchable documents.
+
+## Contribute
+
+Found a confusing step? [Open an issue](https://github.com/Sang0424/crowdians-oss/issues) describing the app you used, what you expected, and what happened. Leave out conversations and credentials. [Report security issues privately](SECURITY.md).
+
+For code or translation changes, open a pull request and describe how you checked the result.
+
+To explore the code, run `node apps/cli/cli.mjs --help` from the repository root or follow the [development guide](DEVELOPMENT.md).
+
+| Component | Where to start |
+| --- | --- |
+| [CLI](apps/cli/README.md) | [Agent hooks](apps/cli/agents.mjs) · [Markdown files](apps/cli/draft-files.mjs) · [Recording tests](apps/cli/test/recording.test.mjs) |
+| [MCP](apps/mcp/README.md) | [Project boundaries](apps/mcp/local.mjs) · [Remote tools](apps/mcp/server.mjs) |
+| Web · Next.js | [How the inbox works](apps/web/src/features/review) |
+| [API](apps/api/README.md) · FastAPI | [Concurrent consent updates](apps/api/src/crowdians_api/presentation/analytics.py) · [Usage metrics](apps/api/src/crowdians_api/infrastructure/analytics.py) · [Boundary tests](apps/api/tests/test_plan_trial.py) |
+
+<details>
+<summary>What’s included in the public source?</summary>
+
+Production configuration, accounts, credentials, and user data are excluded. The public build uses substitute graphics, system fonts, and sample legal pages.
+
+The CLI and connection examples default to Crowdians’ hosted service. Before using your own server, check endpoints and permissions and replace the sample terms, privacy notice, and operator details.
+
+</details>
+
+## License
+
+- [AGPL-3.0-only](LICENSES/AGPL-3.0-only.txt) · Web, API, documentation, and other first-party files outside the exceptions below.
+- [Apache-2.0](LICENSES/Apache-2.0.txt) · CLI, MCP, plugins, Antigravity, and marketplace configuration.
+
+See the [license by path](LICENSE) and [third-party notices](THIRD_PARTY.md). The Crowdians name and logos are reserved.
