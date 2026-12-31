@@ -87,7 +87,7 @@ https://mcp.crowdians.com/mcp
 **[Codex](../../plugins/crowdians/README.md)**
 
 ```sh
-codex plugin marketplace add Sang0424/crowdians-oss
+codex plugin marketplace add Crowdians/crowdians-oss
 codex plugin add crowdians@crowdians
 ```
 
@@ -148,7 +148,7 @@ Crowdians가 대화 원문 전체를 자동으로 올리지는 않아요. 문서
 
 ## 함께 개선해요
 
-어디서 막혔는지 [이슈로 알려 주세요](https://github.com/Sang0424/crowdians-oss/issues). 사용한 앱, 기대한 동작, 실제로 일어난 일을 적어 주시면 도움이 돼요. 대화 원문과 인증 정보는 빼 주세요. 보안 문제는 [비공개로 제보해 주세요](../../SECURITY.md).
+어디서 막혔는지 [이슈로 알려 주세요](https://github.com/Crowdians/crowdians-oss/issues). 사용한 앱, 기대한 동작, 실제로 일어난 일을 적어 주시면 도움이 돼요. 대화 원문과 인증 정보는 빼 주세요. 보안 문제는 [비공개로 제보해 주세요](../../SECURITY.md).
 
 코드나 번역을 고쳤다면 어떻게 확인했는지 짧게 적어 풀 리퀘스트를 보내 주세요.
 

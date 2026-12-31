@@ -87,7 +87,7 @@ https://mcp.crowdians.com/mcp
 **[Codex](../../plugins/crowdians/README.md)**
 
 ```sh
-codex plugin marketplace add Sang0424/crowdians-oss
+codex plugin marketplace add Crowdians/crowdians-oss
 codex plugin add crowdians@crowdians
 ```
 
@@ -148,7 +148,7 @@ O Crowdians não envia automaticamente a conversa inteira. Para sugerir o tipo d
 
 ## Como contribuir
 
-Ficou com dúvida em alguma etapa? [Abra uma issue](https://github.com/Sang0424/crowdians-oss/issues) e conte qual aplicativo usou, o que esperava e o que aconteceu. Não inclua conversas ou credenciais. [Comunique problemas de segurança em particular](../../SECURITY.md).
+Ficou com dúvida em alguma etapa? [Abra uma issue](https://github.com/Crowdians/crowdians-oss/issues) e conte qual aplicativo usou, o que esperava e o que aconteceu. Não inclua conversas ou credenciais. [Comunique problemas de segurança em particular](../../SECURITY.md).
 
 Se você melhorar o código ou a tradução, abra um pull request e conte como verificou o resultado.
 

@@ -87,7 +87,7 @@ https://mcp.crowdians.com/mcp
 **[Codex](plugins/crowdians/README.md)**
 
 ```sh
-codex plugin marketplace add Sang0424/crowdians-oss
+codex plugin marketplace add Crowdians/crowdians-oss
 codex plugin add crowdians@crowdians
 ```
 
@@ -148,7 +148,7 @@ Crowdians doesn’t automatically upload your entire chat. To suggest a document
 
 ## Contribute
 
-Found a confusing step? [Open an issue](https://github.com/Sang0424/crowdians-oss/issues) describing the app you used, what you expected, and what happened. Leave out conversations and credentials. [Report security issues privately](SECURITY.md).
+Found a confusing step? [Open an issue](https://github.com/Crowdians/crowdians-oss/issues) describing the app you used, what you expected, and what happened. Leave out conversations and credentials. [Report security issues privately](SECURITY.md).
 
 For code or translation changes, open a pull request and describe how you checked the result.
 

@@ -87,7 +87,7 @@ https://mcp.crowdians.com/mcp
 **[Codex](../../plugins/crowdians/README.md)**
 
 ```sh
-codex plugin marketplace add Sang0424/crowdians-oss
+codex plugin marketplace add Crowdians/crowdians-oss
 codex plugin add crowdians@crowdians
 ```
 
@@ -148,7 +148,7 @@ Crowdians 不会自动上传整段对话。为了推荐文档类型，已提交�
 
 ## 参与贡献
 
-哪个步骤让你困惑？欢迎[提交 Issue](https://github.com/Sang0424/crowdians-oss/issues)，说明使用的应用、预期结果和实际情况。请勿附上对话原文或凭据。安全问题请[私下报告](../../SECURITY.md)。
+哪个步骤让你困惑？欢迎[提交 Issue](https://github.com/Crowdians/crowdians-oss/issues)，说明使用的应用、预期结果和实际情况。请勿附上对话原文或凭据。安全问题请[私下报告](../../SECURITY.md)。
 
 欢迎提交改进代码或翻译的拉取请求，请简单说明你如何验证了修改。
 
