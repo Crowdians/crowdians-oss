@@ -2,6 +2,7 @@ import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
 import { Contents } from "./GuideNav";
 
+vi.mock("@/components/ui/AgentIcon/AgentIcon", () => ({ AgentIcon: () => null }));
 vi.mock("@/i18n/LocaleProvider", () => ({ useLocale: () => ({ locale: "en" }) }));
 vi.mock("next/link", () => ({ default: () => null }));
 

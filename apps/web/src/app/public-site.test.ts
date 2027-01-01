@@ -21,7 +21,15 @@ it("lists only public pages and excludes private routes from indexing", async ()
   vi.stubEnv("AUTH_URL", origin);
   vi.stubEnv("SEO_INDEXABLE", "true");
   expect(robots().sitemap).toBe(origin + "/sitemap.xml");
-  expect(sitemap().map(entry => entry.url)).toEqual(
+  const entries = sitemap();
+  expect(entries).toHaveLength(22);
+  for (const entry of entries) {
+    expect(entry.lastModified).toBe("2026-12-30");
+    const languages = entry.alternates!.languages!;
+    expect(languages["x-default"]).toBe(languages.en);
+    expect(entries.map(page => page.url)).toContain(languages.en);
+  }
+  expect(entries.map(entry => entry.url)).toEqual(
     ["/landing/ko", "/landing/en", ...guides.flatMap(g => ["/ko" + guideHref(g), "/en" + guideHref(g)])].map(path => origin + path),
   );
   const headers = await config("test").headers!();

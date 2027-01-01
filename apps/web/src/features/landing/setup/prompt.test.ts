@@ -50,10 +50,10 @@ describe("설치 프롬프트", () => {
     }
   });
 
-  it("저장소 화면에서는 로그인과 초기화에 같은 대상을 쓴다", () => {
+  it("저장소 화면에서는 로그인과 연결에 같은 대상을 쓴다", () => {
     const prompt = repositorySetupPrompt("ko", origin, repositoryId);
     expect(prompt).toContain("crowdians login --repo " + repositoryId);
-    expect(prompt).toContain("crowdians init --repo " + repositoryId);
+    expect(prompt).toContain("crowdians link " + repositoryId);
   });
 
   it("코드 연결 프롬프트는 기존 대기를 끝내고 대상 저장소를 유지한다", () => {

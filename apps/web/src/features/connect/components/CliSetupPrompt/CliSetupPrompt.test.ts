@@ -84,7 +84,7 @@ it.each([
   expect(prompt).toContain(`${JSON.stringify(repositoryName)} (${repositoryId})`);
   expect(prompt).toContain("crowdians link --show");
   expect(prompt).toContain(`crowdians login --repo ${repositoryId}`);
-  expect(prompt).toContain(`crowdians init --repo ${repositoryId}`);
+  expect(prompt).toContain(`crowdians link ${repositoryId}`);
   expect(prompt).toContain(language === "ko" ? "대상 저장소" : "target repository");
   expect(prompt).not.toMatch(/--code=|\{\d\}/);
   expect(prompt).not.toContain(setupPrompt(language, origin));
@@ -100,7 +100,7 @@ it("keeps the repository UUID when its name is unavailable", async () => {
   vi.stubGlobal("navigator", { clipboard: { writeText } });
   renderToStaticMarkup(createElement(CliSetupPrompt, { repositoryId }));
   await button.mock.calls[0]![0].onClick();
-  expect(writeText.mock.calls[0]![0]).toContain(`crowdians init --repo ${repositoryId}`);
+  expect(writeText.mock.calls[0]![0]).toContain(`crowdians link ${repositoryId}`);
   expect(writeText.mock.calls[0]![0]).not.toContain("undefined");
 });
 
@@ -142,7 +142,7 @@ it.each(["ko", "en"] as const)("shows the next terminal command after direct sig
   locale.current = language;
   const client = { repositoryScope: "account", repositoryIds: [], scopes: ["documents:read"] } as never;
   const html = renderToStaticMarkup(createElement(CliSteps, { repository: true, client, terminal: true }));
-  expect(html).toMatch(/data-state="current".*init.*crowdians link --show/);
+  expect(html).toMatch(/data-state="current".*crowdians link.*crowdians link --show/);
   expect(html).not.toContain("AI");
   if (language === "en") expect(html).not.toMatch(/[가-힣]/);
 });

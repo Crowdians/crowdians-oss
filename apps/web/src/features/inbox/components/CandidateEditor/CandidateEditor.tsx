@@ -3,9 +3,6 @@
 import { useMobile } from "@/lib/hooks/use-mobile";
 import { useRegistrationSlot } from "../RegistrationToast";
 import { CommitLinks } from "@/features/commits/CommitLinks";
-import { originProviders } from "@/lib/authorship";
-import { Select } from "@/components/ui/Select/Select";
-import { authorName } from "@/components/ui/Author/model";
 import { Author, RecordingTool } from "@/components/ui/Author/Author";
 import { useLocale } from "@/i18n/LocaleProvider";
 import { useRouter } from "next/navigation";
@@ -231,15 +228,6 @@ export function CandidateEditor({ repositoryId, submission, detail: latest, swit
         <span>{msg("생성 출처")} <Author {...detail} /><RecordingTool {...detail} />
           {detail.lastEditor && !sameAuthor({ ...detail, originProvider: null }, detail.lastEditor) && <> · {msg("최근 수정자")} <Author {...detail.lastEditor} /></>}
           {" · "}{msg("후보")} {index + 1} / {msg("{0}", submission.candidates.length)}</span>
-        <Select aria-label={msg("출처 변경")} className={styles.provider} portal
-          disabled={busy || conflict || switching} value={detail.originProvider ?? ""}
-          options={[{ value: "", label: msg("기록 도구와 동일") },
-            ...originProviders.map(value => ({ value, label: authorName(value, msg, detail.source) }))]}
-          onChange={value => {
-            const originProvider = originProviders.find(provider => provider === value) ?? null;
-            if (busy || conflict || originProvider === (detail.originProvider ?? null)) return;
-            metadataSave.mutate({ candidateId: detail.candidateId, version: detail.version, edit: { originProvider } }, { onSuccess: acceptSave });
-          }} />
         {detail.isRevision && <span>{msg("수정본으로 등록")}</span>}
       </div>
       {conflict && <div role="alert" className={styles.banner}>

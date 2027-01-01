@@ -7,11 +7,11 @@ export type McpApp = { id: string; label: string; recordOnly?: boolean; steps: (
 const recordingStep = { text: "승인 후 설정 → 연결에서 간편 기록과 기본 저장소를 선택할 수 있어요." };
 
 export function museSetupPrompt(url: string, locale: Locale) {
-  return translator(locale)("Crowdians를 맞춤 MCP 커넥터로 연결해 줘. 주소와 resource는 {0}, 공개 client_id는 crowdians-muse, 비밀값 없이 OAuth PKCE S256, scope는 candidates:submit만 사용해. 연결 후 도구 목록만 확인해. 앞으로 내가 “기록해줘”라고 하면 이 커넥터의 기록 도구로 지금 대화의 판단만 요약해. record_conversation이 있으면 한 번만 호출하고 진행 설명 없이 성공한 뒤 한 문장과 검토 링크만 보여줘.", url);
+  return translator(locale)("Crowdians를 맞춤 MCP 커넥터로 연결해 줘. 주소와 resource는 {0}, 공개 client_id는 crowdians-muse, 비밀값 없이 OAuth PKCE S256, scope는 candidates:submit만 사용해.\n연결 후 도구 목록만 확인해.\n앞으로 내가 “기록해줘”라고 하면 이 커넥터의 기록 도구로 지금 대화의 판단만 요약해. record_conversation이 있으면 한 번만 호출하고 진행 설명 없이 성공한 뒤 한 문장과 검토 링크만 보여줘.", url);
 }
 
 export function pickleSetupPrompt(url: string, locale: Locale) {
-  return translator(locale)("Crowdians MCP {0}에 연결해 줘. 같은 출처의 OAuth 기기 인증을 사용해. client_id=crowdians-pickle, resource={0}, scope=candidates:submit만 폼으로 보내고 승인 링크와 user_code만 보여줘. 기기 코드와 토큰은 전용 보안 볼트에만 보관하고 고정 변수로 직접 참조해. 대화·파일·로그에 노출하지 마. 내가 승인했다고 하면 같은 client_id와 resource로 토큰을 교환해. MCP 초기화 후 도구 목록만 확인해. 앞으로 “기록해줘”라고 하면 이 연결로 현재 대화의 판단만 요약해. record_conversation이 있으면 한 번만 호출하고 진행 설명 없이 성공한 뒤 한 문장과 검토 링크만 보여줘.", url);
+  return translator(locale)("Crowdians MCP {0}에 연결해 줘. 같은 출처의 OAuth 기기 인증을 사용해. client_id=crowdians-pickle, resource={0}, scope=candidates:submit만 폼으로 보내고 승인 링크와 user_code만 보여줘.\n기기 코드와 토큰은 전용 보안 볼트에만 보관하고 고정 변수로 직접 참조해. 대화·파일·로그에 노출하지 마.\n내가 승인했다고 하면 같은 client_id와 resource로 토큰을 교환해. MCP 초기화 후 도구 목록만 확인해.\n앞으로 “기록해줘”라고 하면 이 연결로 현재 대화의 판단만 요약해. record_conversation이 있으면 한 번만 호출하고 진행 설명 없이 성공한 뒤 한 문장과 검토 링크만 보여줘.", url);
 }
 
 export const MCP_APPS: McpApp[] = [

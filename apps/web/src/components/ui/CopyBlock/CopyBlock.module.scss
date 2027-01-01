@@ -50,19 +50,15 @@
 }
 
 .header {
-  display: flex; align-items: center; gap: 8px; min-height: 38px; padding: 0 48px 0 16px;
-  color: var(--color-secondary); @include mixins.text(12); font-weight: 600;
+  display: flex; align-items: center; min-height: 48px; padding: 0 54px 0 16px;
+  border-bottom: 1px solid var(--color-border); font-size: 14px; line-height: 1.5; font-weight: 600;
 }
-.root[data-guide] .copy { width: 32px; height: 32px; right: 6px; }
-.root[data-guide] .code { padding: 14px 16px; }
-.root[data-guide="terminal"] {
-  .header { border-bottom: 1px solid var(--color-border); font-family: var(--font-mono); }
-  .code { font: 400 14px/1.6 var(--font-mono); }
-  .command::before { content: "$ "; color: var(--color-muted); }
-}
+// 요청문은 읽는 글이므로 본문 글꼴로 문단을 나눠 보여 준다.
 .root[data-guide="ai"] {
-  background: color-mix(in srgb, var(--color-ink) 4%, var(--color-surface));
-  border-left: 3px solid var(--color-ink);
-  .code { padding-top: 2px; background: none; font: 400 14px/1.6 var(--font-sans); }
-  .command { font: inherit; }
+  .code { padding: 14px 16px; background: none; font: 400 15px/1.7 var(--font-sans); }
+  .command.command { font: inherit; }
+  .command + .command { margin-top: 10px; }
+  .copy { top: 2px; }
+  .flag { white-space: nowrap; }
+  code { padding: 0; background: none; font: 400 14px/1.6 var(--font-mono); }
 }

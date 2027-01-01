@@ -10,7 +10,7 @@ it.each(["ko", "en"] as const)("offers live connection paths in %s", locale => {
   for (const id of ["muse", "pickle", "codex", "antigravity"]) {
     expect(html).toContain(`href="/${locale}/docs/mcp#${id}"`);
     const section = findGuide(["mcp"])!.sections.find(item => item.id === id);
-    expect(section?.blocks.some(block => block.kind === "code" && block.text[locale].includes("{url}"))).toBe(true);
+    expect(section?.blocks.some(block => (block.kind === "code" || block.kind === "prompt") && block.text[locale].includes("{url}"))).toBe(true);
   }
   expect(html).not.toMatch(/codex:|antigravity:|crowdians-plugins/);
 });

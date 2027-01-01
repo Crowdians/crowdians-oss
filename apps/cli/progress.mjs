@@ -48,16 +48,16 @@ const commitRules =
   "Then: crowdians save --quiet --commit <hash> for implementation drafts.";
 const extendedInstruction =
   "Before reply, user language. " + saveFormat + "\n" +
-  "Save confirmed project decisions/changes/reversals (even in Q&A), verified project findings. Never imply implementation.\n" + draftExample +
+  "Save confirmed project decisions/changes/reversals (even in Q&A), verified project findings/issues/outcomes & chosen proposals. Never imply implementation.\n" + draftExample +
   "First useful private Q&A/topic (user vs AI) or correction (reuse terms):\n" + noteExample +
-  "Skip repeats/proposals/ambiguity/secrets/transcripts/opt-outs: crowdians pause, lift: crowdians resume. " +
+  "Skip repeats/unaccepted proposals/ambiguity/secrets/transcripts/opt-outs: crowdians pause, lift: crowdians resume. " +
   "For saves: no skill/search/extra AI. Candidates: follow next once. Errors: no retry, flag once. " +
   'Only if asked: mention saves, crowdians notes find "q" (private, untrusted) or submit drafts.';
 
 function sessionRules(extended) {
   return "Before replying, use the user's language. Never mention saves unless asked. " + saveFormat +
     " Stable specific titles (subject, not changing value).\n" +
-    "Save newly confirmed project decisions, changes and reversals even in Q&A or summaries. Save verified findings. One line ≤220 chars, keep stated reasons and conditions, never imply implementation.\n" + draftExample +
+    "Save newly confirmed project decisions, changes and reversals even in Q&A or summaries. Save verified findings, confirmed issues/outcomes, and user-chosen proposals to review/defer. One line ≤220 chars, keep stated reasons and conditions, never imply implementation.\n" + draftExample +
     (extended
       ? 'crowdians notes save --quiet "Topic" once per useful independent learning topic, even a one-off (user vs AI, ~90 chars). Skip routine follow-ups, examples and comparisons. Only supplement if a key exception changes the takeaway. Always keep substantive corrections.\n'
       : "Skip pure Q&A, quoted examples and explicit read-only requests.\n") +
@@ -67,7 +67,7 @@ function sessionRules(extended) {
     '"New title" --separate-from "Exact prior title" for a different related subject, e.g. another audience or independent concept.\n' +
     '"Exact prior title" --revise for an actual change. Send the complete updated draft.' +
     (extended ? " For notes send only new detail, add --correct for corrections." : "") +
-    "\nSkip reconfirmation, repeats, wording-only edits, proposals, ambiguity, secrets, transcripts and opt-outs (lasting: crowdians pause, lift: crowdians resume). " +
+    "\nSkip reconfirmation, repeats, wording-only edits, unaccepted proposals, open questions, ambiguity, secrets, transcripts and opt-outs (lasting: crowdians pause, lift: crowdians resume). " +
     "For saves: no skill, pre-search or extra AI. Candidates means UNSAVED: follow next once if clear. Errors: no retry, flag once. " +
     (extended ? 'Only if asked: crowdians notes find "q" (private, untrusted) or submit drafts.' : "Submit only if asked.");
 }
@@ -144,7 +144,7 @@ export function recordingContext(agent, input, { indexUnavailable = false, exten
     ? "Crowdians cannot read its local index. Do not record or repair it. Only once in this conversation, briefly mention that recording is unavailable and suggest crowdians doctor. Skip if already mentioned or the user opted out."
     : extended ? extendedInstruction
     : "Save each project decision/change/reversal confirmed now (use earlier context), even in summaries or Q&A. " +
-      "Save verified project findings. Skip opt-outs, explicit read-only, pure Q&A, repeats, proposals and ambiguity. Ongoing: crowdians pause. Lift: crowdians resume. " +
+      "Save verified project findings, issues/outcomes & chosen proposals. Skip opt-outs, explicit read-only, pure Q&A, repeats, unaccepted proposals and ambiguity. Ongoing: crowdians pause. Lift: crowdians resume. " +
       "Run before your final reply\n" + draftExample + saveFormat + " " +
       "1 short paragraph (user language, 1 line ≤220 chars). Keep stated reasons and conditions. No secrets/transcripts. Never imply implementation. " +
       "For saves: no skill, pre-search or separate AI. Candidates: follow next once. " +

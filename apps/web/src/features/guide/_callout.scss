@@ -1,0 +1,5 @@
+// 강조 상자. 라이트는 흰 배경, 다크는 한 단계 밝은 배경으로 본문과 구분한다.
+@mixin box {
+  background: light-dark(var(--color-surface), var(--color-inset));
+  border: 1px solid var(--color-border);
+}

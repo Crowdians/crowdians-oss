@@ -14,13 +14,13 @@ export function useAllSubmissions() {
 
 const versionsOf = (items: InboxSubmission[]) => Object.fromEntries(items.flatMap((s) => s.candidates.map((c) => [c.candidateId, c.version] as const)));
 
-// API는 "범위 전체"의 후보 버전을 요구한다. 전부 보이면 한 번에, 일부만 보이면 제출 단위로 나눠 순서대로 등록한다.
+// API는 "범위 전체"의 후보 버전을 요구한다. 전체 등록은 한 번에, 필터 결과나 카드 등록은 제출 단위로 나눠 순서대로 등록한다.
 // 중간에 실패하면 거기서 멈추고(이미 등록된 것은 그대로) 오류를 돌려준다.
-type Registration = { shown: InboxSubmission[]; all: InboxSubmission[]; confirmedLinkCounts: Record<string, number> };
+type Registration = { shown: InboxSubmission[]; scope: "all" | "submissions"; confirmedLinkCounts: Record<string, number> };
 
-async function registerSubmissions({ shown, all, confirmedLinkCounts }: Registration, completed: BatchResult[]) {
-  if (shown.length === all.length) {
-    completed.push(await inboxApi.registerBatch({ confirmedLinkCounts }, versionsOf(all)));
+async function registerSubmissions({ shown, scope, confirmedLinkCounts }: Registration, completed: BatchResult[]) {
+  if (scope === "all") {
+    completed.push(await inboxApi.registerBatch({ confirmedLinkCounts }, versionsOf(shown)));
     return;
   }
   for (const submission of shown) {

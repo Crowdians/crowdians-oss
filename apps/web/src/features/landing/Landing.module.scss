@@ -21,23 +21,10 @@
   h2 { font-size: clamp(32px, 3vw, 44px); }
   h3 { font-size: 24px; }
   p { color: var(--caption); font-size: 18px; line-height: 1.6; }
-  main > section, .footer { width: var(--width); margin-inline: auto; }
+  main > section { width: var(--width); margin-inline: auto; }
   main > section { padding-block: 72px; }
   main > section.hero, main > section.last { width: 100%; text-align: center; }
 }
-.brand {
-  display: inline-flex; align-items: center; gap: 7px; font-size: 20px; font-weight: 700;
-  color: var(--color-text); letter-spacing: -.035em;
-  img { background: white; border-radius: 50%; }
-  :global(html[data-theme="dark"]) & img[src] { filter: none; }
-}
-.footer {
-  display: flex;
-  align-items: center;
-  gap: 32px;
-  a:hover { text-decoration: underline; text-underline-offset: 4px; }
-}
-.footer { min-height: 120px; font-size: 15px; color: var(--caption); .brand { margin-right: auto; } }
 .page section[id] {
   scroll-margin-top: 76px;
   @media (width < 768px) { scroll-margin-top: 72px; }
@@ -131,7 +118,6 @@
 }
 @media (width < 960px) {
   .trust dl, .faq, .problems {grid-template-columns:minmax(0,1fr)}
-  .footer {gap:16px;flex-wrap:wrap;padding-block:30px}
 }
 @media (width < 768px) {
   .page {
@@ -142,7 +128,6 @@
     .getStarted {width:clamp(104px,30vw,145px);flex:none;padding-inline:4px}
     :global(html[lang="en"]) & .getStarted { min-width:120px; }
   }
-  .brand {font-size:16px;gap:5px;img{width:24px;height:24px}}
   .page main > .hero {padding:24px 0 0;
     h1 {font-size:36px;span {display:block}}
     >p {margin:16px auto 20px;font-size:16px;}
@@ -150,7 +135,6 @@
   .trust dl {gap:26px;margin:32px 0;dt{font-size:17px}dd{font-size:15px}}
   .actions {gap:16px;margin-bottom:30px;max-width:390px;}
   .problems {margin-top:30px;}
-  .footer {font-size:14px;.brand {width:100%;}}
   .faq summary {font-size:17px;}
 }
 @media (width < 360px) {

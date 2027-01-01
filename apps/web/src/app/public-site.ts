@@ -11,7 +11,7 @@ export function isPublicSite() {
 
 export function languageLinks(path: string) {
   const base = siteOrigin();
-  return { ko: base + "/ko" + path, en: base + "/en" + path, "x-default": base + path };
+  return { ko: base + "/ko" + path, en: base + "/en" + path, "x-default": base + "/en" + path };
 }
 
 export function publicMetadata(path: string, title: string, description: string, locale: "ko" | "en"): Metadata {

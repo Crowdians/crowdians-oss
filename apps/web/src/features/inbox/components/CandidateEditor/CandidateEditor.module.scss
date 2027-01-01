@@ -1,7 +1,6 @@
 @use "mixins";
 
 .card { display: flex; flex-direction: column; gap: 16px; padding: 20px 24px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 12px; }
-.provider { flex: none; min-width: 154px; }
 .meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: space-between; @include mixins.text(12); font-weight: 400; color: var(--color-muted); }
 .banner { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 16px; background: var(--color-danger-soft); border: 1px solid var(--color-danger-border); border-radius: 8px; }
 .bannerText { display: flex; flex-direction: column; gap: 2px; b { @include mixins.text(12); font-weight: 600; color: var(--color-danger); } span { @include mixins.text(12); font-weight: 400; color: var(--color-danger); } }

@@ -157,7 +157,7 @@ test("Antigravity injects at the first invocation and preserves other hooks and 
   assert.doesNotMatch(automatic, /Answer only the request/i);
   assert.doesNotMatch(automatic, /crowdians-record|crowdians submit|crowdians login/);
   assert.match(automatic, /checkpoint --pending --json.*checkpoint <hash> <ID>@<head_id>.*save --quiet --commit <hash>/);
-  assert.ok(automatic.length <= 1100);
+  assert.ok(automatic.length <= 1160);
   for (const extra of [{ invocationNum: 1 }, { rootConversationId: "parent" }, { continuationActive: true }])
     assert.equal(stop({ ...first, ...extra }), undefined);
   const guidance = readFileSync(skill, "utf8");

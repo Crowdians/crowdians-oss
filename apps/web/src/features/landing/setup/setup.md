@@ -30,7 +30,7 @@ Set up local recording without signing in by default. Check account access and l
 3. Ask once about the project path, any global installation or update, and the proposed recording hooks. Apply only the approved changes. Run `npm install -g @crowdians/cli` only if approved and verify the version. If the CLI stays uninstalled, offer `npx -y @crowdians/cli` with permission and skip hooks because they require the CLI on PATH. Stop on installation failure.
    - When proposing Claude Code hooks, explain in the same confirmation that Quiet reduces recording messages across all Claude Code projects for this user. Starting with 0.1.3, enabling Claude Code hooks installs Quiet unless the user removed it with CLI 0.1.3 or later.
    - CLI 0.1.2 could remove Quiet without saving the user's choice. To keep Quiet off, advise the user to run `crowdians quiet remove` once with CLI 0.1.3 or later before enabling Claude Code hooks. Do not remove it on their behalf. Before installing 0.1.2 globally, disclose that this version attempts to install Quiet regardless of hook selection.
-4. During setup, set CROWDIANS_API_URL to {{API_BASE_URL}} and CROWDIANS_WEB_URL to {{WEB_ORIGIN}} for each Crowdians command. Do not edit shell profiles. Once `init` or `link` verifies repository access, the CLI remembers both URLs for this project in the user's private `CROWDIANS_HOME` (default `~/.crowdians`) across sessions.
+4. During setup, set CROWDIANS_API_URL to {{API_BASE_URL}} and CROWDIANS_WEB_URL to {{WEB_ORIGIN}} for each Crowdians command. Do not edit shell profiles. Once `link` verifies repository access, the CLI remembers both URLs for this project in the user's private `CROWDIANS_HOME` (default `~/.crowdians`) across sessions.
 
 ## 3. Sign in only for a target repository or a later connection
 
@@ -54,8 +54,8 @@ Set up local recording without signing in by default. Check account access and l
 1. Use only the hooks approved in section 2. Do not ask twice. In the default `auto` mode the current agent can save confirmed decisions and verified findings locally before replying. Crowdians never starts a separate model call or submits automatically. The agent may show tool activity or approval prompts. Include other agents if requested.
 2. With consent, run `crowdians init --agent <yourself>` in the project root. For several agents, separate them with commas, for example `crowdians init --agent claude,codex`. Without consent, or when running through `npx`, run `crowdians init --no-agent`.
    - If only Quiet installation fails, continue project setup. Tell the user they can run `crowdians quiet install` in a regular terminal. Do not retry it for them or expand permissions. Preserve custom files.
-   - If a target repository UUID is known, use `crowdians init --repo <UUID>` with the `--agent` or `--no-agent` option chosen above. If another repository is linked, explain the switching steps below and let the user switch. If the target matches and no hooks need changes, skip initialization and check write access in step 5.
-   - Without a UUID, even if signed in, initialize locally without `--repo` as above and skip to step 5. This also works in a non-interactive session with zero repositories. Preserve existing links.
+   - If a target repository UUID is known, run `crowdians link <UUID>` after the local initialization above. If another repository is linked, explain the switching steps below and let the user switch. If the target matches and no hooks need changes, skip initialization and check write access in step 5.
+   - Without a UUID, even if signed in, initialize locally as above and skip to step 5. This also works in a non-interactive session with zero repositories. Preserve existing links.
    - Later, for web inbox submission (`submit`) or server recall (`search`), follow section 3 for `crowdians login`, then use `crowdians link` in step 3 without repeating initialization. If there is no repository, have the user create one on the web first.
 3. Check the current link with `crowdians link --show`. It shows only locally stored values, so even if it already points to the repository the user wants, run `crowdians link <current repository UUID>` to confirm the current sign-in can access it. On success, go to step 4. For blocked account storage, follow section 0. If the server denies access, ask the user to check access on the web and stop.
    - If unlinked in a non-interactive shell, run `crowdians link --list --json` and show the names and IDs to the user. Only after they confirm a target, run `crowdians link <UUID>` in the same shell. No separate terminal is needed.
@@ -96,6 +96,8 @@ Crowdians is connected.
 - Files changed: <hook and skill file paths>, .crowdians/
 - Next: when ready to review on the web, ask "Submit to the review inbox."
 ```
+
+If Hooks installed is `none`, or `crowdians doctor --json` reports `currentAgentReady: false` (or `NO_HOOKS_ENABLED` / `HOOK_NOT_ENABLED` / `HOOK_NOT_REGISTERED`), immediately highlight in bold that **without an AI agent hook connected, future decisions will not be captured automatically (only manual `crowdians save` works)** and ask whether to connect hooks now.
 
 Onboarding goes Home after a new approval through the AI prompt. After direct terminal approval it keeps the initialization command visible. With manual setup or when reusing existing access, the user can go Home directly. Report the project link result in this conversation.
 

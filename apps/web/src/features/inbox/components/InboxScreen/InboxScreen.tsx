@@ -85,32 +85,35 @@ export function InboxScreen({ repositoryId }: { repositoryId: string }) {
             <p className={styles.hint}>{msg("유형은 AI 추천이에요. 맞지 않으면 등록하기 전에 바꿔 주세요.")}</p>}
         </div>
         <div className={styles.bulk}>
-          <button className={styles.refresh} type="button" aria-label={msg("새로고침")} title={msg("새로고침")}
-            disabled={submissionsQuery.isFetching || !!pendingId} onClick={() => void submissionsQuery.refetch()}>
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M14 7a6 6 0 1 0-.8 4M14 2.5V7H9.5" />
-            </svg>
-          </button>
           {total > 0 && <BatchButton missing={missingTypes(submissions)} size="md" loading={pendingId === "all"} disabled={filtered || (pendingId !== null && pendingId !== "all")} aria-haspopup="dialog" onClick={() => confirm("all")}>{msg("모두 등록")} {msg("{0}", total)}</BatchButton>}
         </div>
       </header>
       {submissionsQuery.isRefetchError && <p role="alert" className={styles.error}>{msg(messages.inbox.loadFailed)}</p>}
       {register.isError && <p role="alert" className={styles.error}>{msg(errorMessage(register.error))}</p>}
+      <div className={styles.toolbar}>
+        {submissions.length > 0 && <>
+          <input type="search" value={search} onChange={e => setSearch(e.target.value)} placeholder={msg("후보 제목 검색")} aria-label={msg("후보 제목 검색")} />
+          <Select aria-label={msg("문서 유형 필터")} options={options} value={type} onChange={setType} />
+        </>}
+        <button className={styles.refresh} type="button"
+          disabled={submissionsQuery.isFetching || !!pendingId} onClick={() => void submissionsQuery.refetch()}>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M14 7a6 6 0 1 0-.8 4M14 2.5V7H9.5" />
+          </svg>
+          {msg("새로고침")}
+        </button>
+      </div>
       {submissionsQuery.isPending ? (
         <Skeleton label={msg("검토함을 불러오는 중")} />
       ) : !submissions.length ? (
         <InboxEmptyState repositoryId={repositoryId} />
       ) : (
         <div className={styles.cards}>
-          <div className={styles.toolbar}>
-            <input type="search" value={search} onChange={e => setSearch(e.target.value)} placeholder={msg("후보 제목 검색")} aria-label={msg("후보 제목 검색")} />
-            <Select aria-label={msg("문서 유형 필터")} options={options} value={type} onChange={setType} />
-          </div>
           {!visible.length && <EmptyState filtered title={msg("조건에 맞는 후보가 없어요")} action={
             <Button variant="secondary" onClick={() => { setSearch(""); setType(""); }}>{msg("필터 초기화")}</Button>
           } />}
           {visible.map(({ submission: s, rows }) => (
-            <SubmissionCard rows={rows} key={s.submissionId} submission={s} repositoryId={repositoryId} registering={pendingId === s.submissionId} onRegister={registerSubmission} />
+            <SubmissionCard rows={rows} key={s.submissionId} submission={s} registering={pendingId === s.submissionId} onRegister={registerSubmission} />
           ))}
         </div>
       )}

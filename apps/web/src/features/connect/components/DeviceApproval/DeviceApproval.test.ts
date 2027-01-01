@@ -298,7 +298,7 @@ describe("승인할 수 없는 요청", () => {
 it("루프백 결과에 따라 인증 성공과 거절, 실패를 구분한다", () => {
   const success = renderToStaticMarkup(createElement(CliResult, { result: "success" }));
   expect(success).toContain("CLI 인증 완료");
-  expect(success).toContain("직접 로그인했다면 연결 안내의 crowdians init 명령을 실행하세요.");
+  expect(success).toContain("직접 로그인했다면 연결 안내의 crowdians link 명령을 실행하세요.");
   expect(renderToStaticMarkup(createElement(CliResult, { result: "denied" }))).toContain("연결 요청을 거절했어요");
   const failed = renderToStaticMarkup(createElement(CliResult, { result: "failed" }));
   expect(failed).toMatch(/role="alert".*CLI 인증을 마치지 못했어요.*터미널이나 AI 대화에서 확인하세요\./);

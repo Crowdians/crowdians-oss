@@ -8,6 +8,22 @@
 .summary { margin: 0; @include mixins.text(14); font-weight: 400; color: var(--color-secondary); }
 .error { @include mixins.text(12); font-weight: 400; color: var(--color-danger); }
 .title { margin: 0; @include mixins.text(24); font-weight: 700; }
+.group { display: flex; flex-direction: column; gap: 12px; }
+.toggle {
+  display: flex; align-items: center; gap: 8px; width: 100%; min-height: 32px; padding: 0;
+  border: 0; border-radius: 6px; background: none; cursor: pointer; color: var(--color-text);
+  @include mixins.text(14); font-weight: 600;
+  svg { flex: none; color: var(--color-muted); }
+  &[aria-expanded="true"] svg { transform: rotate(90deg); }
+  &:hover { background: var(--color-hover); }
+  &:focus-visible { @include mixins.focus-ring; }
+}
+.repository { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.count {
+  flex: none; min-width: 26px; padding: 1px 8px; border-radius: 10px;
+  background: var(--color-ink); color: var(--color-on-ink);
+  @include mixins.text(12); font-weight: 400;
+}
 @media (width < 768px) {
   .page { max-width: calc(100% - 32px); padding-top: 16px; }
   .filters { flex-wrap: wrap; gap: 8px; }

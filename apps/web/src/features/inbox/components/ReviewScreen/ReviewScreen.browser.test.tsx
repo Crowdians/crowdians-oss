@@ -301,18 +301,18 @@ it("lets reviewers cancel or save in place, then confirms skipping the last draf
   }
 });
 
-it("updates just the origin from the candidate editor", async () => {
-  const { container, close } = await mountReview();
+it("생성 출처와 기록 도구, 최근 수정자를 읽기 전용으로 표시한다", async () => {
+  const { container, refresh, close } = await mountReview();
   try {
-    saveCandidate.mockResolvedValueOnce({ ...detail("a", "first"), agent: "codex", originProvider: "chatgpt", version: 2 });
-    container.querySelector<HTMLButtonElement>('button[aria-label="출처 변경"]')!.click();
-    await vi.waitFor(() => {
-      const option = [...document.querySelectorAll<HTMLElement>('[role="option"]')].find(el => el.textContent === "ChatGPT");
-      expect(option).toBeTruthy();
-      option!.click();
-    });
-    await vi.waitFor(() => expect(saveCandidate).toHaveBeenCalledWith("a", 1, { originProvider: "chatgpt" }));
-    await vi.waitFor(() => expect(container.textContent).toContain("기록 도구: Codex"));
+    const latest = {
+      ...detail("a", "first"), version: 2, agent: "codex", originProvider: "chatgpt", lastEditor: { agent: "human" },
+    };
+    refresh(latest);
+    await vi.waitFor(() => expect(container.textContent).toContain("생성 출처 ChatGPT"));
+    expect(container.textContent).toContain("기록 도구: Codex");
+    expect(container.textContent).toContain("최근 수정자 직접 작성");
+    expect(container.querySelector('[aria-label="출처 변경"]')).toBeNull();
+    expect(saveCandidate).not.toHaveBeenCalled();
   } finally {
     close();
   }
