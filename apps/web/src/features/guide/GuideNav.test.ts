@@ -43,18 +43,56 @@ it.each(["ko", "en"] as const)("marks only the current %s guide in both menus", 
   }
 });
 
-it.each(["ko", "en"] as const)("renders both paths, an inline table of contents and branded app links (%s)", async locale => {
+it.each(["ko", "en"] as const)("shows only the initial tab and its contents (%s)", async locale => {
   state.locale = locale;
   const render = async (path: string[]) => renderToStaticMarkup(await Page({ params: Promise.resolve({ path }) }));
   const start = await render([]);
-  expect(start).toContain(locale === "ko" ? "웹에서 바로 시작하기" : "Start on the web");
-  expect(start).toContain(locale === "ko" ? "AI·프로젝트와 연결하기" : "Connect AI or a project");
-  expect(start).toContain(locale === "ko" ? "이 페이지 목차" : "On this page");
-  expect(start).toContain('href="#web"');
+  expect(start).toMatch(/<button[^>]*id="tab-web"[^>]*aria-selected="true"/);
+  expect(start).toMatch(/<div hidden=""[^>]*id="view-first"/);
+  expect(start).not.toMatch(/<div hidden=""[^>]*id="view-web"/);
+  for (const id of ["web", "account", "repository", "document"]) expect(start.match(new RegExp(`href="#${id}"`, "g"))).toHaveLength(2);
+  expect(start).not.toContain('href="#setup"');
+  expect(start).toContain('href="/repositories?create=document"');
   const apps = await render(["mcp"]);
-  for (const id of ["pickle", "muse", "claude", "codex", "antigravity", "grok", "desktop"]) {
-    expect(apps).toContain(`href="#${id}"`);
-  }
+  expect(apps.match(/role="tab"/g)).toHaveLength(7);
+  expect(apps).toMatch(/<button[^>]*id="tab-claude"[^>]*aria-selected="true"/);
+  expect(apps).toContain('href="#claude"');
+  expect(apps).not.toContain('href="#codex"');
   expect(apps).toContain("cursor.svg");
-  expect(apps).toContain(locale === "ko" ? "채팅 프롬프트" : "Chat prompt");
+  expect(apps).toContain(locale === "ko" ? "공식 디렉터리" : "Official directory");
+  const cli = await render(["cli"]);
+  for (const id of ["login", "hooks", "existing-project", "drafts", "submit", "search"])
+    expect(cli).toMatch(new RegExp(`<details[^>]*id="${id}"`));
+  expect(cli).toContain('<a href="#submit">');
+  for (const html of [start, apps, cli]) {
+    const ids = [...html.matchAll(/ id="([^"]+)"/g)].map(match => match[1]);
+    expect(new Set(ids).size).toBe(ids.length);
+  }
+});
+
+it.each(["ko", "en"] as const)("publishes localized metadata and structured data for every %s guide", async locale => {
+  state.locale = locale;
+  for (const guide of guides) {
+    const props = { params: Promise.resolve({ path: guide.slug ? guide.slug.split("/") : [] }) };
+    const metadata = await generateMetadata(props);
+    const base = new URL(metadata.metadataBase!).origin;
+    const url = base + "/" + locale + guideHref(guide);
+    expect(metadata.title).toBe(guide.seoTitle![locale] + " | Crowdians");
+    expect(metadata.description).toBe(guide.seoDescription![locale]);
+    expect(metadata.alternates?.languages?.["x-default"]).toBe(base + "/en" + guideHref(guide));
+    const html = renderToStaticMarkup(await Page(props));
+    expect(html).toContain(">" + guide.title[locale] + "</h1>");
+    const json = html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)![1]!;
+    const [breadcrumbs, article] = JSON.parse(json)["@graph"];
+    const items = [base + "/landing/" + locale, base + "/" + locale + "/docs"];
+    if (guide.slug) items.push(url);
+    expect(breadcrumbs).toMatchObject({
+      "@type": "BreadcrumbList",
+      itemListElement: items.map((item, index) => ({ "@type": "ListItem", position: index + 1, item })),
+    });
+    expect(article).toMatchObject({
+      "@type": "TechArticle", headline: guide.title[locale], description: metadata.description,
+      inLanguage: locale, url, publisher: { "@type": "Organization", name: "Crowdians" },
+    });
+  }
 });

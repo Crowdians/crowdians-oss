@@ -49,12 +49,15 @@ Use `crowdians find` and `crowdians show` only for unsent local drafts. For a `p
 
 ## Prepare a draft
 
-- Optionally organize the body around 결정·조건 / 이유·근거 / 출처 (decision and conditions, reasons and evidence, source). Cite the original file path and section or the chat title and date when known. Omit unknown parts. Never infer missing context or invent citations.
+- Format the Markdown body flexibly for readability in the user's language:
+  - For a simple decision or single fact, keep it to 1–2 concise sentences without extra headings or boilerplate.
+  - When context, conditions, or sources are stated, lead with a short bullet summary of only the items present (`- **요약**: ...`, `- **조건·미정**: ...`, `- **출처**: ...` in Korean, or `Summary` / `Conditions & open items` / `Source` in English), followed by `---` and a brief background paragraph (2–3 lines; use bullets when listing 3+ items).
+  - Cite the original file path and section or the chat title and date when known. Omit unknown or unstated parts. Never pad with empty labels, infer missing context, or invent citations.
 
 - Summarize only what was actually said in this conversation. Do not add new analysis, ideas, or conclusions. Leave out anything the conversation does not establish.
 - Make clear who said what. Never present an AI suggestion as a user decision. For example, “The user decided to show shipping costs in the cart to prevent surprises at checkout.”
-- Focus each draft on one decision or finding. If there is nothing meaningful to record, do not create a draft. Explain this only if the user explicitly asked to save.
-- Do not use Problem, Question, Evidence, Proposal, Decision, or Result as headings, labels, or prefixes, even in bold or Markdown headings. Use neutral headings such as Details, Background, or Open items if needed.
+- Focus each draft on one decision or finding. For explicit recording, cover any relevant confirmed decisions, verified issues or constraints, factual evidence, execution outcomes, user-chosen proposals to review/defer, or open project questions left for later—without labeling the type yourself (Jev classifies it). If there is nothing meaningful to record, do not create a draft. Explain this only if the user explicitly asked to save.
+- Do not use Problem, Question, Evidence, Proposal, Decision, or Result as headings, labels, or prefixes, even in bold or Markdown headings (nor their Korean equivalents: 문제, 질문, 근거, 제안, 결정, 결과). Use neutral headings such as Details, Background, or Open items if needed.
 - Jev recommends a document type. Type labels can bias that recommendation and become inaccurate if the user changes the type.
 - Cite only sources you used. Never copy raw transcripts, passwords, tokens, code, or diffs into a draft.
 

@@ -312,6 +312,7 @@ const previousSkillHashes = new Set([
   "16508d460f7b5e92bd47e16c8753f89cfbd59c99ce86bad4ea9d5323c7a1bd3a",
   "d2beb57a2a1617fad9be11ecc603b0e3d805efa339d6a26e8d01b85ffa96c82e",
   "eb3264ca76f020f6a824caef473678c45674ed4db45bdb664f9348d6e3ebfd21",
+  "800250eab58ce5436f4e166f44e6f989e28b1e92285470925faf7d5bc5ac3cda",
 ]);
 
 const hookEvents = agent => ["Stop", agent === "antigravity" ? "PreInvocation" : "UserPromptSubmit"];

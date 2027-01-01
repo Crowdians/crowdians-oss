@@ -27,7 +27,7 @@ it.each([
   const [collapsed, extra] = html.slice(html.indexOf("<details")).split("</details>");
   expect(collapsed).toContain("crowdians login");
   expect(extra).toContain("이미 진행하던 프로젝트 옮겨오기");
-  expect(html.split("</details>").at(-1)!.includes("crowdians init --repo repo")).toBe(connected);
+  expect(html.split("</details>").at(-1)!.includes("crowdians link repo")).toBe(connected);
   expect(html.slice(0, html.indexOf("<details"))).not.toMatch(/npm install|crowdians (login|init)/);
 });
 

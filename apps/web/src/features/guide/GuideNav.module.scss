@@ -8,7 +8,6 @@
   a[aria-current=page] {background:var(--color-inset);color:var(--color-text);font-weight:600}
 }
 .side, .mobile {
-  small { display: block; margin-top: 4px; color: var(--color-secondary); font-size: 12px; line-height: 1.5; font-weight: 400; word-break: keep-all; }
   a:focus-visible, summary:focus-visible {
     @include mixins.focus-ring;
     outline-offset: -2px;
@@ -42,7 +41,6 @@
   }
 }
 .group[open] > summary svg, .mobile[open] > summary svg { transform: rotate(180deg); }
-.legal {border-top:1px solid var(--color-border);margin-top:20px}
 .contents {
   a {border-left:1px solid var(--color-border);border-radius:0;padding:8px 4px 8px 12px; line-height:1.5; word-break:keep-all; overflow-wrap:anywhere}
   a[aria-current] {border-color:currentColor;color:var(--color-text);font-weight:600}

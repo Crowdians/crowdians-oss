@@ -33,10 +33,10 @@ it("leads with one prompt and keeps terminal setup collapsed without a one-time 
   expect(primary).toContain("브라우저 권한 승인");
   expect(primary).not.toContain("저장소는 AI 대화에서 골라요");
   expect(secondary).toContain("crowdians login --repo " + repositoryId);
-  expect(secondary).toContain("crowdians init --repo " + repositoryId);
+  expect(secondary).toContain("crowdians link " + repositoryId);
   expect(primary).not.toMatch(/npm install|crowdians init|authorize|자동 확인을 멈췄어요/);
   expect(secondary).not.toMatch(/^[^>]*\bopen\b/);
-  for (const text of ["터미널에서 직접 연결하기", "npm install -g @crowdians/cli", "crowdians login", "crowdians init"]) expect(secondary).toContain(text);
+  for (const text of ["터미널에서 직접 연결하기", "npm install -g @crowdians/cli", "crowdians login", "crowdians link " + repositoryId]) expect(secondary).toContain(text);
   expect(html).not.toMatch(/일회용|--code=|\/cli\/authorize/);
 });
 

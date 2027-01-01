@@ -16,3 +16,15 @@ export function applyFilters(items: InboxSubmission[], { q, sort, agent }: Revie
   });
   return [...filtered].sort((a, b) => (sort === "candidates" ? b.candidateCount - a.candidateCount || Date.parse(b.submittedAt) - Date.parse(a.submittedAt) : Date.parse(b.submittedAt) - Date.parse(a.submittedAt)));
 }
+
+// 필터와 정렬을 먼저 적용하고, 첫 제출이 등장한 순서대로 저장소를 표시한다.
+export function groupByRepository(shown: InboxSubmission[]) {
+  const groups = new Map<string, { id: string; name: string; submissions: InboxSubmission[] }>();
+  for (const submission of shown) {
+    const { repositoryId: id, repositoryName: name } = submission;
+    const group = groups.get(id);
+    if (group) group.submissions.push(submission);
+    else groups.set(id, { id, name, submissions: [submission] });
+  }
+  return [...groups.values()];
+}

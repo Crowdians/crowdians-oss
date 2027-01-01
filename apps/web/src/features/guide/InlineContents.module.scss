@@ -1,0 +1,11 @@
+.root {
+  display: none;
+  @media (width < 1100px) { display: block; }
+  border: 1px solid var(--color-border); border-radius: 10px; font-size: 14px;
+  summary { display: flex; justify-content: space-between; cursor: pointer; padding: 10px 14px; font-weight: 600; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  &[open] summary span { transform: rotate(180deg); }
+  nav { padding: 0 14px 10px; }
+  nav a { display: block; padding-block: 8px; color: var(--color-secondary); text-decoration: none; font-weight: 400; }
+  nav a:hover { text-decoration: underline; }
+}

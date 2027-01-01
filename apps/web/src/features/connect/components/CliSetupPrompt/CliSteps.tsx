@@ -36,7 +36,7 @@ export function CliSteps({ repository, client, copied, terminal = false }: Props
           );
         })}
       </ol>
-      {client && terminal && <p className={styles.remaining}>{t("인증이 끝났어요. 프로젝트 폴더에서 init을 마친 뒤 crowdians link --show로 연결된 저장소를 확인하세요.")}</p>}
+      {client && terminal && <p className={styles.remaining}>{t("인증이 끝났어요. 프로젝트 폴더에서 crowdians link로 저장소를 연결한 뒤 crowdians link --show로 확인하세요.")}</p>}
     </section>
   );
 }

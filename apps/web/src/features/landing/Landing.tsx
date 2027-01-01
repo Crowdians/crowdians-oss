@@ -1,5 +1,4 @@
 import { setupPrompt } from "./setup/prompt";
-import Image from "next/image";
 import Link from "next/link";
 import { ConnectionLinks } from "./ConnectionLinks";
 import { ArrowRight } from "@/components/ui/ArrowRight";
@@ -12,6 +11,7 @@ import { HeroStory } from "./HeroStory";
 import { Integrations } from "./Integrations";
 import { Features } from "./Features";
 import { Reveal } from "./Reveal";
+import { PublicFooter } from "@/features/guide/PublicFooter";
 import { PublicHeader } from "@/features/guide/PublicHeader";
 import styles from "./Landing.module.scss";
 
@@ -30,10 +30,6 @@ const problems = [
   ["새 세션은 늘 처음부터","다른 AI로 넘어갈 때마다 지난 결정과 제약을 다시 설명해야 해요."],
   ["이유가 남지 않아요","무엇을 정했는지는 남아도 왜 그렇게 정했는지는 사라져요."],
 ] as const;
-
-function Brand() {
-  return <span className={styles.brand}><Image unoptimized src="/landing/brand.webp" alt="" width={32} height={32} />Crowdians</span>;
-}
 
 export const description = [
   "AI와 함께 내린 결정과 이유를 문서로 남기세요.",
@@ -76,7 +72,7 @@ export function Landing({ locale }: { locale: Locale }) {
               <h3>{t(title)}</h3><p>{t(body)}</p></article>)}
           </div>
         </section>
-        <Features prompt={prompt} />
+        <Features prompt={prompt.replaceAll("\n", " ")} />
         <section className={styles.trust} data-reveal="">
           <h2>{t("내 기록은 내가 관리해요.")}</h2>
           <dl>
@@ -102,12 +98,7 @@ export function Landing({ locale }: { locale: Locale }) {
         </section>
         <section data-reveal="" className={styles.last}><AgentLines direction="out" /><h2>{t("다음 AI도, 같은 결정에서 시작하게.")}</h2>{getStarted}</section>
       </main>
-      <footer className={styles.footer}>
-        <Brand />
-        <Link href="/terms">{t("이용약관")}</Link>
-        <Link href="/privacy">{t("개인정보처리방침")}</Link>
-        <a href="mailto:support@crowdians.com">support@crowdians.com</a>
-      </footer>
+      <PublicFooter locale={locale} />
     </div>
   );
 }

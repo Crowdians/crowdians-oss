@@ -132,7 +132,7 @@ test("both scopes show the draft body and distinguish ongoing opt-outs from resu
       assert.match(additionalContext, /crowdians checkpoint <hash> <ID>@<head_id> only for pending drafts the commit implements, never by timing/);
       assert.match(additionalContext, /Then: crowdians save --quiet --commit <hash> for implementation drafts/);
       if (context) assert.match(additionalContext, /With --commit, omit --revise and --separate-from/);
-      if (!context) assert.ok(additionalContext.length <= (extended ? 990 : 1100));
+      if (!context) assert.ok(additionalContext.length <= (extended ? 1050 : 1160));
     }
   }
 });
@@ -158,7 +158,8 @@ test("only expanded hooks opt into private writes and local recall across three 
       const instruction = context(extended);
       assert.match(instruction, /Separate tool call per save\. Quoted heredoc, no pipe/);
       assert.match(instruction, /opt-outs.*crowdians pause.*crowdians resume/);
-      assert.match(instruction, /proposals.*ambiguity/);
+      assert.match(instruction, /unaccepted proposals.*ambiguity/);
+      assert.match(instruction, /issues\/outcomes & chosen proposals/);
       assert.match(instruction, /secrets.*transcripts/);
       assert.match(instruction, extended ? /confirmed project decisions/ : /project decision.*confirmed now/);
       assert.match(instruction, /verified project findings?/);

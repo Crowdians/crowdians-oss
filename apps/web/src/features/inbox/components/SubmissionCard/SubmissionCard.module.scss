@@ -3,27 +3,31 @@
 .card { overflow: hidden; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 12px; }
 .head { display: flex; align-items: center; gap: 12px; height: 72px; padding: 16px 20px; }
 .info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; @include mixins.text(15); font-weight: 600; color: var(--color-text); }
+.name { margin: 0; min-width: 0; @include mixins.text(15); font-weight: 600; color: var(--color-text); }
+.nameLink { display: inline-flex; align-items: baseline; gap: 4px; max-width: 100%; min-width: 0; }
+.nameTitle { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.nameCount { flex: none; white-space: nowrap; }
 .meta { margin: 0; @include mixins.text(12); font-weight: 400; color: var(--color-muted); }
 .rows { margin: 0; padding: 0; list-style: none; }
-.row { position: relative; display: flex; align-items: center; gap: 12px; height: 52px; padding: 12px 20px; border-top: 1px solid var(--color-border); }
+.row {
+  display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 12px 20px;
+  border-top: 1px solid var(--color-border);
+  &:hover, &:focus-visible {
+    background: var(--color-hover);
+    .chevron { color: var(--color-secondary); }
+  }
+  &:focus-visible { @include mixins.focus-ring; outline-offset: -2px; }
+}
+.chevron { flex: none; color: var(--color-muted); }
 .title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; @include mixins.text(14); font-weight: 400; color: var(--color-text); }
 .author { flex: 0 1 auto; min-width: 0; max-width: 35%; }
 .chip { display: inline-flex; align-items: center; height: 24px; padding: 0 8px; border: 1px solid var(--color-border); border-radius: 10px; @include mixins.text(12); font-weight: 400; color: var(--color-muted); white-space: nowrap; }
 .undecided { display: inline-flex; align-items: center; height: 24px; padding: 0 8px; background: var(--color-inset); border-radius: 12px; @include mixins.text(12); font-weight: 400; color: var(--color-muted); white-space: nowrap; }
-.open { flex: none; display: inline-flex; align-items: center; height: 28px; padding: 0 10px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 6px; @include mixins.text(12); font-weight: 600; color: var(--color-text); &:hover { background: var(--color-hover); } &:focus-visible { @include mixins.focus-ring; } svg { display: none; } }
 @media (max-width: 1100px) {
   .head { height: auto; min-height: 72px; }
   .meta { overflow-wrap: anywhere; }
 }
-// 좁은 화면에서는 버튼 대신 행 전체를 눌러 후보를 연다.
 @media (width < 768px) {
   .head, .row { padding-inline: 16px; }
-  .open {
-    padding: 0; background: none; border: 0;
-    span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-    svg { display: block; }
-    &::after { content: ""; position: absolute; inset: 0; }
-    &:focus-visible { outline: none; &::after { outline: 2px solid var(--color-ink); outline-offset: -2px; } }
-  }
+  .row { gap: 8px; }
 }

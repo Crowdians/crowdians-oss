@@ -1,11 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useLocale } from "@/i18n/LocaleProvider";
+import { useInView } from "./GuideView";
 import s from "./GuideNav.module.scss";
 
-type Item = { href: string; title: string; group?: string; caption?: string };
+type Item = { href: string; title: string; group?: string };
+export type ContentsItem = { href: string; title: string; view?: string; except?: string };
 type NavEntry =
   | { kind: "item"; item: Item }
   | { kind: "group"; label: string; items: Item[] };
@@ -27,7 +29,7 @@ function groupPages(pages: Item[]): NavEntry[] {
   return entries;
 }
 
-function Chevron() {
+export function Chevron() {
   return (
     <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none">
       <path d="m2 4 4 4 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
@@ -36,7 +38,7 @@ function Chevron() {
 }
 
 export function GuideNav({ pages, active }: { pages: Item[]; active: Item }) {
-  const { t, locale } = useLocale();
+  const { t } = useLocale();
   const entries = groupPages(pages);
   const renderLinks = () =>
     entries.map((entry) => {
@@ -44,7 +46,7 @@ export function GuideNav({ pages, active }: { pages: Item[]; active: Item }) {
         const { href, title } = entry.item;
         return (
           <Link key={href} href={href} aria-current={href === active.href ? "page" : undefined}>
-            {title}{entry.item.caption && <small>{entry.item.caption}</small>}
+            {title}
           </Link>
         );
       }
@@ -58,7 +60,7 @@ export function GuideNav({ pages, active }: { pages: Item[]; active: Item }) {
           data-active={hasActive ? "" : undefined}
         >
           <summary>
-            <span>{entry.label}{entry.items[0]?.caption && <small>{entry.items[0].caption}</small>}</span>
+            <span>{entry.label}</span>
             <Chevron />
           </summary>
           <div>
@@ -75,7 +77,6 @@ export function GuideNav({ pages, active }: { pages: Item[]; active: Item }) {
   return <>
     <nav className={s.side} aria-label={t("가이드")}>
       <b>{t("가이드")}</b>{renderLinks()}
-      <Link className={s.legal} href={`/${locale}/privacy`}>{t("개인정보처리방침")} ↗</Link>
     </nav>
     <details className={s.mobile} onKeyDown={e => {
       if (e.key === "Escape") {
@@ -98,7 +99,9 @@ export function GuideNav({ pages, active }: { pages: Item[]; active: Item }) {
   </>;
 }
 
-export function Contents({ sections }: { sections: Item[] }) {
+export function Contents({ sections: all }: { sections: ContentsItem[] }) {
+  const inView = useInView();
+  const sections = useMemo(() => all.filter(inView), [all, inView]);
   const { locale } = useLocale();
   const [active, setActive] = useState(0);
   useEffect(() => {
@@ -107,7 +110,7 @@ export function Contents({ sections }: { sections: Item[] }) {
     let pinned = false;
     function update() {
       const tops = headings.map(h => h?.getBoundingClientRect().top ?? Infinity);
-      const end = window.scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+      const end = window.scrollY > 0 && window.scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
       const selected = sections.findIndex(section => section.href === anchor);
       const top = tops[selected];
       if (end && top !== undefined && top >= 0 && top < innerHeight) {

@@ -8,7 +8,7 @@ import styles from "./CliNotice.module.scss";
 
 // 승인 탭은 로그인 명령을 실행한 경로를 알 수 없다.
 const notices = {
-  success: ["success", "CLI 인증 완료", "이 창을 닫고 AI 대화나 터미널로 돌아가세요.\n직접 로그인했다면 연결 안내의 crowdians init 명령을 실행하세요."],
+  success: ["success", "CLI 인증 완료", "이 창을 닫고 AI 대화나 터미널로 돌아가세요.\n직접 로그인했다면 연결 안내의 crowdians link 명령을 실행하세요."],
   failed: ["denied", "CLI 인증을 마치지 못했어요", "자세한 내용은 터미널이나 AI 대화에서 확인하세요."],
   approved: ["success", "접근을 승인했어요", "이 창을 닫아도 돼요.\n인증 결과는 AI 대화나 터미널에서 확인하세요."],
   denied: ["denied", "연결 요청을 거절했어요", "이 요청으로는 계정에 접근할 수 없어요."],

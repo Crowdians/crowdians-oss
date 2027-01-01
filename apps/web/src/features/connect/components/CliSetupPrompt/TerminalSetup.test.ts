@@ -18,9 +18,9 @@ const commands = (html: string) => [...html.matchAll(/<pre[^>]*><span[^>]*>([^<]
 
 beforeEach(() => { disclosure.mockClear(); });
 
-it("저장소 화면에서 직접 로그인과 초기화에 같은 대상을 사용한다", () => {
+it("저장소 화면에서 직접 로그인과 연결에 같은 대상을 사용한다", () => {
   expect(commands(renderToStaticMarkup(createElement(CliSetupPrompt, { repositoryId })))).toEqual([
-    "npm install -g @crowdians/cli", `crowdians login --repo ${repositoryId}`, "crowdians init --repo " + repositoryId, "crowdians link --show",
+    "npm install -g @crowdians/cli", `crowdians login --repo ${repositoryId}`, "crowdians link " + repositoryId, "crowdians link --show",
   ]);
   expect(commands(renderToStaticMarkup(createElement(CliSetupPrompt)))).toContain("crowdians login");
 });
@@ -42,7 +42,7 @@ it("터미널 안내를 열면 인증 확인을 시작하고, 이미 확인했�
   expect(disclosure.mock.calls[0]![0].onOpen).toBeUndefined();
 });
 
-it("offers only init and verification after approval", () => {
+it("offers only link and verification after approval", () => {
   const html = renderToStaticMarkup(createElement(CliCommands, { repositoryId, initOnly: true }));
-  expect(commands(html)).toEqual(["crowdians init --repo " + repositoryId, "crowdians link --show"]);
+  expect(commands(html)).toEqual(["crowdians link " + repositoryId, "crowdians link --show"]);
 });

@@ -72,7 +72,7 @@ describe("setup publishing", () => {
       expect(guide).toContain("--reauthorize");
       expect(guide).toContain(korean ? "기존 권한" : "existing access");
       expect(guide).toContain("crowdians init --agent claude,codex");
-      expect(guide).toContain("crowdians init --repo <UUID>");
+      expect(guide).toContain("crowdians link <UUID>");
       for (const text of [urls.AUTH_URL, urls.MCP_SERVER_URL, urls.NEXT_PUBLIC_API_BASE_URL,
         "crowdians init", "crowdians link --show", "crowdians link --list --json", "create_repository", "list_repositories",
         "--link", "submit --all", "--yes", "submit <id> <id>"]) expect(guide).toContain(text);

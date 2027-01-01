@@ -1,0 +1,81 @@
+@use "../../styles/mixins";
+@use "callout";
+
+.number {
+  display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 50%;
+  background: var(--color-inset); color: var(--color-text); font-size: 14px; line-height: 1; font-weight: 600;
+}
+.done { background: var(--color-ink); color: var(--color-on-ink); }
+section.step {
+  position: relative; padding-left: 42px;
+  > .number { position: absolute; left: 0; top: 0; }
+  > h2 { font-size: 20px; line-height: 28px; }
+}
+section.inset {
+  padding-left: 62px;
+  > .number { left: 20px; }
+  @media (width <= 620px) { padding-left: 58px; > .number { left: 16px; } }
+}
+// 제목은 탭 이름과 겹쳐 숨기되, 해시 이동 때 탭이 함께 보이도록 여백을 둔다.
+.hiddenHeading {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+section > h2.hiddenHeading { scroll-margin-top: 160px; }
+
+section > a.card {
+  display: flex; align-items: center; gap: 14px; padding: 18px 20px; scroll-margin-top: 76px;
+  color: var(--color-text); font-weight: 400; text-decoration: none;
+  background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-card);
+  > span:not(.number) { flex: 1; min-width: 0; }
+  b { display: block; font-size: 18px; line-height: 1.5; font-weight: 600; }
+  b + span { display: block; margin-top: 2px; color: var(--color-secondary); font-size: 14px; }
+  > svg { flex: none; }
+  .icon { width: 28px; }
+  &:is(:hover, :focus-visible) {
+    border-color: var(--color-ink); background: var(--color-hover);
+    .number { background: var(--color-ink); color: var(--color-on-ink); }
+  }
+  &:focus-visible { @include mixins.focus-ring; }
+  @media (width <= 620px) { padding: 16px; b { font-size: 16px; } }
+}
+.callout {
+  padding: 14px 18px; border-radius: var(--radius-control); @include callout.box;
+  > b { display: block; margin-bottom: 2px; font-weight: 700; }
+  p { color: var(--color-secondary); font-size: 15px; line-height: 1.7; }
+  code { background: var(--color-bg); }
+  strong { color: var(--color-text); }
+}
+// 보충 설명은 할 일보다 한 단계 물러나 보이게 한다.
+.note { color: var(--color-secondary); font-size: 14px; line-height: 1.7; }
+.steps {
+  display: grid; gap: 10px;
+  li { padding-left: 4px; }
+  li + li { margin-top: 0; }
+  li::marker { color: var(--color-secondary); font-weight: 600; }
+}
+.row {
+  display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 16px; padding-bottom: 12px;
+  border-bottom: 1px solid var(--color-border); color: var(--color-secondary); font-size: 15px; line-height: 1.7;
+  > b { font-size: 16px; line-height: 1.6; }
+  b, strong { color: var(--color-text); }
+  @media (width <= 620px) { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+}
+.disclosure {
+  border-bottom: 1px solid var(--color-border); scroll-margin-top: 76px;
+  // 이어지는 항목은 구분선만 두고 붙인다.
+  section > & + & { margin-top: -16px; }
+  > summary {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 56px; padding: 14px 8px 14px 0;
+    font-size: 16px; font-weight: 600; line-height: 1.5; cursor: pointer; list-style: none;
+    &::-webkit-details-marker { display: none; }
+    &:hover { background: var(--color-hover); }
+    &:focus-visible { @include mixins.focus-ring; outline-offset: -2px; }
+    small { display: block; margin-top: 2px; font-size: 12px; font-weight: 400; color: var(--color-secondary); }
+    > svg { flex: none; }
+  }
+  &[open] > summary svg { transform: rotate(180deg); }
+  > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 4px 0 36px; }
+  h3 { margin-top: 20px; font-size: 18px; }
+  > div > h3:first-child { margin-top: 4px; }
+  &[open] > summary { font-size: 20px; }
+}

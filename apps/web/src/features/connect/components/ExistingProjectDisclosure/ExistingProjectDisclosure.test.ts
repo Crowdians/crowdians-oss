@@ -23,7 +23,7 @@ it.each(["ko", "en"] as const)("offers both guide prompts in a closed disclosure
   expect(html).toContain('rel="noopener"');
   const section = findGuide(["cli"])!.sections.find(s => s.id === "existing-project")!;
   expect(copy.mock.calls.map(([props]) => props.prompt)).toEqual(
-    section.blocks.filter(block => block.kind === "code").map(block => block.text[locale]),
+    section.blocks.filter(block => block.kind === "prompt").map(block => block.text[locale]),
   );
   const labels = copy.mock.calls.map(([props]) => props.label);
   expect(labels).toHaveLength(2);
